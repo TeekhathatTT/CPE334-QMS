@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.1 (2026-11-28) |
+| Version | 1.2 (2026-11-28) |
 | Author / reviewer | `@TeekhathatTT` / `@Khwanklao` |
 | Candidate commit | `13ad8df` on `sprint2-staging` (the merge of PR #74) |
 | Release PR | #75 `sprint2-staging` → `main`, approved by `@Khwanklao` and merged as `7db98f2`. The tree is identical to `13ad8df` (`git diff 13ad8df 7db98f2` is empty). |
@@ -15,9 +15,9 @@ A step is marked **done** only when it was executed. Each step that has not run 
 
 | Tag | Commit | Meaning | Status |
 |---|---|---|---|
-| `sprint1-accepted` | `e304cd9` | Accepted Sprint 1 `main` commit | pending. The auto-mode tool cannot push tags, so the user has to push them. |
-| `v2.0` | `096ab1f` | Accepted Sprint 2 release (F-07 – F-10, Lab 7 BR-06) | pending (same reason) |
-| `v2.1-rc1` | `7db98f2` (merge of PR #75 on `main`) | This release candidate, deployed as `qms-00008-zft` | pending (same reason as above) |
+| `sprint1-accepted` | `e304cd9` | Accepted Sprint 1 `main` commit | **done**: annotated tag pushed on 2026-11-28 |
+| `v2.0` | `096ab1f` | Accepted Sprint 2 release (F-07 – F-10, Lab 7 BR-06) | **done**: annotated tag pushed on 2026-11-28 |
+| `v2.1-rc1` | `7db98f2` (merge of PR #75 on `main`) | This release candidate, deployed as `qms-00008-zft` | **done**: annotated tag pushed on 2026-11-28 |
 
 ## 2. Content of the candidate
 
@@ -77,7 +77,7 @@ Status: **done**. 24 of 24 checks passed on 2026-11-28 against revision `qms-000
 | Migration | none needed |
 | Deploy run ID | `46156480230` (Deploy to Cloud Run, push to `main`, success) |
 | Cloud Run revision | `qms-00008-zft`, 100% of traffic, env `COMMIT_SHA=7db98f2` |
-| Commit and tag | `7db98f2`; `/api/health` returns `{"status":"ok","database":"ok","version":"7db98f2"}`. The tag `v2.1-rc1` is pending (§1). |
+| Commit and tag | `7db98f2`; `/api/health` returns `{"status":"ok","database":"ok","version":"7db98f2"}`. Tag `v2.1-rc1` → `7db98f2` (§1). |
 
 ## 6. Readiness review
 
@@ -94,7 +94,7 @@ Exams run from 1 to 11 December, so most of this work is planned for 29–30 Nov
 
 | ID | Achieved so far (tested commit) | Remaining action | Owner | Target date |
 |---|---|---|---|---|
-| F-11 | AC-56 to AC-62 tested at `e2ea189`. Deployed as `7db98f2` / `qms-00008-zft`, and J6 passed. | Becomes `accepted` once the tag `v2.1-rc1` is pushed | `@TeekhathatTT` | 29 Nov |
+| F-11 | AC-56 to AC-62 tested at `e2ea189`. Deployed as `7db98f2` / `qms-00008-zft`, and J6 passed. | Done: `accepted` (merged to `main`, tagged `v2.1-rc1`, deployed) | `@TeekhathatTT` | 29 Nov |
 | F-12 Appointment booking | Contract v1.0 (`fba2e2f`). AC-63 to AC-72 planned. | New issue, then RED → GREEN for the BOOK tests, the additive migration, the UI, and E2E | `@TeekhathatTT` (review: `@Khwanklao`) | 30 Nov to 12 Dec |
 | F-13 Hardening | Contract v1.1. AC-73 to AC-82 planned. | Security headers, login throttle, access-log fixes, axe scan, three-browser E2E, rollback and backup rehearsal, launch checklist | `@TeekhathatTT` and `@Khwanklao` | 12 Dec |
 | #66 (Lab 6) | Fix merged in #69 and deployed to `qms-bugbash` | Partner team re-tests, then the issue closes | partner team (FeedbackLoop) | before 12 Dec |
@@ -109,3 +109,4 @@ Exams run from 1 to 11 December, so most of this work is planned for 29–30 Nov
 |---|---|---|---|
 | 1.0 | 2026-11-28 | `@TeekhathatTT` | First version: regression on `13ad8df`, the post-deploy plan and the remaining-work plan. The post-deploy results are still pending. |
 | 1.1 | 2026-11-28 | `@TeekhathatTT` | After the merge of #75: §4 results (24/24), the §5 deploy record, the `v2.1-rc1` target commit, and the Sprint 1 and F-11 rows in §6 and §7. The previous text was "pending" in each of those cells. |
+| 1.2 | 2026-11-28 | `@TeekhathatTT` | §1: the three tags were pushed (previous status: "pending", because the tool could not push tags). §5 tag cell and §7 F-11 row changed to match. Migration state, env vars and the release history were recorded in `docs/labs/lab-05/deployment.md` §13. |
