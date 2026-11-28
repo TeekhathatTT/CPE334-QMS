@@ -1,0 +1,31 @@
+# Post-deploy journeys on production after PR #75
+# main merge commit 7db98f2 (tree identical to candidate 13ad8df), deploy run 46156480230, revision qms-00008-zft (100% traffic)
+# /api/health -> {"status":"ok","database":"ok","version":"7db98f2"}
+# run 2026-11-28T14:50Z, seeded synthetic accounts (password from Secret Manager env, not printed)
+
+PASS J1.1 customer1 joins OPEN queue :: 201 #13 WAITING prio=NORMAL counter=- noShow=0
+PASS J1.2 operator legacy Call Next calls that entry :: 200 #13 CALLED prio=NORMAL counter=- noShow=0
+PASS J1.3 start -> SERVING :: 200 #13 SERVING prio=NORMAL counter=- noShow=0
+PASS J1.4 complete -> COMPLETED :: 200 #13 COMPLETED prio=NORMAL counter=- noShow=0
+PASS J1.5 customer reads COMPLETED with timestamps :: 200 #13 COMPLETED prio=NORMAL counter=- noShow=0
+PASS J2.1 F-07 customer cancels WAITING entry :: 200 #14 CANCELLED prio=NORMAL counter=- noShow=0
+PASS J2.2 cancelled entry is never called (queue empty) :: 204
+PASS J3.1 F-08 mark CALLED as NO_SHOW :: 200 #15 NO_SHOW prio=NORMAL counter=- noShow=1
+PASS J3.2 F-08 recover -> WAITING :: 200 #15 WAITING prio=NORMAL counter=- noShow=1
+PASS J4.1 F-09 Call Next at Counter 1 calls recovered entry :: 200 #15 CALLED prio=NORMAL counter=Counter 1 noShow=1
+PASS J4.2 customer sees counter name :: 200 #15 CALLED prio=NORMAL counter=Counter 1 noShow=1
+PASS J4.3 recovered entry completes :: 200 #15 COMPLETED prio=NORMAL counter=Counter 1 noShow=1
+PASS J5.1 F-10 customer self-elevation rejected 403 :: 403 FORBIDDEN
+PASS J5.2 customer cannot call PATCH priority (403) :: 403
+PASS J5.3 operator sets later entry PRIORITY :: 200 #17 WAITING prio=PRIORITY counter=- noShow=0
+PASS J5.4 NORMAL customer aheadCount = 1 :: aheadCount=1
+PASS J5.5 Call Next serves PRIORITY entry first :: 200 #17 CALLED prio=PRIORITY counter=- noShow=0
+PASS J5.6 priority change on CALLED rejected 409 :: 409 INVALID_STATE_TRANSITION
+PASS J5.7 then the NORMAL entry is called :: 200 #16 CALLED prio=NORMAL counter=- noShow=0
+PASS J6.1 F-11 operator1 report for today :: 200 joined=10 completed=8 cancelled=2 wait.count=8
+PASS J6.2 F-11 customer denied :: 403
+PASS J6.3 F-11 unassigned operator2 denied :: 403
+PASS J6.4 F-11 range over 31 days rejected :: 400 INVALID_ARGUMENT
+PASS END no active entries left; history kept :: operator list total=15 active=0
+
+SUMMARY 24/24 passed
