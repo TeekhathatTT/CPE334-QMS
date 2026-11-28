@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.0 (2026-11-28) |
+| Version | 1.1 (2026-11-28) |
 | Author / reviewer | `@TeekhathatTT` / `@Khwanklao` |
 | Candidate commit | `13ad8df` on `sprint2-staging` (the merge of PR #74) |
-| Release PR | #75 `sprint2-staging` → `main` |
+| Release PR | #75 `sprint2-staging` → `main`, approved by `@Khwanklao` and merged as `7db98f2`. The tree is identical to `13ad8df` (`git diff 13ad8df 7db98f2` is empty). |
 | Previous accepted release | `096ab1f`, Cloud Run revision `qms-00007-vf8` (Sprint 2, issue #43) |
 | Sprint 1 baseline | `e304cd9`, revision `qms-00005-5kz` |
 
@@ -17,7 +17,7 @@ A step is marked **done** only when it was executed. Each step that has not run 
 |---|---|---|---|
 | `sprint1-accepted` | `e304cd9` | Accepted Sprint 1 `main` commit | pending. The auto-mode tool cannot push tags, so the user has to push them. |
 | `v2.0` | `096ab1f` | Accepted Sprint 2 release (F-07 – F-10, Lab 7 BR-06) | pending (same reason) |
-| `v2.1-rc1` | merge commit of PR #75 on `main` | This release candidate | pending: waits for the merge of #75 |
+| `v2.1-rc1` | `7db98f2` (merge of PR #75 on `main`) | This release candidate, deployed as `qms-00008-zft` | pending (same reason as above) |
 
 ## 2. Content of the candidate
 
@@ -67,7 +67,7 @@ The post-deploy journeys run against the production URL as the seeded synthetic 
 | J6 | F-11: operator1's report for today counts the entries above; customer1 gets 403; the unassigned operator2 gets 403; a range over 31 days gets 400 |
 | END | No active entries are left, and the history is kept, which shows persistence |
 
-Status: **pending**. These checks wait for the merge of #75 and the deploy.
+Status: **done**. 24 of 24 checks passed on 2026-11-28 against revision `qms-00008-zft`. Raw output: [evidence/rc1-postdeploy.txt](./evidence/rc1-postdeploy.txt). J6.1 counted `joined=10`: six entries from this run plus four left by the Sprint 2 post-deploy run earlier the same day, all now terminal. END found 15 entries in the history and none active, so the data persisted across the redeploy from `qms-00007-vf8`.
 
 ## 5. Deploy record
 
@@ -75,16 +75,16 @@ Status: **pending**. These checks wait for the merge of #75 and the deploy.
 |---|---|
 | Cloud SQL `qms-pg` | `ALWAYS` / `RUNNABLE` on 2026-11-28 (not stopped since the Sprint 2 release) |
 | Migration | none needed |
-| Deploy run ID | pending |
-| Cloud Run revision | pending |
-| Commit and tag | pending |
+| Deploy run ID | `46156480230` (Deploy to Cloud Run, push to `main`, success) |
+| Cloud Run revision | `qms-00008-zft`, 100% of traffic, env `COMMIT_SHA=7db98f2` |
+| Commit and tag | `7db98f2`; `/api/health` returns `{"status":"ok","database":"ok","version":"7db98f2"}`. The tag `v2.1-rc1` is pending (§1). |
 
 ## 6. Readiness review
 
 | Question | Answer on 2026-11-28 |
 |---|---|
 | Does every planned Deliverable 2 feature pass on the candidate? | Yes. F-07 to F-11 pass the full automated suite (§3). |
-| Is Sprint 1 behaviour intact? | Yes on the candidate: the Sprint 1 E2E journeys pass. J1 checks it again on the deployed service (pending). |
+| Is Sprint 1 behaviour intact? | Yes. The Sprint 1 E2E journeys pass on the candidate, and J1 (login → join → call → serve → complete) passes on the deployed `qms-00008-zft`. |
 | Are there known risks? | Two. E2E has evidence for Chromium only, and production latency for F-11 has not been measured. The PERF-S3-001 p95 of 22.0 ms was measured locally. |
 | Go or no-go | Go to release, after `@Khwanklao` reviews #75 |
 
@@ -94,7 +94,7 @@ Exams run from 1 to 11 December, so most of this work is planned for 29–30 Nov
 
 | ID | Achieved so far (tested commit) | Remaining action | Owner | Target date |
 |---|---|---|---|---|
-| F-11 | AC-56 to AC-62 tested at `e2ea189` | Accepted once #75 is deployed and the J6 check passes | `@TeekhathatTT` | 29 Nov |
+| F-11 | AC-56 to AC-62 tested at `e2ea189`. Deployed as `7db98f2` / `qms-00008-zft`, and J6 passed. | Becomes `accepted` once the tag `v2.1-rc1` is pushed | `@TeekhathatTT` | 29 Nov |
 | F-12 Appointment booking | Contract v1.0 (`fba2e2f`). AC-63 to AC-72 planned. | New issue, then RED → GREEN for the BOOK tests, the additive migration, the UI, and E2E | `@TeekhathatTT` (review: `@Khwanklao`) | 30 Nov to 12 Dec |
 | F-13 Hardening | Contract v1.1. AC-73 to AC-82 planned. | Security headers, login throttle, access-log fixes, axe scan, three-browser E2E, rollback and backup rehearsal, launch checklist | `@TeekhathatTT` and `@Khwanklao` | 12 Dec |
 | #66 (Lab 6) | Fix merged in #69 and deployed to `qms-bugbash` | Partner team re-tests, then the issue closes | partner team (FeedbackLoop) | before 12 Dec |
@@ -108,3 +108,4 @@ Exams run from 1 to 11 December, so most of this work is planned for 29–30 Nov
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | `@TeekhathatTT` | First version: regression on `13ad8df`, the post-deploy plan and the remaining-work plan. The post-deploy results are still pending. |
+| 1.1 | 2026-11-28 | `@TeekhathatTT` | After the merge of #75: §4 results (24/24), the §5 deploy record, the `v2.1-rc1` target commit, and the Sprint 1 and F-11 rows in §6 and §7. The previous text was "pending" in each of those cells. |
