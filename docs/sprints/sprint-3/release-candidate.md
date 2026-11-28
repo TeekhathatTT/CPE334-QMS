@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.3 (2026-11-28) |
+| Version | 1.4 (2026-11-28) |
 | Author / reviewer | `@TeekhathatTT` / `@Khwanklao` |
 | Candidate commit | `13ad8df` on `sprint2-staging` (the merge of PR #74) |
 | Release PR | #75 `sprint2-staging` → `main`, approved by `@Khwanklao` and merged as `7db98f2`. The tree is identical to `13ad8df` (`git diff 13ad8df 7db98f2` is empty). |
@@ -97,7 +97,7 @@ Exams run from 1 to 11 December, so most of this work is planned for 29–30 Nov
 | F-11 | AC-56 to AC-62 tested at `e2ea189`. Deployed as `7db98f2` / `qms-00008-zft`, and J6 passed. | Done: `accepted` (merged to `main`, tagged `v2.1-rc1`, deployed) | `@TeekhathatTT` | 29 Nov |
 | F-12 Appointment booking | Contract v1.0 (`fba2e2f`). AC-63 to AC-72 planned. | New issue, then RED → GREEN for the BOOK tests, the additive migration, the UI, and E2E | `@TeekhathatTT` (review: `@Khwanklao`) | 30 Nov to 12 Dec |
 | F-13 Hardening | Contract v1.1. AC-73 to AC-82 planned. | Security headers, login throttle, access-log fixes, axe scan, three-browser E2E, rollback and backup rehearsal, launch checklist | `@TeekhathatTT` and `@Khwanklao` | 12 Dec |
-| #66 (Lab 6) | Fix merged in #69 and deployed to `qms-bugbash` | Partner team re-tests, then the issue closes | partner team (FeedbackLoop) | before 12 Dec |
+| #66 (Lab 6) | Fix merged in #69 and deployed to `qms-bugbash` (closed to the public since 2026-11-28, rev. 1.4) | Reopen `qms-bugbash` for an agreed window, then the partner team re-tests and the issue closes | partner team (FeedbackLoop) | before 12 Dec |
 | UAT re-tests | Sprint 2 UAT done | Re-test F-11 and F-12 with the UAT team | both | 12 Dec |
 | Final video | — | Record the final demo on the tagged release | both | 12–13 Dec |
 | Final release | — | Release PR, tag `v3.0`, deploy, run the launch checklist (FR-32) | `@TeekhathatTT` (review: `@Khwanklao`) | 13 Dec |
@@ -111,3 +111,4 @@ Exams run from 1 to 11 December, so most of this work is planned for 29–30 Nov
 | 1.1 | 2026-11-28 | `@TeekhathatTT` | After the merge of #75: §4 results (24/24), the §5 deploy record, the `v2.1-rc1` target commit, and the Sprint 1 and F-11 rows in §6 and §7. The previous text was "pending" in each of those cells. |
 | 1.2 | 2026-11-28 | `@TeekhathatTT` | §1: the three tags were pushed (previous status: "pending", because the tool could not push tags). §5 tag cell and §7 F-11 row changed to match. Migration state, env vars and the release history were recorded in `docs/labs/lab-05/deployment.md` §13. |
 | 1.3 | 2026-11-28 | `@TeekhathatTT` | §5 and §7: Cloud SQL was stopped after the checks. Previous text: "`ALWAYS` / `RUNNABLE` … (not stopped since the Sprint 2 release)" and "Stop `qms-pg` after the post-deploy checks …". |
+| 1.4 | 2026-11-28 | `@TeekhathatTT` | §7 #66 row: `qms-bugbash` is closed to the public, and the re-test needs it reopened. Previous text: "Fix merged in #69 and deployed to `qms-bugbash` / Partner team re-tests, then the issue closes". |
