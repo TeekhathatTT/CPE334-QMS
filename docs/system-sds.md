@@ -459,5 +459,116 @@ Contract v1.1 (2026-11-28, issue #43), approved, implemented (PR #70 `5709401`),
 | 1.1 | 2026-11-27 | Issue #51 (Lab 7 Part A) | Updated §2 Role Matrix, §4.1 transaction locking & active-entry cap enforcement (`User` `FOR NO KEY UPDATE` → `ServiceQueue` `FOR UPDATE` lock order, `BR-05` precedence before `BR-06`, max 2 active entries across all queues; `CR51-AC1`–`CR51-AC4`), and §§5.3–5.4 error contract (`409 MAX_ACTIVE_ENTRIES_REACHED`). Confirmed no DB migration is required. |
 | 1.2 | 2026-11-28 | Issue #43 (Sprint 2 F-10 Contract v1.1) | Added `QueueEntry.priority` to §3.4 and added §15.1 documenting F-10 priority queue policy changes (`QueuePriority`, partial expression index, `PATCH /api/operator/queue-entries/{entryId}/priority`, body-before-DB join validation, `WAITING`-only operator list priority sort, concurrency, and known limitations). |
 | 1.3 | 2026-11-28 | Issue #44 (Sprint 3 contracts v1.0) | Added §15.2: Sprint 3 design changes for F-11 (read-only analytics route, no schema change), F-12 (planned appointment tables and the extended lock order) and F-13 (security headers, login throttle table, access log). No earlier section changed. |
-| 1.4 | 2026-11-28 | Issue #50 (`v2.1-rc1` sync) | Synced document header, §2 Role & Permission Matrix (added F-10 priority, F-11 analytics, F-08 rev. 4.5 `BR-06` check, F-12 planned summary), §5.3 error codes (Sprint 2 + Sprint 3), §7 deployment cross-reference, and §§13–15.2 release statuses to Release Candidate `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`). |
+| 1.4 | 2026-11-28 | Issue #50 (`v2.1-rc1` sync) | Synced document header, §2 Role & Permission Matrix (added F-10 priority, F-11 analytics, F-08 rev. 4.5 `BR-06` check, F-12 planned summary), §5.3 error codes (Sprint 2 + Sprint 3), §7 deployment cross-reference, and §§13–15.2 release statuses to Release Candidate `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`). The replaced text (including the earlier "Contract v1, pending review" status lines of §13–§15.1) is quoted verbatim in the appendix at the end. |
+
+## Appendix: text replaced in v1.4
+
+These are the exact lines that the v1.4 update (issue #50, PR #77, 2026-11-28) replaced or deleted. They are kept as written, as the contract-history rule requires. The source is commit `7db98f2`.
+
+**Replaced passage 1**
+
+```text
+> **Version:** 1.1 | **Last Updated:** 2026-11-27 | **Sprint 1 Baseline:** commit `e304cd9` (`main`), deployed revision `qms-00005-5kz` | **Change Ref:** Issue #51 (Lab 7 Part A — BR-06)
+```
+
+**Replaced passage 2**
+
+```text
+This specification describes the Sprint 1 baseline design and approved post-baseline contract updates. Implementation decisions recorded in §§10–12 document verified Sprint 1 behaviors.
+```
+
+**Replaced passage 3**
+
+```text
+| `POST /api/queues/{queueId}/entries` | `401 UNAUTHORIZED` | May join an OPEN queue | `403 FORBIDDEN` | Closed queue returns `409 QUEUE_NOT_AVAILABLE`; same-queue duplicate returns `409 DUPLICATE_ACTIVE_ENTRY`; holding 2 active entries across queues returns `409 MAX_ACTIVE_ENTRIES_REACHED` (`BR-06`). |
+```
+
+**Replaced passage 4**
+
+```text
+| `GET /api/operator/queues/{queueId}/entries` | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May list assigned queue entries | Unassigned queue access returns `403 FORBIDDEN`; queue order is deterministic FIFO. |
+| `POST /api/operator/queues/{queueId}/call-next` | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May call next in an assigned queue | Unassigned access returns `403 FORBIDDEN`; invalid transitions return `409 INVALID_STATE_TRANSITION`; empty queue returns `204` with no body. |
+```
+
+**Replaced passage 5**
+
+```text
+| Customer queue position calculation | Not available | Not specified by the Sprint 1 API | Not specified by the Sprint 1 API | Sprint 1 exposes entry status and FIFO-ordered operator entries; a customer-facing position endpoint is not defined. |
+| Customer cancellation or withdrawal | Not available | Planned for Sprint 2 (F-07) | — | Not part of Sprint 1. *Rev. 2026-11-27:* specified as `POST /api/me/queue-entries/{entryId}/cancel`, see §13. |
+| No-show handling | Not available | — | Planned for Sprint 2 (F-08) | Not part of Sprint 1. *Rev. 2026-11-27:* specified as the two rows below, see §14. |
+| `POST /api/operator/queue-entries/{entryId}/no-show` (Sprint 2, F-08) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May mark a `CALLED` entry in an assigned queue no-show | Unassigned access returns `403 FORBIDDEN`; a missing entry `404`; any other status `409 INVALID_STATE_TRANSITION`. Queue availability is not checked. |
+| `POST /api/operator/queue-entries/{entryId}/recover` (Sprint 2, F-08) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May return a `NO_SHOW` entry in an assigned queue to the queue once | Unassigned `403`; missing `404`; not `NO_SHOW` `409 INVALID_STATE_TRANSITION`; already returned once `409 RECOVERY_LIMIT_REACHED`; customer has another active entry in the queue `409 DUPLICATE_ACTIVE_ENTRY`. |
+```
+
+**Replaced passage 6**
+
+```text
+| `POST /api/operator/counters/{counterId}/call-next` (Sprint 2, F-09) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May call next in an assigned queue for an `OPEN` counter | Unassigned or mismatched `assignedOperatorId` returns `403 FORBIDDEN`; missing counter `404`; closed counter `409 COUNTER_CLOSED`; empty queue `409 NO_WAITING_ENTRIES`. |
+```
+
+**Replaced passage 7**
+
+```text
+| 409 | `QUEUE_NOT_AVAILABLE`, `DUPLICATE_ACTIVE_ENTRY`, `MAX_ACTIVE_ENTRIES_REACHED`, `INVALID_STATE_TRANSITION`, `CONCURRENT_MODIFICATION` | Closed/ineligible queue, same-queue duplicate active join, cross-queue 2-active-entry cap reached (`BR-06`), invalid transition, or stale/conflicting mutation |
+```
+
+**Replaced passage 8**
+
+```text
+## 13. Sprint 2 design changes (F-07 Customer cancellation, rev. 2026-11-27)
+```
+
+**Replaced passage 9**
+
+```text
+Contract v1, pending review. The full design is in [features/sprint-2-f07-customer-cancellation.md](./features/sprint-2-f07-customer-cancellation.md); this section records only what F-07 changes in this system design.
+```
+
+**Replaced passage 10**
+
+```text
+## 14. Sprint 2 design changes (F-08 No-show handling and recovery, rev. 2026-11-27)
+```
+
+**Replaced passage 11**
+
+```text
+Contract v1, pending review. The full design is in [features/sprint-2-f08-no-show-recovery.md](./features/sprint-2-f08-no-show-recovery.md); this section records only what F-08 changes in this system design.
+```
+
+**Replaced passage 12**
+
+```text
+## 15. Sprint 2 design changes (F-09 Multi-counter support, rev. 2026-11-27)
+```
+
+**Replaced passage 13**
+
+```text
+Contract v1.3 (2026-11-27), implemented and verified locally on `feature/sprint2/42-multi-counter-impl` (pending PR re-review by @TeekhathatTT). (*Rev. 2026-11-27 v1.1:* updated from Contract v1 to address PR review — composite FK, legacy Call Next explicit `counterId = NULL` & backwards-compatibility trade-off, honest rollback/roll-forward cleanup SQL, and counter-only Cloud SQL provisioning. *Rev. 2026-11-27 v1.2/v1.3:* aligned `GET .../counters` unknown `queueId` to `404 RESOURCE_NOT_FOUND`, upgraded composite FK to `ON DELETE RESTRICT ON UPDATE RESTRICT`, updated `seed.ts` to upsert counters by `(serviceQueueId, name)`, gated legacy UI fallback on loaded/non-error counter state, and added `COUNTER-019` legacy fallback E2E coverage.) The full design is in [features/sprint-2-f09-multi-counter.md](./features/sprint-2-f09-multi-counter.md); this section records only what F-09 changes in this system design.
+```
+
+**Replaced passage 14**
+
+```text
+### 15.1 Sprint 2 design changes (F-10 Priority queue policy, rev. 2026-11-28)
+```
+
+**Replaced passage 15**
+
+```text
+Contract v1.1 (2026-11-28, issue #43), pending final re-review by `@TeekhathatTT`. The full design is in [features/sprint-2-f10-priority-queue-policy.md](./features/sprint-2-f10-priority-queue-policy.md); this subsection records only what F-10 changes in this system design.
+```
+
+**Replaced passage 16**
+
+```text
+### 15.2 Sprint 3 design changes (F-11, F-12, F-13, contracts v1.0, rev. 2026-11-28)
+```
+
+**Replaced passage 17**
+
+```text
+- **F-11 Operational analytics** ([feature SDS](./features/sprint-3-f11-operational-analytics.md)):
+```
 

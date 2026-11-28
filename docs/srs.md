@@ -17,8 +17,8 @@
 | 4.5 | 2026-11-27 | @TeekhathatTT (review: @Khwanklao, pending) | F-08 follows BR-06 (Lab 7): returning a `NO_SHOW` entry to the queue (BR-16) is rejected with `409 MAX_ACTIVE_ENTRIES_REACHED` when the customer already holds 2 active entries across all queues. Adds AC-45 and updates the transition table and §7. Resolves the open question recorded in rev. 4.4. |
 | 5.0 | 2026-11-28 | @Khwanklao (review: @TeekhathatTT, pending) | Sprint 2 F-10 contract v1.0 (issue #43): adds FR-20–FR-22, BR-21–BR-23, AC-46–AC-55, §1.4, and §10.3; extends BR-01 to priority-aware FIFO ordering (`PRIORITY` before `NORMAL`, then `joinedAt ASC, id ASC`); adds F-10 notes to BR-16, BR-19, §3 permissions, §5 transition table, §6 NFRs, §7 error summary, and §9 doc links. Old text is kept in §11 Revision history. |
 | 5.1 | 2026-11-28 | @Khwanklao (review: @TeekhathatTT, pending) | Sprint 2 F-10 contract v1.1 (PR review fixes): aligns AC-51(b) with `FOR UPDATE SKIP LOCKED` race outcome (c) (`PATCH` `200` + `Call Next` `409 NO_WAITING_ENTRIES` or `204`); specifies request-body validation before DB lookups on `POST /api/queues/{queueId}/entries` (BR-21, AC-50); scopes operator list priority ordering strictly to `WAITING` entries so non-`WAITING` sections keep chronological order (BR-23, AC-47); documents starvation risk under BR-22 and non-monotonic `aheadCount` under BR-23/AC-55; points §10.3 to canonical STS in `docs/sprints/sprint-2/tests.md` §9. Old text kept in §11 Revision history. |
-| 6.0 | 2026-11-28 | @TeekhathatTT (review: @Khwanklao, approved PR #73) | Sprint 3 contracts v1.0 (issue #44) for F-11 Operational analytics, F-12 Advance appointment booking and F-13 Product hardening and launch readiness. Adds §1.5, FR-23–FR-32, BR-24–BR-33, NFR-09–NFR-13, AC-56–AC-82 (§10.4–§10.6), error codes `SLOT_FULL`, `SLOT_CLOSED`, `DUPLICATE_SLOT`, `DUPLICATE_BOOKING`, `BOOKING_WINDOW_CLOSED`, `CHECK_IN_WINDOW_CLOSED` and `RATE_LIMITED`, and new rows in §3, §7 and §9. BR-21 gets a rev. 6.0 note: the system, not the customer, sets `PRIORITY` on appointment check-in. The old text is kept in §11 Revision history. |
-| 6.1 | 2026-11-28 | @Khwanklao (review: @TeekhathatTT) | Deliverable 2 baseline sync to Release Candidate `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, PR #75): records approval/release statuses for Sprint 2 (`v2.0`, `096ab1f`, `qms-00007-vf8`) and Sprint 3 F-11 (`v2.1-rc1`, `7db98f2`, `qms-00008-zft`), adds `AC-45` to `FR-16` in §4 (matching rev. 4.5 / §10.1), and links `change-register.md` in §9. No requirement semantics changed; F-12 (`AC-63`–`AC-72`) and F-13 (`AC-73`–`AC-82`) remain approved contract-only scope due 13 Dec. |
+| 6.0 | 2026-11-28 | @TeekhathatTT (review: @Khwanklao, pending) | Sprint 3 contracts v1.0 (issue #44) for F-11 Operational analytics, F-12 Advance appointment booking and F-13 Product hardening and launch readiness. Adds §1.5, FR-23–FR-32, BR-24–BR-33, NFR-09–NFR-13, AC-56–AC-82 (§10.4–§10.6), error codes `SLOT_FULL`, `SLOT_CLOSED`, `DUPLICATE_SLOT`, `DUPLICATE_BOOKING`, `BOOKING_WINDOW_CLOSED`, `CHECK_IN_WINDOW_CLOSED` and `RATE_LIMITED`, and new rows in §3, §7 and §9. BR-21 gets a rev. 6.0 note: the system, not the customer, sets `PRIORITY` on appointment check-in. The old text is kept in §11 Revision history. |
+| 6.1 | 2026-11-28 | @Khwanklao (review: @TeekhathatTT) | Deliverable 2 baseline sync to Release Candidate `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, PR #75): records approval/release statuses for Sprint 2 (`v2.0`, `096ab1f`, `qms-00007-vf8`) and Sprint 3 F-11 (`v2.1-rc1`, `7db98f2`, `qms-00008-zft`), adds `AC-45` to `FR-16` in §4 (matching rev. 4.5 / §10.1), and links `change-register.md` in §9. No requirement semantics changed; F-12 (`AC-63`–`AC-72`) and F-13 (`AC-73`–`AC-82`) remain approved contract-only scope due 13 Dec. Also records that the rev. 6.0 contracts were approved by `@Khwanklao` in PR #73 (`fba2e2f`). The 6.0 row above is kept as written ("review: @Khwanklao, pending"). Replaced text is quoted in the appendix at the end of this document. |
 
 ## 1. Purpose and Scope
 
@@ -510,3 +510,26 @@ Contract only at the 29 November checkpoint. The implementation and verification
 | 6.0 | 2026-11-28 | §4, §5 | — | Adds FR-23–FR-32 and BR-24–BR-33. Adds a rev. 6.0 note to BR-21: on appointment check-in the system sets `PRIORITY`. No BR-21 text is changed. |
 | 6.0 | 2026-11-28 | §6, §7, §9, §10.4–§10.6 | §6 had NFR-01–NFR-08 only. | Adds NFR-09–NFR-13 (F-13) with a rev. 6.0 note, the §7 error rows for F-11, F-12 and F-13, the Sprint 3 document links, and AC-56–AC-82. NFR-01–NFR-08 text and targets are unchanged. |
 | 6.1 | 2026-11-28 | Document control, §1.5, §4 (`FR-16`), §9 | `FR-16` omitted `AC-45` / `BR-06` cross-queue cap text added in rev. 4.5; §1.5 listed F-11 as pending implementation; §9 omitted `change-register.md`. | Synced to Release Candidate `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, issue #50): aligned `FR-16` with rev. 4.5 (`AC-45`), recorded F-11 accepted deployment status and `v2.0`/`v2.1-rc1` release tags, and linked `change-register.md`. F-12 (`AC-63`–`AC-72`) and F-13 (`AC-73`–`AC-82`) stay contract-only. |
+
+## Appendix: text replaced in rev. 6.1
+
+These are the exact lines that the rev. 6.1 update (issue #50, PR #77, 2026-11-28) replaced or deleted. They are kept as written, as the contract-history rule requires. The source is commit `7db98f2`.
+
+**Replaced passage 1**
+
+```text
+**F-11 Operational analytics (issue #44; to be implemented test-first for the 29 November checkpoint after this contract is approved).** It adds:
+```
+
+**Replaced passage 2**
+
+```text
+| FR-16 | Let an operator assigned to the entry's queue return a `NO_SHOW` entry to the queue once. The entry becomes `WAITING` at its original FIFO position, `calledAt` is cleared, `recoveredAt` is recorded, and the queue number is kept. The request is rejected when the entry was already returned once, when it is not `NO_SHOW`, or when the customer already has another active entry in that queue. (Sprint 2, F-08, rev. 3.0) | OPERATOR | M | AC-27, AC-28, AC-29, AC-30, AC-32, AC-33 |
+```
+
+**Replaced passage 3**
+
+```text
+*Rev. 2.0 note:* the paragraph above describes the Sprint 1 documentation branch and is kept as written. From rev. 2.0 this SRS is also the contract for Sprint 2 feature F-07.
+```
+

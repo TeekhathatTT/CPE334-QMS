@@ -661,3 +661,47 @@ Screenshots for Check C-05 are in [`evidence/`](evidence/):
 | C-05.4 | [`c05-after-restart.png`](evidence/c05-after-restart.png) | After service restart (`qms-c05-restart` on same image): Queue #2 still persisted in `My Active Tickets` | **PASS** |
 
 
+
+## 13. Releases after Lab 5 (Deliverable 2, issue #49)
+
+*Added 2026-11-28. Sections 1–12 are unchanged and still describe how the pipeline was first built and verified.*
+
+### 13.1 Extra release step since F-09: counter-only provisioning
+
+The F-09 migration (`20261127150000_f09_multi_counter_support`) needs every queue to have counters. The seed is for development and test only (see `docs/system-sds.md` §15 row 5). On Cloud SQL, run the counter-only script after `npm run migrate`, using the same proxy session as in §9.4:
+
+```bash
+npm run migrate                       # prisma migrate deploy (only pending migrations)
+npm run provision:counters            # tsx prisma/provision-counters.ts: idempotent, creates missing counters only
+npx prisma migrate status             # expect "Database schema is up to date!"
+```
+
+Environment variables: no new variables since §3. The server reads only `PORT`, `NODE_ENV`, `DATABASE_URL`, `SESSION_SECRET`, `CORS_ORIGIN`, `COMMIT_SHA` and `APP_VERSION`, and the seed reads `SEED_PASSWORD`.
+
+### 13.2 Migrations applied to Cloud SQL `qms-pg`
+
+| Migration | Applied | Release |
+|---|---|---|
+| `20261111000000_init`, `20261112090500_auth_sessions` | 2026-11-21 (§9.4) | Lab 5 |
+| `20261127090000_f07_queue_entry_cancelled`, `20261127120000_f08_queue_entry_no_show`, `20261127150000_f09_multi_counter_support`, `20261128163000_f10_priority_queue_policy`, then counter provisioning (`queuesScanned: 4, countersCreated: 8`) | 2026-11-28, before merging PR #71 ([evidence](../../sprints/sprint-2/evidence/release-096ab1f-postdeploy.txt)) | Sprint 2, `v2.0` |
+| none (F-11 has no schema change) | — | `v2.1-rc1` |
+
+Check on 2026-11-28 after `v2.1-rc1` was deployed, through the proxy: `prisma migrate status` reported "6 migrations found in prisma/migrations" and "Database schema is up to date!".
+
+### 13.3 Release history on Cloud Run service `qms`
+
+| Tag | Commit | Revision | Deploy run | Post-deploy check |
+|---|---|---|---|---|
+| `sprint1-accepted` | `e304cd9` | `qms-00005-5kz` | — | Sprint 1 acceptance (`docs/sprints/sprint-1/tests.md`) |
+| — (Lab 7 BR-06) | `1f34952` | `qms-00006-6bj` | `45966592373` | Lab 7 Part B checks |
+| `v2.0` | `096ab1f` | `qms-00007-vf8` | `46138389664` | 20/20 journeys ([evidence](../../sprints/sprint-2/evidence/release-096ab1f-postdeploy.txt)) |
+| `v2.1-rc1` | `7db98f2` | `qms-00008-zft` | `46156480230` | 24/24 journeys ([evidence](../../sprints/sprint-3/evidence/rc1-postdeploy.txt)) |
+
+### 13.4 Cost control after a release
+
+Cloud Run scales to zero. Cloud SQL `qms-pg` bills while it is `ALWAYS` and does not bill CPU while it is `NEVER` (§9.6). The deployed URL needs the database, so stop `qms-pg` only when nobody needs the live site, and start it before the next check or demo:
+
+```bash
+gcloud sql instances patch qms-pg --activation-policy=NEVER --project=$PROJECT_ID    # stop
+gcloud sql instances patch qms-pg --activation-policy=ALWAYS --project=$PROJECT_ID   # start
+```
