@@ -1,6 +1,6 @@
 # Traceability Matrix
 
-> **Version:** 2.0 | **Last Updated:** 2026-11-28 | **Author:** `@Khwanklao` | **Reviewer:** `@TeekhathatTT`  
+> **Version:** 2.1 | **Last Updated:** 2026-11-28 | **Author:** `@Khwanklao` | **Reviewer:** `@TeekhathatTT`  
 > **Release Candidate:** `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, PR #75)  
 > **Prior Accepted Releases:** `v2.0` (`096ab1f`, `qms-00007-vf8`, Sprint 2 F-07–F-10) · `1f34952` (`qms-00006-6bj`, Lab 7 BR-06) · `sprint1-accepted` (`e304cd9`, `qms-00005-5kz`, Sprint 1 baseline)
 
