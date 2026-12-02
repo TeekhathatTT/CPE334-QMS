@@ -624,6 +624,14 @@ export function OperatorQueueDetailPage() {
                 >
                   Analytics
                 </Link>
+                {/* F-12 (Sprint 3 ui-spec §3). */}
+                <Link
+                  to={`/operator/queues/${encodeURIComponent(id ?? '')}/slots`}
+                  aria-label={`Manage appointment slots for ${queueTitle}`}
+                  className={linkClass}
+                >
+                  Slots
+                </Link>
                 {queueMeta && (
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
