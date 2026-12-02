@@ -14,6 +14,18 @@ export type ErrorCode =
   | 'COUNTER_CLOSED'
   /** F-09: counter-scoped Call Next attempted when no WAITING entries exist (BR-19). */
   | 'NO_WAITING_ENTRIES'
+  /** F-12: a slot already starts at this time in the queue (BR-27). */
+  | 'DUPLICATE_SLOT'
+  /** F-12: booking a CLOSED slot (BR-27). */
+  | 'SLOT_CLOSED'
+  /** F-12: slot capacity reached (BR-29). */
+  | 'SLOT_FULL'
+  /** F-12: outside the booking window, or cancelling at/after the start (BR-28, BR-30). */
+  | 'BOOKING_WINDOW_CLOSED'
+  /** F-12: a second active appointment in the same queue (BR-29). */
+  | 'DUPLICATE_BOOKING'
+  /** F-12: check-in outside [startsAt - 15 min, startsAt + 15 min] (BR-31). */
+  | 'CHECK_IN_WINDOW_CLOSED'
   | 'INTERNAL_ERROR';
 
 export class AppError extends Error {
