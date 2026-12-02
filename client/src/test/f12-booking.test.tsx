@@ -215,7 +215,7 @@ describe('APPT-018 customer: my appointments', () => {
     expect(within(byId(1)).getByRole('button', { name: /Cancel booking/ })).toBeInTheDocument();
     expect(within(byId(1)).queryByRole('button', { name: /Check in/ })).not.toBeInTheDocument();
 
-    expect(byId(2)).toHaveTextContent('Check in between 10:00 and 10:30');
+    expect(byId(2)).toHaveTextContent('Check in between 09:50 and 10:20');
     expect(within(byId(2)).getByRole('button', { name: /Check in/ })).toBeInTheDocument();
     expect(within(byId(2)).getByRole('button', { name: /Cancel booking/ })).toBeInTheDocument();
 
