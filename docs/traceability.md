@@ -1,6 +1,6 @@
 # Traceability Matrix
 
-> **Version:** 2.2 | **Last Updated:** 2026-12-02 | **Author:** `@Khwanklao` | **Reviewer:** `@TeekhathatTT`  
+> **Version:** 2.3 | **Last Updated:** 2026-12-02 | **Author:** `@Khwanklao` | **Reviewer:** `@TeekhathatTT`  
 > **Release Candidate:** `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, PR #75)  
 > **Prior Accepted Releases:** `v2.0` (`096ab1f`, `qms-00007-vf8`, Sprint 2 F-07–F-10) · `1f34952` (`qms-00006-6bj`, Lab 7 BR-06) · `sprint1-accepted` (`e304cd9`, `qms-00005-5kz`, Sprint 1 baseline)
 
@@ -143,7 +143,7 @@ F-06 is the cross-cutting verification responsibility for this baseline.
 | FR-27, BR-28, BR-29 | F-12 | 3 | AC-66, AC-67, AC-71 | APPT-001, APPT-007–APPT-010, APPT-020 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | **Tested** at `52dcfb0` (branch, issue #78; not merged or released) |
 | FR-28, BR-30, BR-32 | F-12 | 3 | AC-68, AC-70 | APPT-001, APPT-011, APPT-015 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | **Tested** at `52dcfb0` (branch, issue #78; not merged or released) |
 | FR-29, BR-31, BR-21 (rev. 6.0 note) | F-10, F-12 | 3 | AC-69, AC-71 | APPT-012–APPT-014, APPT-016, APPT-017 | `server/tests/f12-appointment-booking.test.ts` | **Tested** at `52dcfb0` (branch, issue #78; not merged or released) |
-| FR-30, NFR-04 (F-12) | F-12 | 3 | AC-72, NFR-04 | APPT-018, APPT-019, PERF-S3-002 | `—` *(planned, not yet created)* | **Planned** (contract v1.0 `fba2e2f`; not implemented / not run) |
+| FR-30, NFR-04 (F-12) | F-12 | 3 | AC-72, NFR-04 | APPT-018, APPT-019, PERF-S3-002 | `client/src/test/f12-booking.test.tsx`, `e2e/tests/f12-booking.spec.ts`; PERF-S3-002 not yet created | **Tested** AC-72 at `f97520c` (branch, issue #79; not merged); PERF-S3-002 **Planned** (not run) |
 
 ### 3.3 F-13 Product Hardening & Launch Readiness (`FR-31`–`FR-32`, `BR-33`, `NFR-09`–`NFR-13`, `AC-73`–`AC-82`) — Planned (Contract v1.0 Only)
 
@@ -239,7 +239,7 @@ Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `
 | AC-69 | F-12 | 3 | APPT-001, APPT-012–014 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
 | AC-70 | F-12 | 3 | APPT-001, APPT-015 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
 | AC-71 | F-12 | 3 | APPT-016, APPT-017 | `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
-| AC-72 | F-12 | 3 | APPT-018, APPT-019, HARD-007 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
+| AC-72 | F-12 | 3 | APPT-018, APPT-019, HARD-007 | `client/src/test/f12-booking.test.tsx`, `e2e/tests/f12-booking.spec.ts`; HARD-007 not yet created | Yes (branch) | Yes (APPT-018, APPT-019) | Passed (`f97520c`); HARD-007 not run | Tested — not yet released (due 13 Dec, `v3.0`) |
 | AC-73 | F-13 | 3 | HARD-001, HARD-002 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
 | AC-74 | F-13 | 3 | HARD-003 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
 | AC-75 | F-13 | 3 | HARD-004–HARD-006 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
@@ -297,6 +297,7 @@ Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `
 | 2.0 | 2026-11-28 | `@Khwanklao` (review: `@TeekhathatTT`) | Deliverable 2 audit & sync to `v2.1-rc1` (`7db98f2`, `qms-00008-zft`, Issue #50): verified zero duplicate AC rows (including `AC-51`–`AC-55`), standardized every table to include `Actual Test File(s)` and `Result & Version`, added Master Per-AC Status Matrix (`AC-01`–`AC-82` + `CR51-AC1`–`CR51-AC4`) with explicit `Implemented? / Executed? / Passed?` columns, synced Sprint 1–3 release statuses, and explicitly enumerated uncovered/planned requirements (`F-12`, `F-13`, Firefox/WebKit E2E, Cloud Run latency, Lab 6 open re-tests). |
 | 2.1 | 2026-11-28 | `@TeekhathatTT` (review: `@Khwanklao`) | Adds Appendix A: the complete v1.1 matrix from `7db98f2`, kept as written, which v2.0 had replaced. Updates DEF-66 / `qms-bugbash` availability. Merges `sprint2-staging` (PR #76). |
 | 2.2 | 2026-12-02 | `@TeekhathatTT` | F-12 rows for AC-63 – AC-71 in §3.2 and the master matrix: previous cells "`—` *(planned, not yet created)*" / "`—` *(planned)*", "**Planned** (contract v1.0 `fba2e2f`; not implemented / not run)" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the test files and the result at `52dcfb0` (issue #78). Note added above the totals. AC-72 unchanged. |
+| 2.3 | 2026-12-02 | `@TeekhathatTT` | AC-72 rows in §3.2 and the master matrix: previous cells "`—` *(planned, not yet created)*" / "`—` *(planned)*", "**Planned** (contract v1.0 `fba2e2f`; not implemented / not run)" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the UI tests and the result at `f97520c` (issue #79). PERF-S3-002 and HARD-007 stay planned. |
 
 ## Appendix A. Previous traceability matrix (v1.1, kept as written)
 

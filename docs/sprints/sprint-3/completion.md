@@ -24,6 +24,8 @@ Contract v1.0 merged `fba2e2f` (PR #73) · migration `de412e0` · red `906085f` 
 
 Not verified yet for F-12: AC-72 (UI, issue #79), APPT-018, APPT-019, PERF-S3-002, and any run on Cloud Run.
 
+*Update 2026-12-02 (issue #79):* AC-72, APPT-018 and APPT-019 now pass at `f97520c` ([evidence/f12-ui-red-run.txt](./evidence/f12-ui-red-run.txt), [evidence/f12-ui-green-run.txt](./evidence/f12-ui-green-run.txt), screenshots `f12-01` to `f12-04`). Still not verified: PERF-S3-002, the NFR-11 axe scan of these pages (issue #83), Firefox/WebKit, and Cloud Run.
+
 | AC | Status | Implementation | Executed verification | Result | Accepted release |
 |---|---|---|---|---|---|
 | AC-63 | tested | `appointmentService.createSlot`; route `POST /api/operator/queues/:queueId/slots` (strict zod body, `requireQueueAssignment`) | APPT-002, 003, 004 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
@@ -35,7 +37,7 @@ Not verified yet for F-12: AC-72 (UI, issue #79), APPT-018, APPT-019, PERF-S3-00
 | AC-69 | tested | `appointmentService.checkInAppointment` + `queueService.createEntryUnderLocks` (PRIORITY); route `POST /api/me/appointments/:appointmentId/check-in` | APPT-001, 012, 013, 014 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
 | AC-70 | tested | `appointmentPolicy.effectiveStatus`; route `GET /api/me/appointments` | APPT-001, 015 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
 | AC-71 | tested | `createEntryUnderLocks` (BR-05, BR-06, BR-08) inside the check-in transaction | APPT-016, 017 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
-| AC-72 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
+| AC-72 | tested | `client/src/pages/CustomerBookPage.tsx`, `CustomerAppointmentsPage.tsx`, `OperatorSlotsPage.tsx`, `client/src/api/appointments.ts`; links in `AvailableQueues.tsx`, `CustomerLayout.tsx`, `OperatorQueueDetailPage.tsx`; routes in `App.tsx` | APPT-018 (client, 23 tests), APPT-019 (E2E Chromium, 1280/360 px) | passed at `f97520c` | pending (branch `feature/final/79-f12-booking-ui`, issue #79; not merged) |
 
 ## F-13 Product hardening and launch readiness
 
@@ -61,3 +63,4 @@ Not verified yet for F-12: AC-72 (UI, issue #79), APPT-018, APPT-019, PERF-S3-00
 | 2026-11-28 | F-11 rows: "Accepted release" changed from "pending release" to the deployed `7db98f2` / `qms-00008-zft` (PR #75, post-deploy J6 passed). The status stays `tested` until the tag is pushed. |
 | 2026-11-28 | F-11 rows AC-56 to AC-62 changed from `tested` to `accepted`: merged to `main` in PR #75, tagged `v2.1-rc1`, deployed as `qms-00008-zft`, post-deploy J6 passed. The previous "Accepted release" text was "deployed `7db98f2` (`qms-00008-zft`); tag `v2.1-rc1` pending". |
 | 2026-12-02 | F-12 rows AC-63 to AC-71 changed from "planned (contract v1.0; implementation due 13 December)" to `tested`, with the executed verification at `52dcfb0` (issue #78). The previous Implementation, Executed verification, Result and Accepted release cells were "—". AC-72 stays `planned` (issue #79). |
+| 2026-12-02 | AC-72 row changed from "planned (contract v1.0; implementation due 13 December)" to `tested` at `f97520c` (issue #79). The previous Implementation, Executed verification, Result and Accepted release cells were "—". |

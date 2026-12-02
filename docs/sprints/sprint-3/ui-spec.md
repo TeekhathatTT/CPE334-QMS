@@ -66,6 +66,8 @@ AC-62. Tests: ANALYTICS-010 and ANALYTICS-011 (client), ANALYTICS-012 (E2E, 360 
 
 Contract only. These screens will be implemented after 29 November.
 
+*Update 2026-12-02 (issue #79):* implemented as specified at `f97520c`. The customer header also has **Queues** and **My appointments** links, and the operator link reads **Slots** (accessible name "Manage appointment slots for <queue>").
+
 | Screen | Route | Content |
 |---|---|---|
 | Book an appointment | `/customer/queues/:id/book` (link **Book a time** on each queue card) | A date picker (today to +14 days) and a list of bookable slots with the local time range and "N places left". A **Book** button per slot, with confirmation text "Book <time> at <queue>?". |
