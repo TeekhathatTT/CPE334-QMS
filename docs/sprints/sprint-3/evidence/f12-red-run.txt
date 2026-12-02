@@ -1,0 +1,1118 @@
+# F-12 red run at TDD red commit 906085f (branch feature/final/f12-booking-api from sprint2-staging ccaf7d9;
+# migration de412e0 applied; no F-12 service, route or policy code yet). Issue #78.
+# Date: 2026-12-02; local PostgreSQL 16 (Docker qms-postgres, qms_test_db), Node v22.20.0
+
+$ npm run test --workspace=server
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 C:/Users/UNS_CT/Desktop/CPE_2569/CPE334/Lab5/QMS/qms/server
+
+ ❯ tests/f12-appointment-booking.test.ts (56 tests | 53 failed) 21453ms
+   × APPT-002 operator creates a slot (AC-63) > returns 201 with the slot and persists it as OPEN 500ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > duration 14 -> 400 INVALID_ARGUMENT and no row 402ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > duration 121 -> 400 INVALID_ARGUMENT and no row 422ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > capacity 0 -> 400 INVALID_ARGUMENT and no row 404ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > capacity 21 -> 400 INVALID_ARGUMENT and no row 362ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > non-integer capacity -> 400 INVALID_ARGUMENT and no row 354ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > startsAt in 59 minutes -> 400 INVALID_ARGUMENT and no row 356ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > startsAt not ISO 8601 -> 400 INVALID_ARGUMENT and no row 356ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > missing capacity -> 400 INVALID_ARGUMENT and no row 351ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > extra field -> 400 INVALID_ARGUMENT and no row 356ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-003 slot validation (AC-63, BR-27) > the same startsAt in the same queue -> 409 DUPLICATE_SLOT 357ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-004 slot access (AC-63) > no session -> 401 359ms
+     → expected 404 to be 401 // Object.is equality
+   × APPT-004 slot access (AC-63) > customer -> 403 347ms
+     → expected 404 to be 403 // Object.is equality
+   × APPT-004 slot access (AC-63) > unassigned operator -> 403 361ms
+     → expected 404 to be 403 // Object.is equality
+   × APPT-004 slot access (AC-63) > unknown queue -> 404; malformed queueId -> 400 369ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-004 slot access (AC-63) > missing CSRF token -> 403 and no row 365ms
+     → expected 404 to be 403 // Object.is equality
+   × APPT-004 slot access (AC-63) > operator reads: customer 403, unassigned operator 403, anonymous 401 368ms
+     → expected 404 to be 403 // Object.is equality
+   ✓ APPT-004 slot access (AC-63) > no rows were written by rejected requests 370ms
+   × APPT-005 close a slot (AC-64) > closes with 200, is idempotent, and refuses a reopen 364ms
+     → expected 404 to be 200 // Object.is equality
+   × APPT-005 close a slot (AC-64) > access: unassigned operator 403, customer 403, unknown slot 404, bad body 400, malformed id 400 375ms
+     → expected 404 to be 403 // Object.is equality
+   × APPT-005 close a slot (AC-64) > a closed slot takes no new booking (409 SLOT_CLOSED) but existing bookings can still cancel 369ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-005 close a slot (AC-64) > an existing booking on a closed slot can still check in 377ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-005 close a slot (AC-64) > operator lists all slots of the date with bookedCount, and the appointments with customerId 385ms
+     → expected 404 to be 200 // Object.is equality
+   × APPT-006 customer slot list (AC-65) > lists only OPEN, in-window, not-full slots ordered by startsAt, with remainingCapacity only 402ms
+     → expected 404 to be 200 // Object.is equality
+   × APPT-006 customer slot list (AC-65) > omits slots outside the booking window (in 30 minutes, in 15 days) 397ms
+     → expected 404 to be 200 // Object.is equality
+   × APPT-006 customer slot list (AC-65) > errors: CLOSED queue 409, unknown queue 404, bad or missing date 400, operator 403, anonymous 401 381ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-007 book a slot (AC-66) > returns 201 BOOKED, persists the row and decrements remainingCapacity 370ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-007 book a slot (AC-66) > a customer may hold one active appointment in each of two different queues 362ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-008 booking rejections leave the rows unchanged (AC-66) > full slot -> 409 SLOT_FULL 366ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-008 booking rejections leave the rows unchanged (AC-66) > closed slot -> 409 SLOT_CLOSED 375ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-008 booking rejections leave the rows unchanged (AC-66) > slot starting in 59 minutes -> 409 BOOKING_WINDOW_CLOSED 366ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-008 booking rejections leave the rows unchanged (AC-66) > slot starting in 14 days + 1 minute -> 409 BOOKING_WINDOW_CLOSED 363ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-008 booking rejections leave the rows unchanged (AC-66) > second active appointment in the same queue -> 409 DUPLICATE_BOOKING 370ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-008 booking rejections leave the rows unchanged (AC-66) > CLOSED queue -> 409 QUEUE_NOT_AVAILABLE 369ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-008 booking rejections leave the rows unchanged (AC-66) > unknown slot 404, malformed id 400, operator 403, anonymous 401, non-empty body 400 376ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-009 / APPT-010 booking concurrency (AC-67, NFR-03) > 15 rounds: 6 customers in parallel on capacity 4 -> exactly 4 x 201 and 2 x SLOT_FULL 846ms
+     → round 0: expected [ 404, 404, 404, 404, 404, 404 ] to deeply equal [ 201, 201, 201, 201, 409, 409 ]
+   × APPT-009 / APPT-010 booking concurrency (AC-67, NFR-03) > 15 rounds: one customer books two slots of one queue in parallel -> 1 x 201 and 1 x DUPLICATE_BOOKING 388ms
+     → round 0: expected [ 404, 404 ] to deeply equal [ 201, 409 ]
+   × APPT-011 cancel (AC-68) > cancels before the start, frees the place, and allows a new booking in the queue 370ms
+     → Cannot read properties of undefined (reading 'appointment')
+   × APPT-011 cancel (AC-68) > cancel twice -> 409 INVALID_STATE_TRANSITION 360ms
+     → Cannot read properties of undefined (reading 'appointment')
+   × APPT-011 cancel (AC-68) > at or after the start -> 409 BOOKING_WINDOW_CLOSED and the row is unchanged 353ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-011 cancel (AC-68) > another customer's appointment -> 404; unknown 404; malformed 400; operator 403 360ms
+     → expected 404 to be 400 // Object.is equality
+   × APPT-011 cancel (AC-68) > customers list only their own appointments, newest startsAt first 364ms
+     → expected 404 to be 200 // Object.is equality
+   × APPT-012 / APPT-013 check-in (AC-69) > inside the window: 201, WAITING PRIORITY entry with the next number, appointment CHECKED_IN and linked 383ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-012 / APPT-013 check-in (AC-69) > 16 minutes before the start -> 409 CHECK_IN_WINDOW_CLOSED, no entry 348ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-012 / APPT-013 check-in (AC-69) > 16 minutes after the start -> 409 CHECK_IN_WINDOW_CLOSED, no entry 352ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-012 / APPT-013 check-in (AC-69) > a second check-in -> 409 INVALID_STATE_TRANSITION and still one entry 360ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-012 / APPT-013 check-in (AC-69) > another customer's appointment -> 404 and nothing changes; operator 403 387ms
+     → expected 404 to be 403 // Object.is equality
+   × APPT-014 cross-feature (AC-69; F-07, F-10, F-11) > the checked-in PRIORITY entry is called before an older NORMAL entry and appears in analytics 383ms
+     → expected 404 to be 201 // Object.is equality
+   × APPT-014 cross-feature (AC-69; F-07, F-10, F-11) > cancelling the queue entry through F-07 does not change the appointment 372ms
+     → Cannot read properties of undefined (reading 'entry')
+   × APPT-015 MISSED is derived (AC-70) > lists MISSED after +15 minutes, keeps BOOKED stored, and rejects check-in and cancel 366ms
+     → Cannot read properties of undefined (reading 'appointments')
+   × APPT-016 check-in applies the join rules (AC-71) > an active entry in the same queue -> 409 DUPLICATE_ACTIVE_ENTRY 384ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-016 check-in applies the join rules (AC-71) > two active entries in other queues -> 409 MAX_ACTIVE_ENTRIES_REACHED 412ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-016 check-in applies the join rules (AC-71) > the queue was closed after booking -> 409 QUEUE_NOT_AVAILABLE 386ms
+     → expected 404 to be 409 // Object.is equality
+   × APPT-017 check-in racing a join (AC-67, AC-71) > 15 rounds: exactly one active entry for the customer, zero deadlocks 391ms
+     → round 0: expected [ 201, 404 ] to deeply equal [ 201, 409 ]
+   ✓ APPT-020 migration objects (AC-66, AC-67) > creates the partial unique index, CHECKs and FKs, and keeps the existing QueueEntry index 384ms
+   ✓ APPT-020 migration objects (AC-66, AC-67) > the database itself rejects capacity 21, CHECKED_IN without a link and a second active row per slot 375ms
+stderr | tests/queue-registration.test.ts > Issue #4: Service Queue Creation & Queue Number Generation > 2. Normal Queue Registration (POST /api/queues/:queueId/entries) > rolls back lastQueueNumber atomically when entry creation fails inside the transaction (NUMBER-002)
+[Unhandled Error] PrismaClientKnownRequestError: 
+Invalid `prisma.queueEntry.create()` invocation:
+
+
+Unique constraint failed on the fields: (`serviceQueueId`,`queueNumber`)
+    at $n.handleRequestError (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at l (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at __vite_ssr_import_1__.prisma.$transaction.maxWait (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\server\src\services\queueService.ts:186:25)
+    at Proxy._transactionWithCallback (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:130:8000)
+    at Module.joinQueue (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\server\src\services\queueService.ts:117:19)
+    at C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\server\src\routes\queues.ts:66:21 {
+  code: 'P2002',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'QueueEntry',
+    target: [ 'serviceQueueId', 'queueNumber' ]
+  }
+}
+
+ ✓ tests/queue-registration.test.ts (32 tests) 6041ms
+   ✓ Issue #4: Service Queue Creation & Queue Number Generation > 4. Concurrency Safety (CONCURRENCY-001, CONCURRENCY-002) > allocates strictly contiguous unique queue numbers under concurrent join requests from multiple customers 302ms
+ ✓ tests/f10-priority-queue.test.ts (12 tests) 6443ms
+   ✓ F-10: priority queue policy > PRIO-002 (AC-46): join defaults to NORMAL and every QueueEntry payload includes additive priority 376ms
+   ✓ F-10: priority queue policy > PRIO-003 (AC-47): counter and legacy Call Next serve PRIORITY before NORMAL with FIFO tie-breaking and preserve pure FIFO for all-NORMAL 580ms
+   ✓ F-10: priority queue policy > PRIO-004 (AC-47): GET operator entries applies priority rank ONLY to WAITING entries and aheadCount reflects priority order 590ms
+   ✓ F-10: priority queue policy > PRIO-006 (AC-49): rejects priority update on non-WAITING entries (CALLED, SERVING, COMPLETED, CANCELLED, NO_SHOW) with 409 INVALID_STATE_TRANSITION 370ms
+   ✓ F-10: priority queue policy > PRIO-010 (AC-51): parallel multi-counter Call Next across C1 and C2 claims distinct PRIORITY entries ahead of NORMAL (15 rounds) 1544ms
+   ✓ F-10: priority queue policy > PRIO-011 (AC-51): parallel PATCH /priority vs Call Next (all 3 SKIP LOCKED outcomes) and vs F-07 cancel (15 rounds each) 1349ms
+   ✓ F-10: priority queue policy > PRIO-012 (AC-52): F-08 recovery preserves PRIORITY and NORMAL; F-07 cancel retains PRIORITY in history and skips Call Next 419ms
+ ✓ tests/integration-sprint1.test.ts (9 tests) 5042ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 1. Authorization matrix over every protected endpoint (NFR-02, RBAC-001..005, AUTH-005) > rejects every invalid identity with 401 UNAUTHORIZED on every protected endpoint, with no DB change 874ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 1. Authorization matrix over every protected endpoint (NFR-02, RBAC-001..005, AUTH-005) > enforces role and assignment rules with the exact status/code per endpoint (customer, other customer, assigned and unassigned operator) 618ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 1. Authorization matrix over every protected endpoint (NFR-02, RBAC-001..005, AUTH-005) > allows the assigned operator to perform each mutation that the matrix rejected for everyone else 397ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 2. CSRF matrix on every mutation (SEC-002): missing, wrong, and another session's token > rejects each bad token with 403 FORBIDDEN before any mutation (counter, rows and statuses unchanged) 654ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 3. Cross-role business flow driven only through the API (FLOW-009/FLOW-010 at API level) > join -> duplicate/closed rejections -> FIFO call -> full lifecycle -> rejoin -> empty call-next, with consistent customer views 472ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 4. Mixed concurrency with SQL invariants (NFR-03, CONCURRENCY-001..004 extensions) > joins racing call-next from two assigned operators: contiguous numbers, no double claim, invariants hold 759ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 4. Mixed concurrency with SQL invariants (NFR-03, CONCURRENCY-001..004 extensions) > parallel duplicate joins from several customers at once: exactly one 201 each, counter equals customers 485ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 4. Mixed concurrency with SQL invariants (NFR-03, CONCURRENCY-001..004 extensions) > start/complete storm across several entries from two operators: each transition happens once, invariants hold 581ms
+ ✓ tests/operator-workflow.test.ts (18 tests) 7149ms
+   ✓ Issue #6: Operator Queue Management Workflow > 1. Operator Assigned Queues (GET /api/operator/queues) > returns only service queues assigned to the authenticated operator 446ms
+   ✓ Issue #6: Operator Queue Management Workflow > 1. Operator Assigned Queues (GET /api/operator/queues) > includes CLOSED queues if assigned to the operator 368ms
+   ✓ Issue #6: Operator Queue Management Workflow > 1. Operator Assigned Queues (GET /api/operator/queues) > rejects CUSTOMER role with 403 FORBIDDEN and anonymous with 401 UNAUTHORIZED 361ms
+   ✓ Issue #6: Operator Queue Management Workflow > 2. FIFO Operator Queue Entries Listing (GET /api/operator/queues/:queueId/entries, QUEUE-007) > returns queue entries in deterministic FIFO order: joinedAt ASC, id ASC (QUEUE-007) 369ms
+   ✓ Issue #6: Operator Queue Management Workflow > 2. FIFO Operator Queue Entries Listing (GET /api/operator/queues/:queueId/entries, QUEUE-007) > returns 404 RESOURCE_NOT_FOUND for a non-existent queue and 400 INVALID_ARGUMENT for malformed UUID 368ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-001 & FLOW-002: selects oldest WAITING entry in FIFO order, transitions to CALLED, and sets calledAt 404ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-003: returns 204 No Content with empty body when queue has no WAITING entries 374ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-004, FLOW-006, FLOW-010: full operator lifecycle WAITING -> CALLED -> SERVING -> COMPLETED 407ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-005 & FLOW-007: rejects invalid and out-of-order lifecycle transitions with 409 INVALID_STATE_TRANSITION 444ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > returns 404 RESOURCE_NOT_FOUND for unknown entryId and 400 INVALID_ARGUMENT for malformed entryId on start and complete 384ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > returns 404 RESOURCE_NOT_FOUND for unknown queueId and 400 INVALID_ARGUMENT for malformed queueId on call-next without mutating database state 378ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-001: customer cannot call next (403 FORBIDDEN, no state mutation) 358ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-002: customer cannot start service (403 FORBIDDEN, no state mutation) 383ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-003: customer cannot complete service (403 FORBIDDEN, no state mutation) 359ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-004: operator cannot view entries, call-next, start, or complete on an unassigned queue (403 FORBIDDEN) 416ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > SEC-002: rejects operator mutations without a valid X-CSRF-Token with 403 FORBIDDEN 384ms
+   ✓ Issue #6: Operator Queue Management Workflow > 5. Concurrency Safety (CONCURRENCY-003, CONCURRENCY-004) > CONCURRENCY-003: concurrent call-next requests claim distinct WAITING entries without duplicates 442ms
+   ✓ Issue #6: Operator Queue Management Workflow > 5. Concurrency Safety (CONCURRENCY-003, CONCURRENCY-004) > CONCURRENCY-004: concurrent start and complete requests on the same entry succeed once and return 409 for stale requests 476ms
+ ✓ tests/f09-multi-counter.test.ts (12 tests) 7375ms
+   ✓ F-09: multi-counter support > COUNTER-002 (AC-35): assigned operator lists queue counters in deterministic name ASC, id ASC order 537ms
+   ✓ F-09: multi-counter support > COUNTER-003 (AC-36): assigned operator toggles counter status OPEN <-> CLOSED (including CLOSED parent queue) and invalid payloads return 400 509ms
+   ✓ F-09: multi-counter support > COUNTER-004 (AC-37): GET queue counters enforces auth, OPERATOR role, queue assignment, and UUID validation 423ms
+   ✓ F-09: multi-counter support > COUNTER-005 (AC-37): PATCH status and POST counter call-next enforce auth, CSRF, role, assignment, assignedOperatorId, and UUID validation 673ms
+   ✓ F-09: multi-counter support > COUNTER-006 (AC-38): counter-scoped Call Next claims FIFO entries and exposes counterId/counterName across operator and customer reads 439ms
+   ✓ F-09: multi-counter support > COUNTER-007 (AC-39): closed counter rejects Call Next with 409 COUNTER_CLOSED while in-flight entries at that counter can still start, complete, or mark no-show 483ms
+   ✓ F-09: multi-counter support > COUNTER-008 (AC-38, AC-39): empty queue returns 409 NO_WAITING_ENTRIES; CLOSED parent queue still allows counter Call Next 383ms
+   ✓ F-09: multi-counter support > COUNTER-009 (AC-39): legacy queue-level Call Next remains backward compatible, sets counterId = NULL, and returns 204 when empty 425ms
+   ✓ F-09: multi-counter support > COUNTER-010 (AC-40): parallel multi-counter Call Next across C1 and C2 (15 rounds each): zero double-claims and zero lost updates 1514ms
+   ✓ F-09: multi-counter support > COUNTER-011 (AC-40): parallel Call Next vs Close Counter on the same counter (15 rounds): serializes cleanly with zero deadlocks 906ms
+   ✓ F-09: multi-counter support > COUNTER-012 (AC-41): F-08 recovery clears counterId and F-07 CANCELLED / NO_SHOW entries are skipped by counter Call Next 466ms
+   ✓ F-09: multi-counter support > COUNTER-013 (AC-41, AC-44): DB enforces unique (serviceQueueId, name), composite FK (ON DELETE/UPDATE RESTRICT, MATCH SIMPLE NULL), and idempotent provision -> seed 588ms
+stdout | tests/f08-no-show-recovery.test.ts > F-08: no-show handling and recovery > NOSHOW-012 (AC-32): no-show vs Start on the same CALLED entry, 10 rounds: exactly one wins
+NOSHOW-012 outcomes: no-show won 7, start won 3
+
+stdout | tests/f08-no-show-recovery.test.ts > F-08: no-show handling and recovery > NOSHOW-014 (AC-32): a return and a rejoin by the same customer in parallel, 10 rounds: never two active entries
+NOSHOW-014 outcomes: return won 0, join won 10
+
+stdout | tests/f08-no-show-recovery.test.ts > F-08: no-show handling and recovery > NOSHOW-022 (AC-45): a return and a join of a third queue in parallel, 10 rounds: never 3 active entries
+NOSHOW-022 outcomes: return won 0, join won 10
+
+ ✓ tests/f08-no-show-recovery.test.ts (18 tests) 11315ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-002 (AC-25): the assigned operator marks a CALLED entry NO_SHOW; UTC noShowAt, count 1, persisted 500ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-002 (AC-25): marking no-show also works when the queue is CLOSED 401ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-003 (AC-26): marking no-show is rejected for WAITING, SERVING, COMPLETED, CANCELLED and NO_SHOW 773ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-020 (AC-26): Start and Complete reject a NO_SHOW entry 409ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-004 (AC-27): no-show is restricted to the assigned operator; every other caller is rejected 447ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-005 (AC-27): recover is restricted to the assigned operator; every other caller is rejected 455ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-006 (AC-28): a returned entry is WAITING at its original FIFO position and is called before later joiners 639ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-006 (AC-28): a return also works when the queue is CLOSED 407ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-007 (AC-29): a second no-show is final (RECOVERY_LIMIT_REACHED); other states are invalid for a return 837ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-008 (AC-29): the database keeps noShowCount between 0 and 2; the active-entry index is unchanged 382ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-009 (AC-30): a customer may rejoin while NO_SHOW; the old entry can then no longer be returned 408ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-010 (AC-30): a NO_SHOW entry cannot be cancelled; after a return it can (F-07) 414ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-011 (AC-31): Call Next skips NO_SHOW, the operator list shows it, and aheadCount ignores it 527ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-012 (AC-32): no-show vs Start on the same CALLED entry, 10 rounds: exactly one wins 886ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-013 (AC-32): two parallel returns of one NO_SHOW entry, 10 rounds: exactly one 200 1050ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-014 (AC-32): a return and a rejoin by the same customer in parallel, 10 rounds: never two active entries 979ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-021 (AC-45): a return is rejected at the BR-06 cap and allowed once a slot is free 565ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-022 (AC-45): a return and a join of a third queue in parallel, 10 rounds: never 3 active entries 1210ms
+stdout | tests/f07-customer-cancellation.test.ts > F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-014 (AC-23): cancel vs Call Next on the same entry; exactly one transition is applied (15 rounds)
+[CANCEL-014] cancel won 15, call-next won 0 of 15 rounds
+
+ ✓ tests/f07-customer-cancellation.test.ts (15 tests) 6952ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-002 (AC-17): the owner cancels a WAITING entry; CANCELLED + UTC cancelledAt, persisted, row kept 512ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-003 (AC-18): cancelling a CALLED, SERVING, COMPLETED or CANCELLED entry is 409 INVALID_STATE_TRANSITION and changes nothing 534ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-004 (AC-19): a non-owner customer gets the same 404 as an unknown id, and the entry is unchanged 396ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-005 (AC-19): an operator (assigned or not) gets 403 FORBIDDEN, and the entry is unchanged 375ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-006 (AC-19): no session or a logged-out session gets 401, and the entry is unchanged 391ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-007 (AC-19): a missing or wrong CSRF token gets 403 FORBIDDEN, and the entry is unchanged 392ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-008 (AC-19): malformed ids are 400 INVALID_ARGUMENT; an unknown UUIDv4 is 404 RESOURCE_NOT_FOUND 375ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-009 (AC-20): an entry in a queue that is now CLOSED can still be cancelled 370ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-010 (AC-21): after cancelling, the customer rejoins the same queue with a new, larger number 406ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-011 (AC-21): the active-entry guard still holds, and the partial unique index definition is unchanged 416ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-012 (AC-22): a cancelled entry is skipped by Call Next, hidden from the operator list, and FIFO is kept 507ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-013 (AC-22): Call Next on a queue whose only entry was cancelled returns 204 and changes nothing 376ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-014 (AC-23): cancel vs Call Next on the same entry; exactly one transition is applied (15 rounds) 813ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-015 (AC-17): own-entry reads still return the cancelled entry and its history 399ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-020 (AC-23): two parallel cancels of one entry give exactly one 200 and one 409 (10 rounds) 654ms
+ ✓ tests/f11-analytics.test.ts (8 tests) 4243ms
+   ✓ F-11: operational analytics API > ANALYTICS-002 (AC-56): DS-11 report matches the expected volumes, statistics and daily rows exactly 303ms
+   ✓ F-11: operational analytics API > ANALYTICS-004 (AC-57): each row contributes only to the buckets its timestamps allow; X1–X3 never count 2324ms
+   ✓ F-11: operational analytics API > ANALYTICS-009 (AC-56, AC-57): a live F-05 lifecycle today adds exactly one wait and one service sample 328ms
+ ✓ tests/foundation.test.ts (16 tests) 285ms
+ ✓ tests/auth.test.ts (18 tests) 1455ms
+ ✓ tests/seed.test.ts (7 tests) 584ms
+ ✓ tests/rbac-middleware.test.ts (9 tests) 2115ms
+ ✓ tests/csrf.test.ts (6 tests) 742ms
+ ✓ tests/join-csrf.test.ts (6 tests) 1329ms
+ ✓ tests/health.test.ts (7 tests) 82ms
+ ✓ tests/f11-analytics-rule.test.ts (10 tests) 7ms
+ ✓ tests/static-client.test.ts (10 tests) 124ms
+ ❯ tests/f12-appointment-rule.test.ts (0 test)
+ ✓ tests/f10-priority-rule.test.ts (23 tests) 6ms
+ ✓ tests/config.test.ts (9 tests) 4ms
+ ✓ tests/f09-counter-rule.test.ts (22 tests) 5ms
+ ✓ tests/f08-no-show-rule.test.ts (25 tests) 6ms
+ ✓ tests/f07-cancel-rule.test.ts (6 tests) 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f12-appointment-rule.test.ts [ tests/f12-appointment-rule.test.ts ]
+Error: Failed to load url ../src/services/appointmentPolicy (resolved id: ../src/services/appointmentPolicy) in C:/Users/UNS_CT/Desktop/CPE_2569/CPE334/Lab5/QMS/qms/server/tests/f12-appointment-rule.test.ts. Does the file exist?
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/54]⎯
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 53 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-002 operator creates a slot (AC-63) > returns 201 with the slot and persists it as OPEN
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:134:24
+    132|       capacity: 4,
+    133|     });
+    134|     expect(res.status).toBe(201);
+       |                        ^
+    135|     const slot = res.body.data.slot;
+    136|     expect(slot).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > duration 14 -> 400 INVALID_ARGUMENT and no row
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > duration 121 -> 400 INVALID_ARGUMENT and no row
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > capacity 0 -> 400 INVALID_ARGUMENT and no row
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > capacity 21 -> 400 INVALID_ARGUMENT and no row
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > non-integer capacity -> 400 INVALID_ARGUMENT and no row
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > startsAt in 59 minutes -> 400 INVALID_ARGUMENT and no row
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > startsAt not ISO 8601 -> 400 INVALID_ARGUMENT and no row
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > missing capacity -> 400 INVALID_ARGUMENT and no row
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > extra field -> 400 INVALID_ARGUMENT and no row
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:166:24
+    164|   ])('%s -> 400 INVALID_ARGUMENT and no row', async (_label, body) => {
+    165|     const res = await post(operator1, `/api/operator/queues/${Q}/slots…
+    166|     expect(res.status).toBe(400);
+       |                        ^
+    167|     expect(res.body.error.code).toBe('INVALID_ARGUMENT');
+    168|     expect(await prisma.appointmentSlot.count()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-003 slot validation (AC-63, BR-27) > the same startsAt in the same queue -> 409 DUPLICATE_SLOT
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:173:85
+    171|   it('the same startsAt in the same queue -> 409 DUPLICATE_SLOT', asyn…
+    172|     const body = { startsAt: at2h(), durationMinutes: 30, capacity: 4 …
+    173|     expect((await post(operator1, `/api/operator/queues/${Q}/slots`, b…
+       |                                                                                     ^
+    174|     const res = await post(operator1, `/api/operator/queues/${Q}/slots…
+    175|     expect(res.status).toBe(409);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-004 slot access (AC-63) > no session -> 401
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:186:24
+    184|   it('no session -> 401', async () => {
+    185|     const res = await post(null, `/api/operator/queues/${Q}/slots`, bo…
+    186|     expect(res.status).toBe(401);
+       |                        ^
+    187|   });
+    188|   it('customer -> 403', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-004 slot access (AC-63) > customer -> 403
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:190:24
+    188|   it('customer -> 403', async () => {
+    189|     const res = await post(customer1, `/api/operator/queues/${Q}/slots…
+    190|     expect(res.status).toBe(403);
+       |                        ^
+    191|     expect(res.body.error.code).toBe('FORBIDDEN');
+    192|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-004 slot access (AC-63) > unassigned operator -> 403
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:195:24
+    193|   it('unassigned operator -> 403', async () => {
+    194|     const res = await post(operator2, `/api/operator/queues/${Q}/slots…
+    195|     expect(res.status).toBe(403);
+       |                        ^
+    196|   });
+    197|   it('unknown queue -> 404; malformed queueId -> 400', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-004 slot access (AC-63) > unknown queue -> 404; malformed queueId -> 400
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:199:93
+    197|   it('unknown queue -> 404; malformed queueId -> 400', async () => {
+    198|     expect((await post(operator1, `/api/operator/queues/${UNKNOWN_V4}/…
+    199|     expect((await post(operator1, `/api/operator/queues/not-a-uuid/slo…
+       |                                                                                             ^
+    200|   });
+    201|   it('missing CSRF token -> 403 and no row', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-004 slot access (AC-63) > missing CSRF token -> 403 and no row
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:206:24
+    204|       .set('Cookie', operator1.cookieHeader)
+    205|       .send(body());
+    206|     expect(res.status).toBe(403);
+       |                        ^
+    207|     expect(await prisma.appointmentSlot.count()).toBe(0);
+    208|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-004 slot access (AC-63) > operator reads: customer 403, unassigned operator 403, anonymous 401
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:212:51
+    210|     const date = bkkDate(dayTwoBase());
+    211|     for (const path of [`/api/operator/queues/${Q}/slots?date=${date}`…
+    212|       expect((await get(customer1, path)).status).toBe(403);
+       |                                                   ^
+    213|       expect((await get(operator2, path)).status).toBe(403);
+    214|       expect((await get(null, path)).status).toBe(401);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-005 close a slot (AC-64) > closes with 200, is idempotent, and refuses a reopen
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:228:26
+    226|     const slot = await makeSlot({ startsAt: dayTwoBase() });
+    227|     const first = await patch(operator1, `/api/operator/slots/${slot.i…
+    228|     expect(first.status).toBe(200);
+       |                          ^
+    229|     expect(first.body.data.slot.status).toBe('CLOSED');
+    230|     const again = await patch(operator1, `/api/operator/slots/${slot.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-005 close a slot (AC-64) > access: unassigned operator 403, customer 403, unknown slot 404, bad body 400, malformed id 400
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:241:101
+    239|   it('access: unassigned operator 403, customer 403, unknown slot 404,…
+    240|     const slot = await makeSlot({ startsAt: dayTwoBase() });
+    241|     expect((await patch(operator2, `/api/operator/slots/${slot.id}`, {…
+       |                                                                                                     ^
+    242|     expect((await patch(customer1, `/api/operator/slots/${slot.id}`, {…
+    243|     expect((await patch(operator1, `/api/operator/slots/${UNKNOWN_V4}`…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-005 close a slot (AC-64) > a closed slot takes no new booking (409 SLOT_CLOSED) but existing bookings can still cancel
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:253:27
+    251|     const slot = await makeSlot({ startsAt: dayTwoBase() });
+    252|     const booked = await post(customer2, `/api/slots/${slot.id}/appoin…
+    253|     expect(booked.status).toBe(201);
+       |                           ^
+    254|     await patch(operator1, `/api/operator/slots/${slot.id}`, { status:…
+    255| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-005 close a slot (AC-64) > an existing booking on a closed slot can still check in
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:269:24
+    267|     const appt = await makeAppointment(slot.id, CUSTOMER1.id);
+    268|     const res = await post(customer1, `/api/me/appointments/${appt.id}…
+    269|     expect(res.status).toBe(201);
+       |                        ^
+    270|     expect(res.body.data.appointment.status).toBe('CHECKED_IN');
+    271|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-005 close a slot (AC-64) > operator lists all slots of the date with bookedCount, and the appointments with customerId
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:280:26
+    278| 
+    279|     const slots = await get(operator1, `/api/operator/queues/${Q}/slot…
+    280|     expect(slots.status).toBe(200);
+       |                          ^
+    281|     expect(slots.body.data.slots.map((s: { id: string }) => s.id)).toE…
+    282|     expect(slots.body.data.slots[0]).toMatchObject({ bookedCount: 1, r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-006 customer slot list (AC-65) > lists only OPEN, in-window, not-full slots ordered by startsAt, with remainingCapacity only
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:302:24
+    300| 
+    301|     const res = await get(customer1, `/api/queues/${Q}/slots?date=${bk…
+    302|     expect(res.status).toBe(200);
+       |                        ^
+    303|     const list = res.body.data.slots;
+    304|     expect(list.map((s: { id: string }) => s.id)).toEqual([earlier.id,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-006 customer slot list (AC-65) > omits slots outside the booking window (in 30 minutes, in 15 days)
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:316:26
+    314|     for (const s of [soon, far]) {
+    315|       const res = await get(customer1, `/api/queues/${Q}/slots?date=${…
+    316|       expect(res.status).toBe(200);
+       |                          ^
+    317|       expect(res.body.data.slots.map((x: { id: string }) => x.id)).not…
+    318|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-006 customer slot list (AC-65) > errors: CLOSED queue 409, unknown queue 404, bad or missing date 400, operator 403, anonymous 401
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:324:28
+    322|     const date = bkkDate(dayTwoBase());
+    323|     const closedQ = await get(customer1, `/api/queues/${R}/slots?date=…
+    324|     expect(closedQ.status).toBe(409);
+       |                            ^
+    325|     expect(closedQ.body.error.code).toBe('QUEUE_NOT_AVAILABLE');
+    326|     expect((await get(customer1, `/api/queues/${UNKNOWN_V4}/slots?date…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-007 book a slot (AC-66) > returns 201 BOOKED, persists the row and decrements remainingCapacity
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:340:24
+    338|     const slot = await makeSlot({ startsAt: base, capacity: 2 });
+    339|     const res = await post(customer1, `/api/slots/${slot.id}/appointme…
+    340|     expect(res.status).toBe(201);
+       |                        ^
+    341|     const appt = res.body.data.appointment;
+    342|     expect(appt).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-007 book a slot (AC-66) > a customer may hold one active appointment in each of two different queues
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:367:79
+    365|     const a = await makeSlot({ startsAt: base });
+    366|     const b = await makeSlot({ startsAt: base, queueId: EXTRA_QUEUE_1 …
+    367|     expect((await post(customer1, `/api/slots/${a.id}/appointments`)).…
+       |                                                                               ^
+    368|     expect((await post(customer1, `/api/slots/${b.id}/appointments`)).…
+    369|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-008 booking rejections leave the rows unchanged (AC-66) > full slot -> 409 SLOT_FULL
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ expectRejected tests/f12-appointment-booking.test.ts:376:24
+    374|     const before = await counts();
+    375|     const res = await post(auth, `/api/slots/${slotId}/appointments`);
+    376|     expect(res.status).toBe(status);
+       |                        ^
+    377|     expect(res.body.error.code).toBe(code);
+    378|     expect(await counts()).toEqual(before);
+ ❯ tests/f12-appointment-booking.test.ts:384:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-008 booking rejections leave the rows unchanged (AC-66) > closed slot -> 409 SLOT_CLOSED
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ expectRejected tests/f12-appointment-booking.test.ts:376:24
+    374|     const before = await counts();
+    375|     const res = await post(auth, `/api/slots/${slotId}/appointments`);
+    376|     expect(res.status).toBe(status);
+       |                        ^
+    377|     expect(res.body.error.code).toBe(code);
+    378|     expect(await counts()).toEqual(before);
+ ❯ tests/f12-appointment-booking.test.ts:388:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-008 booking rejections leave the rows unchanged (AC-66) > slot starting in 59 minutes -> 409 BOOKING_WINDOW_CLOSED
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ expectRejected tests/f12-appointment-booking.test.ts:376:24
+    374|     const before = await counts();
+    375|     const res = await post(auth, `/api/slots/${slotId}/appointments`);
+    376|     expect(res.status).toBe(status);
+       |                        ^
+    377|     expect(res.body.error.code).toBe(code);
+    378|     expect(await counts()).toEqual(before);
+ ❯ tests/f12-appointment-booking.test.ts:392:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-008 booking rejections leave the rows unchanged (AC-66) > slot starting in 14 days + 1 minute -> 409 BOOKING_WINDOW_CLOSED
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ expectRejected tests/f12-appointment-booking.test.ts:376:24
+    374|     const before = await counts();
+    375|     const res = await post(auth, `/api/slots/${slotId}/appointments`);
+    376|     expect(res.status).toBe(status);
+       |                        ^
+    377|     expect(res.body.error.code).toBe(code);
+    378|     expect(await counts()).toEqual(before);
+ ❯ tests/f12-appointment-booking.test.ts:396:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-008 booking rejections leave the rows unchanged (AC-66) > second active appointment in the same queue -> 409 DUPLICATE_BOOKING
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:402:83
+    400|     const first = await makeSlot({ startsAt: base });
+    401|     const second = await makeSlot({ startsAt: new Date(base.getTime() …
+    402|     expect((await post(customer1, `/api/slots/${first.id}/appointments…
+       |                                                                                   ^
+    403|     await expectRejected(customer1, second.id, 409, 'DUPLICATE_BOOKING…
+    404|     await expectRejected(customer1, first.id, 409, 'DUPLICATE_BOOKING'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-008 booking rejections leave the rows unchanged (AC-66) > CLOSED queue -> 409 QUEUE_NOT_AVAILABLE
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ expectRejected tests/f12-appointment-booking.test.ts:376:24
+    374|     const before = await counts();
+    375|     const res = await post(auth, `/api/slots/${slotId}/appointments`);
+    376|     expect(res.status).toBe(status);
+       |                        ^
+    377|     expect(res.body.error.code).toBe(code);
+    378|     expect(await counts()).toEqual(before);
+ ❯ tests/f12-appointment-booking.test.ts:408:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-008 booking rejections leave the rows unchanged (AC-66) > unknown slot 404, malformed id 400, operator 403, anonymous 401, non-empty body 400
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ expectRejected tests/f12-appointment-booking.test.ts:376:24
+    374|     const before = await counts();
+    375|     const res = await post(auth, `/api/slots/${slotId}/appointments`);
+    376|     expect(res.status).toBe(status);
+       |                        ^
+    377|     expect(res.body.error.code).toBe(code);
+    378|     expect(await counts()).toEqual(before);
+ ❯ tests/f12-appointment-booking.test.ts:413:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-009 / APPT-010 booking concurrency (AC-67, NFR-03) > 15 rounds: 6 customers in parallel on capacity 4 -> exactly 4 x 201 and 2 x SLOT_FULL
+AssertionError: round 0: expected [ 404, 404, 404, 404, 404, 404 ] to deeply equal [ 201, 201, 201, 201, 409, 409 ]
+
+- Expected
++ Received
+
+  Array [
+-   201,
+-   201,
+-   201,
+-   201,
+-   409,
+-   409,
++   404,
++   404,
++   404,
++   404,
++   404,
++   404,
+  ]
+
+ ❯ tests/f12-appointment-booking.test.ts:431:42
+    429|       const results = await Promise.all(customers.map((c) => post(c, `…
+    430|       const statuses = results.map((r) => r.status).sort();
+    431|       expect(statuses, `round ${round}`).toEqual([201, 201, 201, 201, …
+       |                                          ^
+    432|       expect(results.filter((r) => r.status === 409).every((r) => r.bo…
+    433|       expect(await prisma.appointment.count({ where: { slotId: slot.id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-009 / APPT-010 booking concurrency (AC-67, NFR-03) > 15 rounds: one customer books two slots of one queue in parallel -> 1 x 201 and 1 x DUPLICATE_BOOKING
+AssertionError: round 0: expected [ 404, 404 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  Array [
+-   201,
+-   409,
++   404,
++   404,
+  ]
+
+ ❯ tests/f12-appointment-booking.test.ts:451:69
+    449|         post(customer1, `/api/slots/${b.id}/appointments`),
+    450|       ]);
+    451|       expect(results.map((r) => r.status).sort(), `round ${round}`).to…
+       |                                                                     ^
+    452|       expect(results.find((r) => r.status === 409)!.body.error.code).t…
+    453|       expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-011 cancel (AC-68) > cancels before the start, frees the place, and allows a new booking in the queue
+TypeError: Cannot read properties of undefined (reading 'appointment')
+ ❯ tests/f12-appointment-booking.test.ts:469:33
+    467|     const slot = await makeSlot({ startsAt: base, capacity: 1 });
+    468|     const booked = await post(customer1, `/api/slots/${slot.id}/appoin…
+    469|     const id = booked.body.data.appointment.id;
+       |                                 ^
+    470| 
+    471|     const res = await post(customer1, `/api/me/appointments/${id}/canc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-011 cancel (AC-68) > cancel twice -> 409 INVALID_STATE_TRANSITION
+TypeError: Cannot read properties of undefined (reading 'appointment')
+ ❯ tests/f12-appointment-booking.test.ts:488:88
+    486|   it('cancel twice -> 409 INVALID_STATE_TRANSITION', async () => {
+    487|     const slot = await makeSlot({ startsAt: dayTwoBase() });
+    488|     const id = (await post(customer1, `/api/slots/${slot.id}/appointme…
+       |                                                                                        ^
+    489|     expect((await post(customer1, `/api/me/appointments/${id}/cancel`)…
+    490|     const res = await post(customer1, `/api/me/appointments/${id}/canc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-011 cancel (AC-68) > at or after the start -> 409 BOOKING_WINDOW_CLOSED and the row is unchanged
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:499:24
+    497|     const appt = await makeAppointment(slot.id, CUSTOMER1.id);
+    498|     const res = await post(customer1, `/api/me/appointments/${appt.id}…
+    499|     expect(res.status).toBe(409);
+       |                        ^
+    500|     expect(res.body.error.code).toBe('BOOKING_WINDOW_CLOSED');
+    501|     expect((await prisma.appointment.findUniqueOrThrow({ where: { id: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-011 cancel (AC-68) > another customer's appointment -> 404; unknown 404; malformed 400; operator 403
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:511:79
+    509|     expect(res.body.error.code).toBe('RESOURCE_NOT_FOUND');
+    510|     expect((await post(customer1, `/api/me/appointments/${UNKNOWN_V4}/…
+    511|     expect((await post(customer1, `/api/me/appointments/bad/cancel`)).…
+       |                                                                               ^
+    512|     expect((await post(operator1, `/api/me/appointments/${appt.id}/can…
+    513|     expect((await prisma.appointment.findUniqueOrThrow({ where: { id: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-011 cancel (AC-68) > customers list only their own appointments, newest startsAt first
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:524:24
+    522|     await makeAppointment(s1.id, CUSTOMER2.id);
+    523|     const res = await get(customer1, '/api/me/appointments');
+    524|     expect(res.status).toBe(200);
+       |                        ^
+    525|     expect(res.body.data.appointments.map((a: { slotId: string }) => a…
+    526|     expect((await get(operator1, '/api/me/appointments')).status).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-012 / APPT-013 check-in (AC-69) > inside the window: 201, WAITING PRIORITY entry with the next number, appointment CHECKED_IN and linked
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:539:24
+    537| 
+    538|     const res = await post(customer1, `/api/me/appointments/${appt.id}…
+    539|     expect(res.status).toBe(201);
+       |                        ^
+    540|     const { appointment, entry } = res.body.data;
+    541|     expect(entry).toMatchObject({ serviceQueueId: Q, customerId: CUSTO…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-012 / APPT-013 check-in (AC-69) > 16 minutes before the start -> 409 CHECK_IN_WINDOW_CLOSED, no entry
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-012 / APPT-013 check-in (AC-69) > 16 minutes after the start -> 409 CHECK_IN_WINDOW_CLOSED, no entry
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:559:24
+    557|     const appt = await makeAppointment(slot.id, CUSTOMER1.id);
+    558|     const res = await post(customer1, `/api/me/appointments/${appt.id}…
+    559|     expect(res.status).toBe(409);
+       |                        ^
+    560|     expect(res.body.error.code).toBe('CHECK_IN_WINDOW_CLOSED');
+    561|     expect(await prisma.queueEntry.count()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-012 / APPT-013 check-in (AC-69) > a second check-in -> 409 INVALID_STATE_TRANSITION and still one entry
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:568:88
+    566|     const slot = await makeSlot({ startsAt: new Date(Date.now() + 5 * …
+    567|     const appt = await makeAppointment(slot.id, CUSTOMER1.id);
+    568|     expect((await post(customer1, `/api/me/appointments/${appt.id}/che…
+       |                                                                                        ^
+    569|     const res = await post(customer1, `/api/me/appointments/${appt.id}…
+    570|     expect(res.status).toBe(409);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-012 / APPT-013 check-in (AC-69) > another customer's appointment -> 404 and nothing changes; operator 403
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:579:88
+    577|     const appt = await makeAppointment(slot.id, CUSTOMER1.id);
+    578|     expect((await post(customer2, `/api/me/appointments/${appt.id}/che…
+    579|     expect((await post(operator1, `/api/me/appointments/${appt.id}/che…
+       |                                                                                        ^
+    580|     expect(await prisma.queueEntry.count()).toBe(0);
+    581|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-014 cross-feature (AC-69; F-07, F-10, F-11) > the checked-in PRIORITY entry is called before an older NORMAL entry and appears in analytics
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/f12-appointment-booking.test.ts:590:28
+    588|     const appt = await makeAppointment(slot.id, CUSTOMER1.id);
+    589|     const checkIn = await post(customer1, `/api/me/appointments/${appt…
+    590|     expect(checkIn.status).toBe(201);
+       |                            ^
+    591| 
+    592|     const called = await post(operator1, `/api/operator/queues/${Q}/ca…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-014 cross-feature (AC-69; F-07, F-10, F-11) > cancelling the queue entry through F-07 does not change the appointment
+TypeError: Cannot read properties of undefined (reading 'entry')
+ ❯ tests/f12-appointment-booking.test.ts:605:99
+    603|     const slot = await makeSlot({ startsAt: new Date(Date.now() + 5 * …
+    604|     const appt = await makeAppointment(slot.id, CUSTOMER1.id);
+    605|     const entryId = (await post(customer1, `/api/me/appointments/${app…
+       |                                                                                                   ^
+    606|     const cancel = await post(customer1, `/api/me/queue-entries/${entr…
+    607|     expect(cancel.status).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-015 MISSED is derived (AC-70) > lists MISSED after +15 minutes, keeps BOOKED stored, and rejects check-in and cancel
+TypeError: Cannot read properties of undefined (reading 'appointments')
+ ❯ tests/f12-appointment-booking.test.ts:620:27
+    618| 
+    619|     const list = await get(customer1, '/api/me/appointments');
+    620|     expect(list.body.data.appointments[0]).toMatchObject({ id: appt.id…
+       |                           ^
+    621| 
+    622|     const checkIn = await post(customer1, `/api/me/appointments/${appt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-016 check-in applies the join rules (AC-71) > an active entry in the same queue -> 409 DUPLICATE_ACTIVE_ENTRY
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ expectBlocked tests/f12-appointment-booking.test.ts:638:24
+    636|     const before = await counts();
+    637|     const res = await post(customer1, `/api/me/appointments/${appt.id}…
+    638|     expect(res.status).toBe(409);
+       |                        ^
+    639|     expect(res.body.error.code).toBe(code);
+    640|     expect(await counts()).toEqual(before);
+ ❯ tests/f12-appointment-booking.test.ts:648:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-016 check-in applies the join rules (AC-71) > two active entries in other queues -> 409 MAX_ACTIVE_ENTRIES_REACHED
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ expectBlocked tests/f12-appointment-booking.test.ts:638:24
+    636|     const before = await counts();
+    637|     const res = await post(customer1, `/api/me/appointments/${appt.id}…
+    638|     expect(res.status).toBe(409);
+       |                        ^
+    639|     expect(res.body.error.code).toBe(code);
+    640|     expect(await counts()).toEqual(before);
+ ❯ tests/f12-appointment-booking.test.ts:656:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-016 check-in applies the join rules (AC-71) > the queue was closed after booking -> 409 QUEUE_NOT_AVAILABLE
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ expectBlocked tests/f12-appointment-booking.test.ts:638:24
+    636|     const before = await counts();
+    637|     const res = await post(customer1, `/api/me/appointments/${appt.id}…
+    638|     expect(res.status).toBe(409);
+       |                        ^
+    639|     expect(res.body.error.code).toBe(code);
+    640|     expect(await counts()).toEqual(before);
+ ❯ tests/f12-appointment-booking.test.ts:661:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/54]⎯
+
+ FAIL  tests/f12-appointment-booking.test.ts > APPT-017 check-in racing a join (AC-67, AC-71) > 15 rounds: exactly one active entry for the customer, zero deadlocks
+AssertionError: round 0: expected [ 201, 404 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  Array [
+    201,
+-   409,
++   404,
+  ]
+
+ ❯ tests/f12-appointment-booking.test.ts:674:70
+    672|         post(customer1, `/api/queues/${Q}/entries`),
+    673|       ]);
+    674|       expect([checkIn.status, join.status].sort(), `round ${round}`).t…
+       |                                                                      ^
+    675|       const loser = checkIn.status === 409 ? checkIn : join;
+    676|       expect(loser.body.error.code).toBe('DUPLICATE_ACTIVE_ENTRY');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/54]⎯
+
+ Test Files  2 failed | 22 passed (24)
+      Tests  53 failed | 301 passed (354)
+   Start at  17:45:55
+   Duration  99.08s (transform 500ms, setup 0ms, collect 9.37s, tests 82.76s, environment 4ms, prepare 2.89s)

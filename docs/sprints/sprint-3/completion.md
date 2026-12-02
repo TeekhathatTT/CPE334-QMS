@@ -20,17 +20,21 @@ Not verified for F-11: Firefox/WebKit E2E (F-13); latency on Cloud Run. *(Update
 
 ## F-12 Advance appointment booking
 
+Contract v1.0 merged `fba2e2f` (PR #73) · migration `de412e0` · red `906085f` · implementation and green `52dcfb0` · raw output: [evidence/f12-red-run.txt](./evidence/f12-red-run.txt), [evidence/f12-green-run.txt](./evidence/f12-green-run.txt)
+
+Not verified yet for F-12: AC-72 (UI, issue #79), APPT-018, APPT-019, PERF-S3-002, and any run on Cloud Run.
+
 | AC | Status | Implementation | Executed verification | Result | Accepted release |
 |---|---|---|---|---|---|
-| AC-63 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
-| AC-64 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
-| AC-65 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
-| AC-66 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
-| AC-67 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
-| AC-68 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
-| AC-69 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
-| AC-70 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
-| AC-71 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
+| AC-63 | tested | `appointmentService.createSlot`; route `POST /api/operator/queues/:queueId/slots` (strict zod body, `requireQueueAssignment`) | APPT-002, 003, 004 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
+| AC-64 | tested | `appointmentService.closeSlot`; route `PATCH /api/operator/slots/:slotId` | APPT-005 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
+| AC-65 | tested | `appointmentService.listBookableSlots`, `appointmentPolicy.isBookingWindowOpen`; route `GET /api/queues/:queueId/slots` | APPT-006 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
+| AC-66 | tested | `appointmentService.bookSlot`; route `POST /api/slots/:slotId/appointments`; migration `20261202120000_f12_appointment_booking` | APPT-001, 007, 008, 020 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
+| AC-67 | tested | `bookSlot` locks `User` then the slot (`FOR UPDATE OF s`); partial unique index `Appointment_active_customer_slot_uidx` | APPT-009, 010, 017, 020 (15 rounds each) | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
+| AC-68 | tested | `appointmentService.cancelAppointment`, `appointmentPolicy.isCancellableAt`; route `POST /api/me/appointments/:appointmentId/cancel` | APPT-001, 011 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
+| AC-69 | tested | `appointmentService.checkInAppointment` + `queueService.createEntryUnderLocks` (PRIORITY); route `POST /api/me/appointments/:appointmentId/check-in` | APPT-001, 012, 013, 014 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
+| AC-70 | tested | `appointmentPolicy.effectiveStatus`; route `GET /api/me/appointments` | APPT-001, 015 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
+| AC-71 | tested | `createEntryUnderLocks` (BR-05, BR-06, BR-08) inside the check-in transaction | APPT-016, 017 | passed at `52dcfb0` | pending (branch `feature/final/f12-booking-api`, issue #78; not merged) |
 | AC-72 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
 
 ## F-13 Product hardening and launch readiness
@@ -56,3 +60,4 @@ Not verified for F-11: Firefox/WebKit E2E (F-13); latency on Cloud Run. *(Update
 | 2026-11-28 | F-11 rows AC-56 to AC-62 changed from "planned (contract v1.0 pending review)" to "tested", with the executed verification at `e2ea189`. |
 | 2026-11-28 | F-11 rows: "Accepted release" changed from "pending release" to the deployed `7db98f2` / `qms-00008-zft` (PR #75, post-deploy J6 passed). The status stays `tested` until the tag is pushed. |
 | 2026-11-28 | F-11 rows AC-56 to AC-62 changed from `tested` to `accepted`: merged to `main` in PR #75, tagged `v2.1-rc1`, deployed as `qms-00008-zft`, post-deploy J6 passed. The previous "Accepted release" text was "deployed `7db98f2` (`qms-00008-zft`); tag `v2.1-rc1` pending". |
+| 2026-12-02 | F-12 rows AC-63 to AC-71 changed from "planned (contract v1.0; implementation due 13 December)" to `tested`, with the executed verification at `52dcfb0` (issue #78). The previous Implementation, Executed verification, Result and Accepted release cells were "—". AC-72 stays `planned` (issue #79). |

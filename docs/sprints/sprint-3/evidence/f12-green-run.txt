@@ -1,0 +1,252 @@
+# F-12 green run at implementation commit 52dcfb0 (issue #78). No test file changed since the red commit 906085f.
+# Date: 2026-12-02; local PostgreSQL 16 (Docker qms-postgres, qms_test_db), Node v22.20.0
+
+$ npm run test --workspace=server
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 C:/Users/UNS_CT/Desktop/CPE_2569/CPE334/Lab5/QMS/qms/server
+
+ ✓ tests/f12-appointment-booking.test.ts (56 tests) 24296ms
+   ✓ APPT-002 operator creates a slot (AC-63) > returns 201 with the slot and persists it as OPEN 457ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > duration 14 -> 400 INVALID_ARGUMENT and no row 369ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > duration 121 -> 400 INVALID_ARGUMENT and no row 351ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > capacity 0 -> 400 INVALID_ARGUMENT and no row 344ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > capacity 21 -> 400 INVALID_ARGUMENT and no row 349ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > non-integer capacity -> 400 INVALID_ARGUMENT and no row 375ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > startsAt in 59 minutes -> 400 INVALID_ARGUMENT and no row 340ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > startsAt not ISO 8601 -> 400 INVALID_ARGUMENT and no row 357ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > missing capacity -> 400 INVALID_ARGUMENT and no row 334ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > extra field -> 400 INVALID_ARGUMENT and no row 338ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > the same startsAt in the same queue -> 409 DUPLICATE_SLOT 364ms
+   ✓ APPT-004 slot access (AC-63) > no session -> 401 342ms
+   ✓ APPT-004 slot access (AC-63) > customer -> 403 335ms
+   ✓ APPT-004 slot access (AC-63) > unassigned operator -> 403 346ms
+   ✓ APPT-004 slot access (AC-63) > unknown queue -> 404; malformed queueId -> 400 352ms
+   ✓ APPT-004 slot access (AC-63) > missing CSRF token -> 403 and no row 342ms
+   ✓ APPT-004 slot access (AC-63) > operator reads: customer 403, unassigned operator 403, anonymous 401 365ms
+   ✓ APPT-004 slot access (AC-63) > no rows were written by rejected requests 377ms
+   ✓ APPT-005 close a slot (AC-64) > closes with 200, is idempotent, and refuses a reopen 404ms
+   ✓ APPT-005 close a slot (AC-64) > access: unassigned operator 403, customer 403, unknown slot 404, bad body 400, malformed id 400 397ms
+   ✓ APPT-005 close a slot (AC-64) > a closed slot takes no new booking (409 SLOT_CLOSED) but existing bookings can still cancel 426ms
+   ✓ APPT-005 close a slot (AC-64) > an existing booking on a closed slot can still check in 400ms
+   ✓ APPT-005 close a slot (AC-64) > operator lists all slots of the date with bookedCount, and the appointments with customerId 420ms
+   ✓ APPT-006 customer slot list (AC-65) > lists only OPEN, in-window, not-full slots ordered by startsAt, with remainingCapacity only 387ms
+   ✓ APPT-006 customer slot list (AC-65) > omits slots outside the booking window (in 30 minutes, in 15 days) 398ms
+   ✓ APPT-006 customer slot list (AC-65) > errors: CLOSED queue 409, unknown queue 404, bad or missing date 400, operator 403, anonymous 401 392ms
+   ✓ APPT-007 book a slot (AC-66) > returns 201 BOOKED, persists the row and decrements remainingCapacity 389ms
+   ✓ APPT-007 book a slot (AC-66) > a customer may hold one active appointment in each of two different queues 417ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > full slot -> 409 SLOT_FULL 399ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > closed slot -> 409 SLOT_CLOSED 380ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > slot starting in 59 minutes -> 409 BOOKING_WINDOW_CLOSED 385ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > slot starting in 14 days + 1 minute -> 409 BOOKING_WINDOW_CLOSED 406ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > second active appointment in the same queue -> 409 DUPLICATE_BOOKING 464ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > CLOSED queue -> 409 QUEUE_NOT_AVAILABLE 374ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > unknown slot 404, malformed id 400, operator 403, anonymous 401, non-empty body 400 423ms
+   ✓ APPT-009 / APPT-010 booking concurrency (AC-67, NFR-03) > 15 rounds: 6 customers in parallel on capacity 4 -> exactly 4 x 201 and 2 x SLOT_FULL 1777ms
+   ✓ APPT-009 / APPT-010 booking concurrency (AC-67, NFR-03) > 15 rounds: one customer books two slots of one queue in parallel -> 1 x 201 and 1 x DUPLICATE_BOOKING 993ms
+   ✓ APPT-011 cancel (AC-68) > cancels before the start, frees the place, and allows a new booking in the queue 458ms
+   ✓ APPT-011 cancel (AC-68) > cancel twice -> 409 INVALID_STATE_TRANSITION 403ms
+   ✓ APPT-011 cancel (AC-68) > at or after the start -> 409 BOOKING_WINDOW_CLOSED and the row is unchanged 383ms
+   ✓ APPT-011 cancel (AC-68) > another customer's appointment -> 404; unknown 404; malformed 400; operator 403 380ms
+   ✓ APPT-011 cancel (AC-68) > customers list only their own appointments, newest startsAt first 395ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > inside the window: 201, WAITING PRIORITY entry with the next number, appointment CHECKED_IN and linked 417ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > 16 minutes before the start -> 409 CHECK_IN_WINDOW_CLOSED, no entry 394ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > 16 minutes after the start -> 409 CHECK_IN_WINDOW_CLOSED, no entry 412ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > a second check-in -> 409 INVALID_STATE_TRANSITION and still one entry 478ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > another customer's appointment -> 404 and nothing changes; operator 403 390ms
+   ✓ APPT-014 cross-feature (AC-69; F-07, F-10, F-11) > the checked-in PRIORITY entry is called before an older NORMAL entry and appears in analytics 436ms
+   ✓ APPT-014 cross-feature (AC-69; F-07, F-10, F-11) > cancelling the queue entry through F-07 does not change the appointment 404ms
+   ✓ APPT-015 MISSED is derived (AC-70) > lists MISSED after +15 minutes, keeps BOOKED stored, and rejects check-in and cancel 393ms
+   ✓ APPT-016 check-in applies the join rules (AC-71) > an active entry in the same queue -> 409 DUPLICATE_ACTIVE_ENTRY 399ms
+   ✓ APPT-016 check-in applies the join rules (AC-71) > two active entries in other queues -> 409 MAX_ACTIVE_ENTRIES_REACHED 404ms
+   ✓ APPT-016 check-in applies the join rules (AC-71) > the queue was closed after booking -> 409 QUEUE_NOT_AVAILABLE 389ms
+   ✓ APPT-017 check-in racing a join (AC-67, AC-71) > 15 rounds: exactly one active entry for the customer, zero deadlocks 887ms
+   ✓ APPT-020 migration objects (AC-66, AC-67) > creates the partial unique index, CHECKs and FKs, and keeps the existing QueueEntry index 392ms
+   ✓ APPT-020 migration objects (AC-66, AC-67) > the database itself rejects capacity 21, CHECKED_IN without a link and a second active row per slot 411ms
+stderr | tests/queue-registration.test.ts > Issue #4: Service Queue Creation & Queue Number Generation > 2. Normal Queue Registration (POST /api/queues/:queueId/entries) > rolls back lastQueueNumber atomically when entry creation fails inside the transaction (NUMBER-002)
+[Unhandled Error] PrismaClientKnownRequestError: 
+Invalid `tx.queueEntry.create()` invocation in
+C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\server\src\services\queueService.ts:201:24
+
+  198   data: { lastQueueNumber: nextNumber },
+  199 });
+  200 
+→ 201 return tx.queueEntry.create(
+Unique constraint failed on the fields: (`serviceQueueId`,`queueNumber`)
+    at $n.handleRequestError (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at l (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at Proxy._transactionWithCallback (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\node_modules\@prisma\client\runtime\library.js:130:8000)
+    at Module.joinQueue (C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\server\src\services\queueService.ts:252:19)
+    at C:\Users\UNS_CT\Desktop\CPE_2569\CPE334\Lab5\QMS\qms\server\src\routes\queues.ts:69:21 {
+  code: 'P2002',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'QueueEntry',
+    target: [ 'serviceQueueId', 'queueNumber' ]
+  }
+}
+
+ ✓ tests/queue-registration.test.ts (32 tests) 6559ms
+   ✓ Issue #4: Service Queue Creation & Queue Number Generation > 3b. Lab 7 BR-06: at most 2 active entries across all queues (Issue #52) > the cap is per customer: another customer can still join while CUSTOMER1 is at the cap (QUEUE-009 boundary) 361ms
+   ✓ Issue #4: Service Queue Creation & Queue Number Generation > 4. Concurrency Safety (CONCURRENCY-001, CONCURRENCY-002) > allocates strictly contiguous unique queue numbers under concurrent join requests from multiple customers 339ms
+ ✓ tests/f10-priority-queue.test.ts (12 tests) 6875ms
+   ✓ F-10: priority queue policy > PRIO-002 (AC-46): join defaults to NORMAL and every QueueEntry payload includes additive priority 383ms
+   ✓ F-10: priority queue policy > PRIO-003 (AC-47): counter and legacy Call Next serve PRIORITY before NORMAL with FIFO tie-breaking and preserve pure FIFO for all-NORMAL 723ms
+   ✓ F-10: priority queue policy > PRIO-004 (AC-47): GET operator entries applies priority rank ONLY to WAITING entries and aheadCount reflects priority order 767ms
+   ✓ F-10: priority queue policy > PRIO-006 (AC-49): rejects priority update on non-WAITING entries (CALLED, SERVING, COMPLETED, CANCELLED, NO_SHOW) with 409 INVALID_STATE_TRANSITION 358ms
+   ✓ F-10: priority queue policy > PRIO-010 (AC-51): parallel multi-counter Call Next across C1 and C2 claims distinct PRIORITY entries ahead of NORMAL (15 rounds) 1531ms
+   ✓ F-10: priority queue policy > PRIO-011 (AC-51): parallel PATCH /priority vs Call Next (all 3 SKIP LOCKED outcomes) and vs F-07 cancel (15 rounds each) 1354ms
+   ✓ F-10: priority queue policy > PRIO-012 (AC-52): F-08 recovery preserves PRIORITY and NORMAL; F-07 cancel retains PRIORITY in history and skips Call Next 441ms
+ ✓ tests/integration-sprint1.test.ts (9 tests) 5161ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 1. Authorization matrix over every protected endpoint (NFR-02, RBAC-001..005, AUTH-005) > rejects every invalid identity with 401 UNAUTHORIZED on every protected endpoint, with no DB change 889ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 1. Authorization matrix over every protected endpoint (NFR-02, RBAC-001..005, AUTH-005) > enforces role and assignment rules with the exact status/code per endpoint (customer, other customer, assigned and unassigned operator) 652ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 1. Authorization matrix over every protected endpoint (NFR-02, RBAC-001..005, AUTH-005) > allows the assigned operator to perform each mutation that the matrix rejected for everyone else 441ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 2. CSRF matrix on every mutation (SEC-002): missing, wrong, and another session's token > rejects each bad token with 403 FORBIDDEN before any mutation (counter, rows and statuses unchanged) 723ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 3. Cross-role business flow driven only through the API (FLOW-009/FLOW-010 at API level) > join -> duplicate/closed rejections -> FIFO call -> full lifecycle -> rejoin -> empty call-next, with consistent customer views 505ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 4. Mixed concurrency with SQL invariants (NFR-03, CONCURRENCY-001..004 extensions) > joins racing call-next from two assigned operators: contiguous numbers, no double claim, invariants hold 812ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 4. Mixed concurrency with SQL invariants (NFR-03, CONCURRENCY-001..004 extensions) > parallel duplicate joins from several customers at once: exactly one 201 each, counter equals customers 411ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 4. Mixed concurrency with SQL invariants (NFR-03, CONCURRENCY-001..004 extensions) > start/complete storm across several entries from two operators: each transition happens once, invariants hold 490ms
+ ✓ tests/operator-workflow.test.ts (18 tests) 7287ms
+   ✓ Issue #6: Operator Queue Management Workflow > 1. Operator Assigned Queues (GET /api/operator/queues) > returns only service queues assigned to the authenticated operator 471ms
+   ✓ Issue #6: Operator Queue Management Workflow > 1. Operator Assigned Queues (GET /api/operator/queues) > includes CLOSED queues if assigned to the operator 348ms
+   ✓ Issue #6: Operator Queue Management Workflow > 1. Operator Assigned Queues (GET /api/operator/queues) > rejects CUSTOMER role with 403 FORBIDDEN and anonymous with 401 UNAUTHORIZED 339ms
+   ✓ Issue #6: Operator Queue Management Workflow > 2. FIFO Operator Queue Entries Listing (GET /api/operator/queues/:queueId/entries, QUEUE-007) > returns queue entries in deterministic FIFO order: joinedAt ASC, id ASC (QUEUE-007) 365ms
+   ✓ Issue #6: Operator Queue Management Workflow > 2. FIFO Operator Queue Entries Listing (GET /api/operator/queues/:queueId/entries, QUEUE-007) > returns 404 RESOURCE_NOT_FOUND for a non-existent queue and 400 INVALID_ARGUMENT for malformed UUID 359ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-001 & FLOW-002: selects oldest WAITING entry in FIFO order, transitions to CALLED, and sets calledAt 397ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-003: returns 204 No Content with empty body when queue has no WAITING entries 367ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-004, FLOW-006, FLOW-010: full operator lifecycle WAITING -> CALLED -> SERVING -> COMPLETED 390ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-005 & FLOW-007: rejects invalid and out-of-order lifecycle transitions with 409 INVALID_STATE_TRANSITION 432ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > returns 404 RESOURCE_NOT_FOUND for unknown entryId and 400 INVALID_ARGUMENT for malformed entryId on start and complete 375ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > returns 404 RESOURCE_NOT_FOUND for unknown queueId and 400 INVALID_ARGUMENT for malformed queueId on call-next without mutating database state 364ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-001: customer cannot call next (403 FORBIDDEN, no state mutation) 369ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-002: customer cannot start service (403 FORBIDDEN, no state mutation) 361ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-003: customer cannot complete service (403 FORBIDDEN, no state mutation) 376ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-004: operator cannot view entries, call-next, start, or complete on an unassigned queue (403 FORBIDDEN) 445ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > SEC-002: rejects operator mutations without a valid X-CSRF-Token with 403 FORBIDDEN 441ms
+   ✓ Issue #6: Operator Queue Management Workflow > 5. Concurrency Safety (CONCURRENCY-003, CONCURRENCY-004) > CONCURRENCY-003: concurrent call-next requests claim distinct WAITING entries without duplicates 513ms
+   ✓ Issue #6: Operator Queue Management Workflow > 5. Concurrency Safety (CONCURRENCY-003, CONCURRENCY-004) > CONCURRENCY-004: concurrent start and complete requests on the same entry succeed once and return 409 for stale requests 544ms
+ ✓ tests/f09-multi-counter.test.ts (12 tests) 7660ms
+   ✓ F-09: multi-counter support > COUNTER-002 (AC-35): assigned operator lists queue counters in deterministic name ASC, id ASC order 475ms
+   ✓ F-09: multi-counter support > COUNTER-003 (AC-36): assigned operator toggles counter status OPEN <-> CLOSED (including CLOSED parent queue) and invalid payloads return 400 500ms
+   ✓ F-09: multi-counter support > COUNTER-004 (AC-37): GET queue counters enforces auth, OPERATOR role, queue assignment, and UUID validation 437ms
+   ✓ F-09: multi-counter support > COUNTER-005 (AC-37): PATCH status and POST counter call-next enforce auth, CSRF, role, assignment, assignedOperatorId, and UUID validation 676ms
+   ✓ F-09: multi-counter support > COUNTER-006 (AC-38): counter-scoped Call Next claims FIFO entries and exposes counterId/counterName across operator and customer reads 479ms
+   ✓ F-09: multi-counter support > COUNTER-007 (AC-39): closed counter rejects Call Next with 409 COUNTER_CLOSED while in-flight entries at that counter can still start, complete, or mark no-show 555ms
+   ✓ F-09: multi-counter support > COUNTER-008 (AC-38, AC-39): empty queue returns 409 NO_WAITING_ENTRIES; CLOSED parent queue still allows counter Call Next 422ms
+   ✓ F-09: multi-counter support > COUNTER-009 (AC-39): legacy queue-level Call Next remains backward compatible, sets counterId = NULL, and returns 204 when empty 439ms
+   ✓ F-09: multi-counter support > COUNTER-010 (AC-40): parallel multi-counter Call Next across C1 and C2 (15 rounds each): zero double-claims and zero lost updates 1552ms
+   ✓ F-09: multi-counter support > COUNTER-011 (AC-40): parallel Call Next vs Close Counter on the same counter (15 rounds): serializes cleanly with zero deadlocks 952ms
+   ✓ F-09: multi-counter support > COUNTER-012 (AC-41): F-08 recovery clears counterId and F-07 CANCELLED / NO_SHOW entries are skipped by counter Call Next 461ms
+   ✓ F-09: multi-counter support > COUNTER-013 (AC-41, AC-44): DB enforces unique (serviceQueueId, name), composite FK (ON DELETE/UPDATE RESTRICT, MATCH SIMPLE NULL), and idempotent provision -> seed 681ms
+stdout | tests/f08-no-show-recovery.test.ts > F-08: no-show handling and recovery > NOSHOW-012 (AC-32): no-show vs Start on the same CALLED entry, 10 rounds: exactly one wins
+NOSHOW-012 outcomes: no-show won 7, start won 3
+
+stdout | tests/f08-no-show-recovery.test.ts > F-08: no-show handling and recovery > NOSHOW-014 (AC-32): a return and a rejoin by the same customer in parallel, 10 rounds: never two active entries
+NOSHOW-014 outcomes: return won 0, join won 10
+
+stdout | tests/f08-no-show-recovery.test.ts > F-08: no-show handling and recovery > NOSHOW-022 (AC-45): a return and a join of a third queue in parallel, 10 rounds: never 3 active entries
+NOSHOW-022 outcomes: return won 0, join won 10
+
+ ✓ tests/f08-no-show-recovery.test.ts (18 tests) 11354ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-002 (AC-25): the assigned operator marks a CALLED entry NO_SHOW; UTC noShowAt, count 1, persisted 504ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-002 (AC-25): marking no-show also works when the queue is CLOSED 386ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-003 (AC-26): marking no-show is rejected for WAITING, SERVING, COMPLETED, CANCELLED and NO_SHOW 757ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-020 (AC-26): Start and Complete reject a NO_SHOW entry 400ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-004 (AC-27): no-show is restricted to the assigned operator; every other caller is rejected 471ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-005 (AC-27): recover is restricted to the assigned operator; every other caller is rejected 499ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-006 (AC-28): a returned entry is WAITING at its original FIFO position and is called before later joiners 628ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-006 (AC-28): a return also works when the queue is CLOSED 428ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-007 (AC-29): a second no-show is final (RECOVERY_LIMIT_REACHED); other states are invalid for a return 891ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-008 (AC-29): the database keeps noShowCount between 0 and 2; the active-entry index is unchanged 399ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-009 (AC-30): a customer may rejoin while NO_SHOW; the old entry can then no longer be returned 439ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-010 (AC-30): a NO_SHOW entry cannot be cancelled; after a return it can (F-07) 443ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-011 (AC-31): Call Next skips NO_SHOW, the operator list shows it, and aheadCount ignores it 559ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-012 (AC-32): no-show vs Start on the same CALLED entry, 10 rounds: exactly one wins 885ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-013 (AC-32): two parallel returns of one NO_SHOW entry, 10 rounds: exactly one 200 1009ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-014 (AC-32): a return and a rejoin by the same customer in parallel, 10 rounds: never two active entries 985ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-021 (AC-45): a return is rejected at the BR-06 cap and allowed once a slot is free 511ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-022 (AC-45): a return and a join of a third queue in parallel, 10 rounds: never 3 active entries 1140ms
+stdout | tests/f07-customer-cancellation.test.ts > F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-014 (AC-23): cancel vs Call Next on the same entry; exactly one transition is applied (15 rounds)
+[CANCEL-014] cancel won 14, call-next won 1 of 15 rounds
+
+ ✓ tests/f07-customer-cancellation.test.ts (15 tests) 7369ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-002 (AC-17): the owner cancels a WAITING entry; CANCELLED + UTC cancelledAt, persisted, row kept 507ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-003 (AC-18): cancelling a CALLED, SERVING, COMPLETED or CANCELLED entry is 409 INVALID_STATE_TRANSITION and changes nothing 501ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-004 (AC-19): a non-owner customer gets the same 404 as an unknown id, and the entry is unchanged 444ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-005 (AC-19): an operator (assigned or not) gets 403 FORBIDDEN, and the entry is unchanged 388ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-006 (AC-19): no session or a logged-out session gets 401, and the entry is unchanged 396ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-007 (AC-19): a missing or wrong CSRF token gets 403 FORBIDDEN, and the entry is unchanged 432ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-008 (AC-19): malformed ids are 400 INVALID_ARGUMENT; an unknown UUIDv4 is 404 RESOURCE_NOT_FOUND 407ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-009 (AC-20): an entry in a queue that is now CLOSED can still be cancelled 394ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-010 (AC-21): after cancelling, the customer rejoins the same queue with a new, larger number 421ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-011 (AC-21): the active-entry guard still holds, and the partial unique index definition is unchanged 477ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-012 (AC-22): a cancelled entry is skipped by Call Next, hidden from the operator list, and FIFO is kept 553ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-013 (AC-22): Call Next on a queue whose only entry was cancelled returns 204 and changes nothing 408ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-014 (AC-23): cancel vs Call Next on the same entry; exactly one transition is applied (15 rounds) 890ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-015 (AC-17): own-entry reads still return the cancelled entry and its history 439ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-020 (AC-23): two parallel cancels of one entry give exactly one 200 and one 409 (10 rounds) 689ms
+ ✓ tests/f11-analytics.test.ts (8 tests) 4609ms
+   ✓ F-11: operational analytics API > ANALYTICS-002 (AC-56): DS-11 report matches the expected volumes, statistics and daily rows exactly 350ms
+   ✓ F-11: operational analytics API > ANALYTICS-004 (AC-57): each row contributes only to the buckets its timestamps allow; X1–X3 never count 2639ms
+   ✓ F-11: operational analytics API > ANALYTICS-009 (AC-56, AC-57): a live F-05 lifecycle today adds exactly one wait and one service sample 325ms
+ ✓ tests/foundation.test.ts (16 tests) 295ms
+ ✓ tests/auth.test.ts (18 tests) 1507ms
+ ✓ tests/seed.test.ts (7 tests) 604ms
+ ✓ tests/rbac-middleware.test.ts (9 tests) 2132ms
+ ✓ tests/csrf.test.ts (6 tests) 705ms
+ ✓ tests/join-csrf.test.ts (6 tests) 1312ms
+ ✓ tests/health.test.ts (7 tests) 95ms
+ ✓ tests/f11-analytics-rule.test.ts (10 tests) 10ms
+ ✓ tests/static-client.test.ts (10 tests) 114ms
+ ✓ tests/f12-appointment-rule.test.ts (25 tests) 7ms
+ ✓ tests/f10-priority-rule.test.ts (23 tests) 10ms
+ ✓ tests/config.test.ts (9 tests) 5ms
+ ✓ tests/f09-counter-rule.test.ts (22 tests) 7ms
+ ✓ tests/f08-no-show-rule.test.ts (25 tests) 10ms
+ ✓ tests/f07-cancel-rule.test.ts (6 tests) 4ms
+
+ Test Files  24 passed (24)
+      Tests  379 passed (379)
+   Start at  17:52:04
+   Duration  105.68s (transform 578ms, setup 0ms, collect 9.96s, tests 87.99s, environment 5ms, prepare 3.33s)
+
+$ npm run test --workspace=client
+> qms-client@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/UNS_CT/Desktop/CPE_2569/CPE334/Lab5/QMS/qms/client
+
+ ✓ src/test/integration-guards.test.tsx (6 tests) 521ms
+ ✓ src/test/entryDetail.test.tsx (17 tests) 1140ms
+   ✓ Entry detail > shows queue number, queue name, status, joined time, and other set timestamps 342ms
+ ✓ src/test/f11-analytics.test.tsx (10 tests) 1223ms
+   ✓ F-11 ANALYTICS-010: operator analytics page > is linked from the operator queue workspace 392ms
+ ✓ src/test/f10-priorityQueue.test.tsx (11 tests) 1640ms
+   ✓ F-10 PRIO-014: operator Priority badge, WAITING-only toggle, busy/live/error handling > renders Priority badge on PRIORITY entries and renders priority toggle ONLY on WAITING entries 390ms
+ ✓ src/test/operator.test.tsx (13 tests) 1720ms
+   ✓ Operator Dashboard (/operator) > displays assigned OPEN and CLOSED queues and navigates to queue management screen 380ms
+   ✓ Operator Queue Management (/operator/queues/:id) > executes Call Next, Start Service, and Complete Service lifecycle end-to-end with CSRF and UI refresh 336ms
+ ✓ src/test/f08-noShow.test.tsx (15 tests) 1828ms
+   ✓ F-08 NOSHOW-015: operator no-show controls > shows Mark no-show only for CALLED entries, and a No-show section with Return only while noShowCount is 1 441ms
+ ✓ src/test/f07-leaveQueue.test.tsx (14 tests) 1998ms
+   ✓ F-07 CANCEL-016: Leave queue control > asks for confirmation first; Keep my place and Escape close it without sending a request 309ms
+   ✓ F-07 CANCEL-016: Leave queue control > confirming sends one POST with the CSRF header, shows the busy state, then the Cancelled state 307ms
+ ✓ src/test/f09-multiCounter.test.tsx (20 tests) 2451ms
+   ✓ F-09 COUNTER-014: operator Counters panel, ownership states, fallback, and strict entry badges > renders Counters panel with Open/Closed badges, disabled controls for other-operator counters, and strict CALLED/SERVING-only entry badges 515ms
+ ✓ src/test/customer.test.tsx (27 tests) 2991ms
+ ✓ src/test/auth.test.tsx (15 tests) 3425ms
+   ✓ LoginPage > shows the generic failure message in an alert and not the session-expired banner 760ms
+   ✓ LoginPage > disables the submit button and shows "Signing in..." while the request is in flight 793ms
+   ✓ LoginPage > sends a signed-in customer to their home page 657ms
+   ✓ LoginPage > sends a signed-in operator to their home page 609ms
+
+ Test Files  10 passed (10)
+      Tests  148 passed (148)
+   Start at  17:53:51
+   Duration  10.84s (transform 1.59s, setup 19.96s, collect 11.57s, tests 18.94s, environment 36.73s, prepare 2.35s)
+
+$ npm run typecheck --workspace=server && npm run build
+(passed: no TypeScript errors; client bundle built)
