@@ -6,7 +6,7 @@
 | Sprint | 3. The contract is due at the 29 November 2026 checkpoint. The implementation is due 13 December 2026. |
 | Issue | #44 (contract); #78 (API implementation); #79 (UI and E2E) |
 | Depends on | F-03 (queues, numbering), F-04 (customer join and reads); interacts with F-07, F-08 and F-10 (check-in creates a `PRIORITY` entry), and with F-11 (check-in entries appear in analytics) |
-| Contract version | v1.1 (2026-12-02); v1.0 (2026-11-28) |
+| Contract version | v1.2 (2026-12-03); v1.1 (2026-12-02); v1.0 (2026-11-28) |
 | Status | Contract approved (PR #73, `fba2e2f`). *(v1.1)* API implemented and tested on branch `feature/final/f12-booking-api` at `52dcfb0` (AC-63 to AC-71); UI (AC-72) not implemented. |
 | Author / reviewer | `@TeekhathatTT` / `@Khwanklao` |
 | Governing documents | [SRS](../srs.md) v6.0 (FR-25–FR-30, BR-27–BR-32, BR-21 rev. 6.0 note, §10.5 AC-63–AC-72), [Sprint 3 API spec](../sprints/sprint-3/api-spec.md) §3, [UI spec](../sprints/sprint-3/ui-spec.md) §3, [tests.md](../sprints/sprint-3/tests.md) §3 |
@@ -51,7 +51,7 @@ Slot status: `OPEN → CLOSED` (operator). There is no reopen in v1.0.
 | D-8 *(v1.1)* | Book, cancel and check-in take no body: `{}` or none; any field returns `400 INVALID_ARGUMENT`. Customers cannot pass a priority. | Matches "empty body" in api-spec §3.2 and BR-21 (no customer self-elevation). |
 | D-9 *(v1.1)* | Check-in reuses `createEntryUnderLocks`, extracted from `joinQueue` with no behavior change; check order: ownership (`404`), `INVALID_STATE_TRANSITION`, `CHECK_IN_WINDOW_CLOSED`, then the join rules. | One code path for numbering and caps (D-4); the order follows api-spec §3.2.9. |
 
-## 4. Data definitions (planned additive migration `<timestamp>_f12_appointment_booking`)
+## 4. Data definitions (additive migration `20261202120000_f12_appointment_booking`)
 
 | Object | Definition |
 |---|---|
@@ -90,7 +90,7 @@ All paths take locks in the global order `User → ServiceQueue → AppointmentS
 AC-63 to AC-72 are in SRS §10.5. Planned tests: `APPT-001`–`APPT-020` and `PERF-S3-002` ([tests.md §3](../sprints/sprint-3/tests.md#3-f-12-advance-appointment-booking)).
 
 DoD (13 December):
-- [ ] Contract reviewed and merged
+- [x] Contract reviewed and merged *(v1.2: approved by `@Khwanklao`, PR #73, `fba2e2f`)*
 - [x] RED then GREEN, with SHAs *(v1.1: red `906085f`, green `52dcfb0`)*
 - [ ] Migration applied to Cloud SQL before deploy
 - [ ] All `APPT-*` tests and `PERF-S3-002` passing
@@ -113,3 +113,4 @@ DoD (13 December):
 |---|---|---|---|---|---|
 | v1.0 | 2026-11-28 | `@TeekhathatTT` | All | — | First contract (issue #44), aligned with SRS v6.0. Pending review by `@Khwanklao`. |
 | v1.1 | 2026-12-02 | `@TeekhathatTT` | Header (Contract version, Issue, Status), §3 (D-7 – D-9 added), §7 DoD (RED/GREEN ticked) | Issue: "#44 (contract). The implementation issue will be created after 29 November."; Status: "Contract v1.0, pending review by `@Khwanklao`; not implemented"; DoD: "- [ ] RED then GREEN, with SHAs" | API implementation (issue #78). D-7 makes the per-queue duplicate rule usable after a check-in or a missed booking. D-1 – D-6, the data definitions and the API are unchanged. |
+| v1.2 | 2026-12-03 | `@TeekhathatTT` | §4 heading, §7 DoD | §4: "Data definitions (planned additive migration `<timestamp>_f12_appointment_booking`)"; §7: "- [ ] Contract reviewed and merged" | PR #88 review (`@Khwanklao`): the §4 heading names the real migration, and the DoD item is ticked because the contract was approved and merged in PR #73. SRS rev. 6.2 adds the D-7 note to BR-29. No design change. |

@@ -188,6 +188,7 @@ Disclosures:
 Disclosures:
 - The test helpers `resetAndSeed()` (server) and the E2E database reset now also delete `Appointment` and `AppointmentSlot` rows first, because those tables reference `QueueEntry`, `ServiceQueue` and `User` with `RESTRICT` (`de412e0`). No assertion changed.
 - `joinQueue` was refactored so check-in shares its join rules (`createEntryUnderLocks`, feature SDS D-4). The Sprint 1 and Sprint 2 join tests pass unchanged.
+- *Added 2026-12-03 (PR #88 review):* a new APPT-008 case checks that a JSON array body (`[]`) is rejected with `400` on book, cancel and check-in. It failed first (`409`), then passed after `requireEmptyBody` rejected arrays. Server suite after the fix: 380/380. The counts in the table above describe `52dcfb0` and are kept as written.
 
 ### 5.3 Execution results (F-12 UI, issue #79)
 

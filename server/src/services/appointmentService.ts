@@ -12,6 +12,7 @@ import { AppError } from '../errors/AppError';
 import { parseAnalyticsRange } from './analyticsPolicy';
 import {
   BOOKING_CLOSES_BEFORE_MS,
+  CHECK_IN_MARGIN_MS,
   checkInClosesAt,
   checkInOpensAt,
   effectiveStatus,
@@ -302,7 +303,7 @@ export async function bookSlot(customerId: string, slotId: string): Promise<Seri
       // BR-29: one active appointment per customer per queue. An appointment stops being active
       // when it is cancelled, when its check-in window has passed while still BOOKED (MISSED,
       // BR-32), or when the slot of a CHECKED_IN appointment has ended.
-      const checkInCutoff = new Date(lockedNow.getTime() - 15 * 60_000);
+      const checkInCutoff = new Date(lockedNow.getTime() - CHECK_IN_MARGIN_MS);
       const holding = await tx.appointment.findFirst({
         where: {
           customerId,
