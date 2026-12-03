@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 1.0 | 2026-11-28 | @TeekhathatTT (review: @Khwanklao, pending) | First Sprint 3 STS (issue #44): F-11 (`ANALYTICS-001`–`ANALYTICS-012`, `PERF-S3-001`, `REG-S3-001`), F-12 (`APPT-001`–`APPT-020`, `PERF-S3-002`) and F-13 (`HARD-001`–`HARD-012`). All tests are `planned`. |
 | 1.1 | 2026-11-28 | @TeekhathatTT | F-11 executed: results in §5.1. ANALYTICS-009 setup note added. ANALYTICS-012 at 360 px checks the daily cards (UI spec v1.1). |
+| 1.2 | 2026-12-02 | @TeekhathatTT | F-12 API executed (issue #78): results in §5.2. |
 
 ## 1. Conventions
 
@@ -169,9 +170,28 @@ Disclosures:
 - `543e36c`: the E2E test now uses an exact label match for From/To (`getByLabel('To')` also matched the summary section).
 - ANALYTICS-012 found a real layout defect at 360 px: the 7-column table crossed the viewport edge. It was fixed in the UI (`94b214b`; UI spec v1.1). The shared overflow helper was not changed.
 
+### 5.2 Execution results (F-12 API, issue #78)
+
+| Run | Commit | Server | Client | Raw output |
+|---|---|---|---|---|
+| RED | `906085f` | F-12: 3/56 API tests passed (APPT-020 twice, because the migration `de412e0` was already applied, and one "no rows written" check that holds while the routes do not exist); 53 failed, mostly with `404`. The unit file failed to load because `appointmentPolicy` did not exist. Existing tests: 298/298. | not affected | [evidence/f12-red-run.txt](./evidence/f12-red-run.txt) |
+| GREEN | `52dcfb0` | 379/379 (24 files; F-12 81/81: 25 unit, 56 API) | 148/148 (10 files) | [evidence/f12-green-run.txt](./evidence/f12-green-run.txt) |
+
+| ID | Result |
+|---|---|
+| APPT-001 | passed (`52dcfb0`), `tests/f12-appointment-rule.test.ts` |
+| APPT-002 – APPT-017 | passed (`52dcfb0`), `tests/f12-appointment-booking.test.ts`; APPT-009, APPT-010 and APPT-017 ran 15 rounds each with zero deadlocks |
+| APPT-020 | passed (`52dcfb0`), `tests/f12-appointment-booking.test.ts` |
+| APPT-018, APPT-019, PERF-S3-002 | planned (issue #79 and before the release) |
+
+Disclosures:
+- The test helpers `resetAndSeed()` (server) and the E2E database reset now also delete `Appointment` and `AppointmentSlot` rows first, because those tables reference `QueueEntry`, `ServiceQueue` and `User` with `RESTRICT` (`de412e0`). No assertion changed.
+- `joinQueue` was refactored so check-in shares its join rules (`createEntryUnderLocks`, feature SDS D-4). The Sprint 1 and Sprint 2 join tests pass unchanged.
+
 ## 6. Revision history
 
 | Version | Date | Section | Previous text | Change |
 |---|---|---|---|---|
 | 1.0 | 2026-11-28 | All | — | First version. |
 | 1.1 | 2026-11-28 | §5, header | §5 said "No Sprint 3 test has been executed yet …" (kept). | Adds §5.1 with the F-11 results and disclosures. |
+| 1.2 | 2026-12-02 | §5.2, header | — | Adds §5.2 with the F-12 API results (issue #78). |

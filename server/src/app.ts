@@ -10,6 +10,7 @@ import { authRouter } from './routes/auth';
 import { queuesRouter } from './routes/queues';
 import { meRouter } from './routes/me';
 import { operatorRouter } from './routes/operator';
+import { slotsRouter } from './routes/slots';
 import { healthRouter } from './routes/health';
 import { AppError } from './errors/AppError';
 import { mountClient } from './staticClient';
@@ -58,6 +59,7 @@ export function createApp(options: AppOptions = {}): Express {
   apiRouter.use('/queues', queuesRouter);
   apiRouter.use('/me', meRouter);
   apiRouter.use('/operator', operatorRouter);
+  apiRouter.use('/slots', slotsRouter);
   app.use('/api', apiRouter);
 
   // Production serves the built client from this same origin (single-origin deployment).

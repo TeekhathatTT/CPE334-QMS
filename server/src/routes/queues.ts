@@ -5,6 +5,9 @@ import { requireAuth, requireRole } from '../middleware/auth';
 import { requireCsrf } from '../middleware/csrf';
 import { validateUuidParam } from '../middleware/validateUuid';
 import { listOpenQueues, joinQueue } from '../services/queueService';
+import { listBookableSlots } from '../services/appointmentService';
+import { validateRequest } from '../middleware/validateRequest';
+import { z } from 'zod';
 
 export const queuesRouter = express.Router();
 
@@ -75,3 +78,23 @@ queuesRouter.post(
   }
 );
 
+
+/**
+ * GET /api/queues/:queueId/slots?date=YYYY-MM-DD
+ * F-12 AC-65: bookable slots (OPEN, inside the booking window, not full) with remainingCapacity.
+ * Allowed role: CUSTOMER only. A CLOSED queue returns 409 QUEUE_NOT_AVAILABLE.
+ */
+queuesRouter.get(
+  '/:queueId/slots',
+  requireAuth,
+  requireRole(Role.CUSTOMER),
+  validateRequest({ query: z.object({ date: z.string() }).strict() }),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const slots = await listBookableSlots(req.params.queueId, req.query.date);
+      res.status(200).json({ data: { slots } });
+    } catch (error) {
+      next(error);
+    }
+  }
+);

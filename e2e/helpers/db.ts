@@ -30,6 +30,9 @@ export async function resetDatabase(): Promise<void> {
   const { seed } = await import('../../server/prisma/seed');
   const db = testDb();
   await db.session.deleteMany({});
+  // F-12 rows reference QueueEntry, ServiceQueue and User (RESTRICT), so they go first.
+  await db.appointment.deleteMany({});
+  await db.appointmentSlot.deleteMany({});
   await db.queueEntry.deleteMany({});
   await db.operatorAssignment.deleteMany({});
   await db.serviceQueue.deleteMany({});

@@ -14,6 +14,9 @@ export const CLOSED_QUEUE_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 /** Clears every table in the isolated test database and re-applies the seed. */
 export async function resetAndSeed(): Promise<void> {
   await prisma.session.deleteMany({});
+  // F-12 rows reference QueueEntry, ServiceQueue and User (RESTRICT), so they go first.
+  await prisma.appointment.deleteMany({});
+  await prisma.appointmentSlot.deleteMany({});
   await prisma.queueEntry.deleteMany({});
   await prisma.operatorAssignment.deleteMany({});
   await prisma.serviceQueue.deleteMany({});
