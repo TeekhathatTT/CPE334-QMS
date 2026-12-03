@@ -207,6 +207,7 @@ Disclosures:
 - `0326b8a` corrects one expected literal in a new APPT-018 test: the appointment 5 minutes after the fixed clock (10:05) has the check-in window 09:50-10:20, not 10:00-10:30 as written in the RED commit. No other assertion changed, and no existing test was edited.
 - APPT-019 was written after the screens (the client tests were the RED step). It inserts a second appointment directly for the check-in part, because booking closes 60 minutes before a slot and check-in opens only 15 minutes before (feature SDS D-2).
 - The E2E run rewrites the earlier sprints' screenshots; those changes were discarded so the earlier evidence stays as committed.
+- *Added 2026-12-04 (PR #89 review):* APPT-019 now also checks that the operator's Call Next takes the checked-in `PRIORITY` entry before an older `NORMAL` walk-in, and that a slot closed by the operator while the customer is confirming is rejected with "That time is no longer taking bookings." and creates no row (screenshots `f12-05`, `f12-06`). Full Chromium E2E after the change: 27/27; client 171/171. Raw output appended to `evidence/f12-ui-green-run.txt`.
 
 ## 6. Revision history
 

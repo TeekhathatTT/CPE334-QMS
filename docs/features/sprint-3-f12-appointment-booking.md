@@ -7,7 +7,7 @@
 | Issue | #44 (contract); #78 (API implementation); #79 (UI and E2E) |
 | Depends on | F-03 (queues, numbering), F-04 (customer join and reads); interacts with F-07, F-08 and F-10 (check-in creates a `PRIORITY` entry), and with F-11 (check-in entries appear in analytics) |
 | Contract version | v1.2 (2026-12-03); v1.1 (2026-12-02); v1.0 (2026-11-28) |
-| Status | Contract approved (PR #73, `fba2e2f`). *(v1.1)* API implemented and tested on branch `feature/final/f12-booking-api` at `52dcfb0` (AC-63 to AC-71); UI (AC-72) not implemented. |
+| Status | Contract approved (PR #73, `fba2e2f`). *(v1.1)* API implemented and tested on branch `feature/final/f12-booking-api` at `52dcfb0` (AC-63 to AC-71); UI (AC-72) not implemented. *(v1.2)* UI implemented and tested at `f97520c` (issue #79, PR #89): AC-72, APPT-018, APPT-019. |
 | Author / reviewer | `@TeekhathatTT` / `@Khwanklao` |
 | Governing documents | [SRS](../srs.md) v6.0 (FR-25–FR-30, BR-27–BR-32, BR-21 rev. 6.0 note, §10.5 AC-63–AC-72), [Sprint 3 API spec](../sprints/sprint-3/api-spec.md) §3, [UI spec](../sprints/sprint-3/ui-spec.md) §3, [tests.md](../sprints/sprint-3/tests.md) §3 |
 
@@ -95,7 +95,7 @@ DoD (13 December):
 - [ ] Migration applied to Cloud SQL before deploy
 - [ ] All `APPT-*` tests and `PERF-S3-002` passing
 - [ ] Full regression passing
-- [ ] UI at 360 px and 1280 px, and in the NFR-11 scan
+- [ ] UI at 360 px and 1280 px, and in the NFR-11 scan *(v1.2: 360/1280 px done in APPT-019; the NFR-11 axe scan is issue #83)*
 - [ ] PR reviewed, CI green, released and deployed
 
 ## 8. Review questions
@@ -113,4 +113,4 @@ DoD (13 December):
 |---|---|---|---|---|---|
 | v1.0 | 2026-11-28 | `@TeekhathatTT` | All | — | First contract (issue #44), aligned with SRS v6.0. Pending review by `@Khwanklao`. |
 | v1.1 | 2026-12-02 | `@TeekhathatTT` | Header (Contract version, Issue, Status), §3 (D-7 – D-9 added), §7 DoD (RED/GREEN ticked) | Issue: "#44 (contract). The implementation issue will be created after 29 November."; Status: "Contract v1.0, pending review by `@Khwanklao`; not implemented"; DoD: "- [ ] RED then GREEN, with SHAs" | API implementation (issue #78). D-7 makes the per-queue duplicate rule usable after a check-in or a missed booking. D-1 – D-6, the data definitions and the API are unchanged. |
-| v1.2 | 2026-12-03 | `@TeekhathatTT` | §4 heading, §7 DoD | §4: "Data definitions (planned additive migration `<timestamp>_f12_appointment_booking`)"; §7: "- [ ] Contract reviewed and merged" | PR #88 review (`@Khwanklao`): the §4 heading names the real migration, and the DoD item is ticked because the contract was approved and merged in PR #73. SRS rev. 6.2 adds the D-7 note to BR-29. No design change. |
+| v1.2 | 2026-12-03 | `@TeekhathatTT` | §4 heading, §7 DoD | §4: "Data definitions (planned additive migration `<timestamp>_f12_appointment_booking`)"; §7: "- [ ] Contract reviewed and merged" | PR #88 review (`@Khwanklao`): the §4 heading names the real migration, and the DoD item is ticked because the contract was approved and merged in PR #73. SRS rev. 6.2 adds the D-7 note to BR-29. PR #89 review: the Status cell adds the UI result (the v1.1 sentence "UI (AC-72) not implemented" is kept). No design change. |

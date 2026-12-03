@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 1.0 | 2026-11-28 | @TeekhathatTT (review: @Khwanklao, pending) | First Sprint 3 contract (issue #44): F-11 operator analytics page, F-12 booking screens, and F-13 login throttling message. Aligned with SRS v6.0. |
 | 1.1 | 2026-11-28 | @TeekhathatTT | §2.2 item 3: below `sm` the daily breakdown is shown as cards (found by ANALYTICS-012). |
+| 1.2 | 2026-12-04 | @TeekhathatTT (review: @Khwanklao) | §3: F-12 screens implemented (issue #79); adds the customer header links and the operator **Slots** link name. |
 
 ## 1. Conventions (unchanged)
 
@@ -99,3 +100,4 @@ Acceptance mapping: AC-72.
 |---|---|---|---|---|
 | 1.0 | 2026-11-28 | All | — | First version. |
 | 1.1 | 2026-11-28 | §2.2 | Item 3 described only the table in a horizontally scrollable container (kept). | Adds the cards below `sm`. |
+| 1.2 | 2026-12-04 | §3 | "Contract only. These screens will be implemented after 29 November." (kept) | Adds an update note: implemented at `f97520c`; the customer header has **Queues** and **My appointments** links; the operator link reads **Slots** with the accessible name "Manage appointment slots for <queue>". |

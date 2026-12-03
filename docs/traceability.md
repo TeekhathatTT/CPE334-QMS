@@ -253,6 +253,8 @@ Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `
 
 *Rev. 2.2 (2026-12-02):* AC-63 to AC-71 (F-12 API) are now implemented and passed on branch commit `52dcfb0` (issue #78); they are not merged or released yet, so the totals below, which describe `v2.1-rc1`, are unchanged.
 
+*Rev. 2.3 (2026-12-02):* AC-72 (F-12 UI) is also implemented and passed on branch commit `f97520c` (issue #79), with the same note: not merged or released, totals unchanged.
+
 **Totals at `v2.1-rc1` (`7db98f2`):** 66 of 86 acceptance criteria (`AC-01`–`AC-62` + `CR51-AC1`–`CR51-AC4`) are **implemented, executed, and passed**; 20 acceptance criteria (`AC-63`–`AC-82`: F-12 and F-13) are **contract-only / planned (not implemented, not run)** and due 13 December 2026.
 
 ---
