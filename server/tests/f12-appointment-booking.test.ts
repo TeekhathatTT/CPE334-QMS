@@ -418,6 +418,24 @@ describe('APPT-008 booking rejections leave the rows unchanged (AC-66)', () => {
     expect(res.status).toBe(400);
     expect(await counts()).toEqual(before);
   });
+
+  it('a JSON array body is not an empty body -> 400 on book, cancel and check-in, no row changed (PR #88 review)', async () => {
+    const slot = await makeSlot({ startsAt: dayTwoBase() });
+    const near = await makeSlot({ startsAt: new Date(Date.now() + 5 * MIN) });
+    const appt = await makeAppointment(near.id, CUSTOMER1.id);
+    const before = await counts();
+    for (const path of [
+      `/api/slots/${slot.id}/appointments`,
+      `/api/me/appointments/${appt.id}/cancel`,
+      `/api/me/appointments/${appt.id}/check-in`,
+    ]) {
+      const res = await post(customer1, path, []);
+      expect(res.status, path).toBe(400);
+      expect(res.body.error.code, path).toBe('INVALID_ARGUMENT');
+    }
+    expect(await counts()).toEqual(before);
+    expect((await prisma.appointment.findUniqueOrThrow({ where: { id: appt.id } })).status).toBe(AppointmentStatus.BOOKED);
+  });
 });
 
 describe('APPT-009 / APPT-010 booking concurrency (AC-67, NFR-03)', () => {
