@@ -1,5 +1,7 @@
 # QMS Deployment Guide (Lab 5)
 
+*Rev. 2026-12-02: §14 adds the final release runbook (migration order, backups, rollback, restore, clean checkout). The status line below describes Lab 5 and is kept as written.*
+
 Status: **updated for Lab 5 steps 7–8 — Check C-06 (Issue #21) and Check C-05 (Issue #23) verified and complete** (builds on Lab 5 steps 2–6). Section 9 records the GCP resources and first deployment; Section 10 records WIF, GitHub Variables, the ruleset and Check C-02; Section 11 records `.github/workflows/deploy.yml` and completed Check C-06 release evidence; Section 12 records Check C-05 data persistence verification across a Cloud Run redeploy.
 
 ## 1. Reference stack
@@ -705,3 +707,92 @@ Cloud Run scales to zero. Cloud SQL `qms-pg` bills while it is `ALWAYS` and does
 gcloud sql instances patch qms-pg --activation-policy=NEVER --project=$PROJECT_ID    # stop
 gcloud sql instances patch qms-pg --activation-policy=ALWAYS --project=$PROJECT_ID   # start
 ```
+
+## 14. Final release runbook: migrations, backups, rollback and restore (issue #80, AC-80 – AC-82)
+
+*Added 2026-12-02. Sections 1–13 are unchanged. The GCP steps below are written down but **not yet executed**; the backup check and the rollback rehearsal are planned for 12 December 2026 (issue #80), and their output will be added in §14.6.*
+
+### 14.1 Order of a release that contains a migration (AC-80)
+
+The final release adds `20261202120000_f12_appointment_booking` (F-12: two new tables and two enums; no change to existing tables). Migrations are always applied **before** the new revision serves traffic:
+
+1. Start Cloud SQL if it is stopped (§13.4) and wait for `RUNNABLE`.
+2. Open the Cloud SQL Auth Proxy session exactly as in §9.4 (the `DATABASE_URL` stays inside the shell and is never printed).
+3. Apply and check:
+   ```bash
+   npm run migrate                 # prisma migrate deploy: only pending migrations
+   npm run provision:counters      # idempotent; creates nothing when every queue already has counters (§13.1)
+   npx prisma migrate status       # expect 7 migrations and "Database schema is up to date!"
+   ```
+4. Merge the release PR into `main`. `deploy.yml` builds, pushes and deploys the image (§11).
+5. Check that the revision, image digest, tag and commit match, and that `/api/health` reports `"database":"ok"` and the release commit:
+   ```bash
+   gcloud run services describe qms --region=asia-southeast1 --project=$PROJECT_ID \
+     --format="value(status.latestReadyRevisionName,spec.template.spec.containers[0].image)"
+   curl -s https://qms-1036193964355.asia-southeast1.run.app/api/health
+   ```
+6. Run the post-deploy journeys (J1 to J6 and the F-12 journey) and the persistence check (data created before the deploy is still readable).
+
+Why the order is safe: every migration since Lab 5 is additive. The revision that is still serving during step 3 never reads the new F-12 tables, so it keeps working against the new schema, and a rollback (§14.3) needs no down-migration.
+
+### 14.2 Backups (AC-81)
+
+```bash
+# Check the current settings (save the output as evidence; it contains no secrets)
+gcloud sql instances describe qms-pg --project=$PROJECT_ID --format="yaml(settings.backupConfiguration)"
+
+# The instance was created with --backup-start-time=03:00 (UTC, §9.2), so daily backups should
+# already be on. Only if the check shows them off, or a retention below 7, run:
+gcloud sql instances patch qms-pg --project=$PROJECT_ID \
+  --backup-start-time=03:00 --retained-backups-count=7
+
+# List the backups
+gcloud sql backups list --instance=qms-pg --project=$PROJECT_ID
+```
+
+Cost note: backups are billed as storage; with `--retained-backups-count=7` on this small database the cost is small, and it stays when the instance is stopped (§13.4).
+
+### 14.3 Rollback to the previous revision (AC-81)
+
+```bash
+# Find the previous ready revision
+gcloud run revisions list --service=qms --region=asia-southeast1 --project=$PROJECT_ID --limit=3
+
+# Send all traffic to it (no rebuild, no redeploy), then confirm the version
+gcloud run services update-traffic qms --region=asia-southeast1 --project=$PROJECT_ID \
+  --to-revisions=<PREVIOUS_REVISION>=100
+curl -s https://qms-1036193964355.asia-southeast1.run.app/api/health
+
+# Roll forward again
+gcloud run services update-traffic qms --region=asia-southeast1 --project=$PROJECT_ID --to-latest
+```
+
+The rehearsal records the start time, the time when `/api/health` first reports the previous commit, and the roll-forward time.
+
+### 14.4 Restore from a backup (AC-81)
+
+A restore overwrites the target instance, so it is rehearsed on a **separate, temporary instance**, never on `qms-pg`:
+
+```bash
+gcloud sql backups list --instance=qms-pg --project=$PROJECT_ID          # pick a BACKUP_ID
+gcloud sql instances create qms-pg-restore --project=$PROJECT_ID \
+  --database-version=POSTGRES_16 --edition=enterprise --tier=db-f1-micro \
+  --region=asia-southeast1 --availability-type=zonal --storage-size=10GB
+gcloud sql backups restore <BACKUP_ID> --project=$PROJECT_ID \
+  --backup-instance=qms-pg --restore-instance=qms-pg-restore
+# Check the row counts through a proxy session to qms-pg-restore, then delete it (it is billed):
+gcloud sql instances delete qms-pg-restore --project=$PROJECT_ID
+```
+
+### 14.5 Clean checkout (AC-82)
+
+The README "Clean Checkout & Local Setup Guide" is the procedure. A rehearsal on a fresh clone is recorded in `docs/sprints/sprint-3/evidence/clean-checkout-rehearsal.txt` (issue #80). It must be repeated on the tagged final release.
+
+### 14.6 Evidence (to be filled in by issue #80)
+
+| Check | Status |
+|---|---|
+| Backup settings saved (§14.2) | planned, 12 Dec 2026 |
+| Rollback rehearsal with timings (§14.3) | planned, 12 Dec 2026 |
+| Restore rehearsal (§14.4) | planned, 12 Dec 2026 |
+| Clean checkout on a fresh clone (§14.5) | Rehearsed on 2026-12-02 on a fresh clone of `b8c5c5b` (F-12 UI branch). Run 1 failed at `npm run migrate` (`P1001`, `localhost` resolved to `::1` on Windows); `.env.example` and the README now use `127.0.0.1`. Run 2 passed: migrate, migrate:test, seed, typecheck, server 379/379, client 171/171, build. Repeat on `v3.0`. |

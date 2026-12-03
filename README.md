@@ -12,6 +12,9 @@ QMS is a high-reliability queue and service management application for service c
 - [docs/sprints/sprint-1/api-spec.md](docs/sprints/sprint-1/api-spec.md) — Sprint 1 REST API specification
 - [docs/sprints/sprint-1/ui-spec.md](docs/sprints/sprint-1/ui-spec.md) — User interface workflow specification
 - [docs/sprints/sprint-1/tests.md](docs/sprints/sprint-1/tests.md) — Test specifications and acceptance criteria
+- [docs/sprints/sprint-2/](docs/sprints/sprint-2/) and [docs/sprints/sprint-3/](docs/sprints/sprint-3/) — Sprint 2 and Sprint 3 API, UI and test specifications, completion tables and evidence
+- [docs/features/](docs/features/) — Feature-level SDS contracts (F-07 to F-13)
+- [docs/labs/lab-05/deployment.md](docs/labs/lab-05/deployment.md) — GCP deployment, release runbook (§13, §14), rollback and restore
 
 ---
 
@@ -65,12 +68,12 @@ cp .env.example server/.env.test
 > node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 > ```
 
-Ensure `.env` matches your local database credentials:
+Ensure `.env` matches your local database credentials. Use `127.0.0.1` rather than `localhost`: on Windows, `localhost` can resolve to the IPv6 address `::1` first and Prisma then reports `P1001: Can't reach database server` (found in the clean-checkout rehearsal, `docs/sprints/sprint-3/evidence/clean-checkout-rehearsal.txt`):
 ```env
 PORT=3000
 NODE_ENV=development
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/qms_db?schema=public
-TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/qms_test_db?schema=public
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/qms_db?schema=public
+TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/qms_test_db?schema=public
 SESSION_SECRET=<YOUR_GENERATED_SECURE_RANDOM_SESSION_SECRET_AT_LEAST_32_CHARS>
 CORS_ORIGIN=
 ```
@@ -183,6 +186,11 @@ npm run test:client
 npm run typecheck --workspace=server
 npx tsc --noEmit --project client/tsconfig.json
 
+# Run browser end-to-end tests (Playwright; starts its own API on :3000 and client on :5173 against TEST_DATABASE_URL)
+npx playwright install            # first time only
+npm run test:e2e                  # Chromium
+npm run test:e2e:all-browsers     # Chromium, Firefox and WebKit
+
 # Run production build
 npm run build
 
@@ -195,4 +203,8 @@ Tests require `server/.env.test` with `TEST_DATABASE_URL` and a migrated test da
 ---
 
 ## Status
-Branch `feature/sprint1/2-project-foundation` implements Issue #2 (Project Foundation and Database Setup), conforming strictly to the Sprint 1 SRS, SDS, API Specification, and Test Specification.
+*Updated 2026-12-02 (issue #80). The previous text described Sprint 1 issue #2 only: "Branch `feature/sprint1/2-project-foundation` implements Issue #2 (Project Foundation and Database Setup), conforming strictly to the Sprint 1 SRS, SDS, API Specification, and Test Specification."*
+
+- Released on `main`: Sprint 1 (`sprint1-accepted`), Sprint 2 F-07 to F-10 (`v2.0`) and F-11 (`v2.1-rc1`). Release history: [deployment.md §13.3](docs/labs/lab-05/deployment.md).
+- In progress for the final release (`v3.0`, due 13 December 2026): F-12 appointment booking and F-13 hardening. Current status per acceptance criterion: [docs/traceability.md](docs/traceability.md).
+- Database migrations: run `npm run migrate` after pulling; the F-12 migration adds two tables and changes no existing table. On Cloud SQL, follow [deployment.md §14.1](docs/labs/lab-05/deployment.md).
