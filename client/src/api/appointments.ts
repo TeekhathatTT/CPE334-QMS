@@ -134,6 +134,7 @@ export const BOOKING_TEXT = {
   INVALID_STATE_TRANSITION: 'This appointment has already changed. The list has been refreshed.',
   NOT_FOUND: "We couldn't find that appointment.",
   SLOT_NOT_FOUND: "We couldn't find that time. The list has been refreshed.",
+  SLOT_GONE: "We couldn't find that slot.",
   FORBIDDEN: JOIN_ERROR_TEXT.FORBIDDEN,
   GENERIC: JOIN_ERROR_TEXT.GENERIC,
 } as const;
@@ -165,7 +166,9 @@ export function bookingErrorText(err: unknown, context: BookingContext): string 
     case 'MAX_ACTIVE_ENTRIES_REACHED':
       return JOIN_ERROR_TEXT.MAX_ACTIVE_ENTRIES_REACHED;
     case 'RESOURCE_NOT_FOUND':
-      return context === 'book' ? BOOKING_TEXT.SLOT_NOT_FOUND : BOOKING_TEXT.NOT_FOUND;
+      if (context === 'book') return BOOKING_TEXT.SLOT_NOT_FOUND;
+      if (context === 'slot') return BOOKING_TEXT.SLOT_GONE;
+      return BOOKING_TEXT.NOT_FOUND;
     case 'FORBIDDEN':
       return BOOKING_TEXT.FORBIDDEN;
     default:

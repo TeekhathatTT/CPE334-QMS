@@ -42,6 +42,8 @@ export function CustomerBookPage() {
   const [date, setDate] = useState(() => bangkokDate(0));
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  /** The queue is CLOSED or unknown: its own message is shown instead of the empty or loading state. */
+  const [queueUnavailable, setQueueUnavailable] = useState(false);
   const [confirming, setConfirming] = useState<Slot | null>(null);
   const [booking, setBooking] = useState(false);
   const [booked, setBooked] = useState<Appointment | null>(null);
@@ -69,6 +71,7 @@ export function CustomerBookPage() {
       const mySeq = ++seq.current;
       setSlots(null);
       setLoadFailed(false);
+      setQueueUnavailable(false);
       try {
         const data = await listBookableSlots(id, forDate);
         if (mounted.current && mySeq === seq.current) setSlots(data);
@@ -76,7 +79,8 @@ export function CustomerBookPage() {
         if (!mounted.current || mySeq !== seq.current || isSessionExpiredError(err)) return;
         // A closed or missing queue gets its own message; anything else offers a retry.
         if (err instanceof ApiError && (err.code === 'QUEUE_NOT_AVAILABLE' || err.status === 404)) {
-          setSlots([]);
+          setSlots(null);
+          setQueueUnavailable(true);
           setFailure(err.status === 404 ? JOIN_ERROR_TEXT.RESOURCE_NOT_FOUND : JOIN_ERROR_TEXT.QUEUE_NOT_AVAILABLE);
           return;
         }
@@ -101,6 +105,8 @@ export function CustomerBookPage() {
       const appt = await bookSlot(target.id);
       if (!mounted.current) return;
       setBooked(appt);
+      // Refresh the places left now that one place is taken.
+      void load(date);
       setConfirming(null);
     } catch (err) {
       if (!mounted.current || isSessionExpiredError(err)) return;
@@ -186,9 +192,9 @@ export function CustomerBookPage() {
         </div>
       )}
 
-      {slots === null && !loadFailed && <LoadingNote>{BOOK_TEXT.loading}</LoadingNote>}
+      {slots === null && !loadFailed && !queueUnavailable && <LoadingNote>{BOOK_TEXT.loading}</LoadingNote>}
       {loadFailed && <ErrorNote onRetry={() => void load(date)}>{BOOK_TEXT.failed}</ErrorNote>}
-      {slots !== null && slots.length === 0 && <EmptyNote>{BOOK_TEXT.empty}</EmptyNote>}
+      {slots !== null && slots.length === 0 && !queueUnavailable && <EmptyNote>{BOOK_TEXT.empty}</EmptyNote>}
       {slots !== null && slots.length > 0 && (
         <ul aria-label="Available times" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {slots.map((s) => {

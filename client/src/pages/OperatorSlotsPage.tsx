@@ -254,7 +254,9 @@ export function OperatorSlotsPage() {
         </div>
         {closeError && <ErrorNote>{closeError}</ErrorNote>}
         {slots === null && !loadError && <LoadingNote>{SLOTS_TEXT.loading}</LoadingNote>}
-        {loadError && <ErrorNote onRetry={() => void load(listDate)}>{loadError}</ErrorNote>}
+        {loadError && (
+          <ErrorNote onRetry={loadError === SLOTS_TEXT.forbidden ? undefined : () => void load(listDate)}>{loadError}</ErrorNote>
+        )}
         {slots !== null && slots.length === 0 && <EmptyNote>{SLOTS_TEXT.empty}</EmptyNote>}
         {slots !== null && slots.length > 0 && (
           <ul aria-label="Slots" className="space-y-3">

@@ -26,6 +26,7 @@ import {
   ErrorNote,
   LoadingNote,
   RefreshButton,
+  REFRESH_FAILED_TEXT,
   linkClass,
   primaryButtonClass,
   secondaryButtonClass,
@@ -39,6 +40,9 @@ export const APPOINTMENTS_TEXT = {
   cancelled: 'Your booking was cancelled.',
   checkedIn: (n: number) => `You're checked in. Your queue number is ${n}.`,
 } as const;
+
+/** Shown when a refresh fails after the list was loaded; the last list stays on screen. */
+const REFRESH_FAILED_NOTE = `${REFRESH_FAILED_TEXT.replace('Retrying...', 'Showing the last list.')}`;
 
 type Busy = { id: string; action: 'cancel' | 'checkIn' } | null;
 
@@ -166,7 +170,7 @@ export function CustomerAppointmentsPage() {
                 type="button"
                 onClick={() => void run(a, 'checkIn')}
                 disabled={busy !== null}
-                aria-label={`Check in for ${range}`}
+                aria-label={`Check in for ${a.queueName}, ${range}`}
                 className={primaryButtonClass}
               >
                 {isBusy && busy?.action === 'checkIn' ? (
@@ -184,7 +188,7 @@ export function CustomerAppointmentsPage() {
                 type="button"
                 onClick={() => void run(a, 'cancel')}
                 disabled={busy !== null}
-                aria-label={`Cancel booking for ${range}`}
+                aria-label={`Cancel booking for ${a.queueName}, ${range}`}
                 className={secondaryButtonClass}
               >
                 {isBusy && busy?.action === 'cancel' ? (
@@ -227,6 +231,12 @@ export function CustomerAppointmentsPage() {
 
       {items === null && !loadFailed && <LoadingNote>{APPOINTMENTS_TEXT.loading}</LoadingNote>}
       {items === null && loadFailed && <ErrorNote onRetry={() => void load()}>{APPOINTMENTS_TEXT.failed}</ErrorNote>}
+      {items !== null && loadFailed && (
+        <p role="status" className="text-sm text-amber-900">
+          <span aria-hidden="true">⚠ </span>
+          {REFRESH_FAILED_NOTE}
+        </p>
+      )}
       {items !== null && items.length === 0 && <EmptyNote>{APPOINTMENTS_TEXT.empty}</EmptyNote>}
 
       {upcoming.length > 0 && (
