@@ -1,6 +1,6 @@
 # Traceability Matrix
 
-> **Version:** 2.3 | **Last Updated:** 2026-12-02 | **Author:** `@Khwanklao` | **Reviewer:** `@TeekhathatTT`  
+> **Version:** 2.4 | **Last Updated:** 2026-12-04 | **Author:** `@Khwanklao` | **Reviewer:** `@TeekhathatTT`  
 > **Release Candidate:** `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, PR #75)  
 > **Prior Accepted Releases:** `v2.0` (`096ab1f`, `qms-00007-vf8`, Sprint 2 F-07–F-10) · `1f34952` (`qms-00006-6bj`, Lab 7 BR-06) · `sprint1-accepted` (`e304cd9`, `qms-00005-5kz`, Sprint 1 baseline)
 
@@ -248,7 +248,7 @@ Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `
 | AC-78 | F-13 | 3 | HARD-009 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
 | AC-79 | F-13 | 3 | HARD-010 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
 | AC-80 | F-13 | 3 | HARD-011 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
-| AC-81 | F-13 | 3 | HARD-012 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
+| AC-81 | F-13 | 3 | HARD-012 | `docs/sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt` (gcloud output, timed rollback, restore) | Yes (backups on; runbook in `deployment.md` §14) | Yes | Passed 2026-12-04 on `7db98f2` / `qms-00008-zft`: rollback 8.7 s (≤ 10 min), no data loss | Tested — not yet released (due 13 Dec, `v3.0`) |
 | AC-82 | F-13 | 3 | HARD-012 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
 
 *Rev. 2.2 (2026-12-02):* AC-63 to AC-71 (F-12 API) are now implemented and passed on branch commit `52dcfb0` (issue #78); they are not merged or released yet, so the totals below, which describe `v2.1-rc1`, are unchanged.
@@ -300,6 +300,7 @@ Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `
 | 2.1 | 2026-11-28 | `@TeekhathatTT` (review: `@Khwanklao`) | Adds Appendix A: the complete v1.1 matrix from `7db98f2`, kept as written, which v2.0 had replaced. Updates DEF-66 / `qms-bugbash` availability. Merges `sprint2-staging` (PR #76). |
 | 2.2 | 2026-12-02 | `@TeekhathatTT` | F-12 rows for AC-63 – AC-71 in §3.2 and the master matrix: previous cells "`—` *(planned, not yet created)*" / "`—` *(planned)*", "**Planned** (contract v1.0 `fba2e2f`; not implemented / not run)" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the test files and the result at `52dcfb0` (issue #78). Note added above the totals. AC-72 unchanged. |
 | 2.3 | 2026-12-02 | `@TeekhathatTT` | AC-72 rows in §3.2 and the master matrix: previous cells "`—` *(planned, not yet created)*" / "`—` *(planned)*", "**Planned** (contract v1.0 `fba2e2f`; not implemented / not run)" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the UI tests and the result at `f97520c` (issue #79). PERF-S3-002 and HARD-007 stay planned. |
+| 2.4 | 2026-12-04 | `@TeekhathatTT` | Master matrix row AC-81: previous cells "`—` *(planned)*" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the GCP rehearsal evidence and its result (issue #80). The combined NFR-13 rows in §1 and §3.3 also cover AC-74 (issue #83) and are left for that issue. |
 
 ## Appendix A. Previous traceability matrix (v1.1, kept as written)
 
