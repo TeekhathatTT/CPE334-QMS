@@ -11,6 +11,9 @@ import { LoginPage } from './pages/LoginPage';
 import { OperatorHomePage } from './pages/OperatorHomePage';
 import { OperatorAnalyticsPage } from './pages/OperatorAnalyticsPage';
 import { OperatorQueueDetailPage } from './pages/OperatorQueueDetailPage';
+import { CustomerBookPage } from './pages/CustomerBookPage';
+import { CustomerAppointmentsPage } from './pages/CustomerAppointmentsPage';
+import { OperatorSlotsPage } from './pages/OperatorSlotsPage';
 
 /** Sends `/` and unknown paths to the signed-in user's home, or to `/login`. */
 function HomeRedirect() {
@@ -29,6 +32,9 @@ export function AppRoutes() {
         <Route element={<CustomerLayout />}>
           <Route index element={<CustomerHomePage />} />
           <Route path="entries/:id" element={<EntryDetailPage />} />
+          {/* F-12 (Sprint 3 ui-spec §3). */}
+          <Route path="queues/:id/book" element={<CustomerBookPage />} />
+          <Route path="appointments" element={<CustomerAppointmentsPage />} />
         </Route>
       </Route>
       <Route path="/operator" element={<ProtectedRoute allowedRoles={['OPERATOR']} />}>
@@ -37,6 +43,8 @@ export function AppRoutes() {
           <Route path="queues/:id" element={<OperatorQueueDetailPage />} />
           {/* F-11 (Sprint 3 ui-spec §2). */}
           <Route path="queues/:id/analytics" element={<OperatorAnalyticsPage />} />
+          {/* F-12 (Sprint 3 ui-spec §3). */}
+          <Route path="queues/:id/slots" element={<OperatorSlotsPage />} />
         </Route>
       </Route>
 

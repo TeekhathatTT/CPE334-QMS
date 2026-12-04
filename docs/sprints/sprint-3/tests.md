@@ -5,6 +5,7 @@
 | 1.0 | 2026-11-28 | @TeekhathatTT (review: @Khwanklao, pending) | First Sprint 3 STS (issue #44): F-11 (`ANALYTICS-001`–`ANALYTICS-012`, `PERF-S3-001`, `REG-S3-001`), F-12 (`APPT-001`–`APPT-020`, `PERF-S3-002`) and F-13 (`HARD-001`–`HARD-012`). All tests are `planned`. |
 | 1.1 | 2026-11-28 | @TeekhathatTT | F-11 executed: results in §5.1. ANALYTICS-009 setup note added. ANALYTICS-012 at 360 px checks the daily cards (UI spec v1.1). |
 | 1.2 | 2026-12-02 | @TeekhathatTT | F-12 API executed (issue #78): results in §5.2. |
+| 1.3 | 2026-12-02 | @TeekhathatTT | F-12 UI executed (issue #79): results in §5.3. |
 
 ## 1. Conventions
 
@@ -187,6 +188,26 @@ Disclosures:
 Disclosures:
 - The test helpers `resetAndSeed()` (server) and the E2E database reset now also delete `Appointment` and `AppointmentSlot` rows first, because those tables reference `QueueEntry`, `ServiceQueue` and `User` with `RESTRICT` (`de412e0`). No assertion changed.
 - `joinQueue` was refactored so check-in shares its join rules (`createEntryUnderLocks`, feature SDS D-4). The Sprint 1 and Sprint 2 join tests pass unchanged.
+- *Added 2026-12-03 (PR #88 review):* a new APPT-008 case checks that a JSON array body (`[]`) is rejected with `400` on book, cancel and check-in. It failed first (`409`), then passed after `requireEmptyBody` rejected arrays. Server suite after the fix: 380/380. The counts in the table above describe `52dcfb0` and are kept as written.
+
+### 5.3 Execution results (F-12 UI, issue #79)
+
+| Run | Commit | Client | E2E (Chromium) | Raw output |
+|---|---|---|---|---|
+| RED | `4e5f937` | APPT-018: 0/23 (no screens yet). Existing tests: 148/148. | — | [evidence/f12-ui-red-run.txt](./evidence/f12-ui-red-run.txt) |
+| GREEN | `f97520c` | 171/171 (11 files; APPT-018 23/23) | 27/27 (APPT-019 1/1) | [evidence/f12-ui-green-run.txt](./evidence/f12-ui-green-run.txt) |
+
+| ID | Result |
+|---|---|
+| APPT-018 | passed (`f97520c`), `client/src/test/f12-booking.test.tsx` |
+| APPT-019 | passed (`f97520c`), `e2e/tests/f12-booking.spec.ts`, Chromium at 1280 px and 360 px; screenshots `evidence/f12-01` to `f12-04` |
+| PERF-S3-002 | planned (before the release) |
+
+Disclosures:
+- `0326b8a` corrects one expected literal in a new APPT-018 test: the appointment 5 minutes after the fixed clock (10:05) has the check-in window 09:50-10:20, not 10:00-10:30 as written in the RED commit. No other assertion changed, and no existing test was edited.
+- APPT-019 was written after the screens (the client tests were the RED step). It inserts a second appointment directly for the check-in part, because booking closes 60 minutes before a slot and check-in opens only 15 minutes before (feature SDS D-2).
+- The E2E run rewrites the earlier sprints' screenshots; those changes were discarded so the earlier evidence stays as committed.
+- *Added 2026-12-04 (PR #89 review):* APPT-019 now also checks that the operator's Call Next takes the checked-in `PRIORITY` entry before an older `NORMAL` walk-in, and that a slot closed by the operator while the customer is confirming is rejected with "That time is no longer taking bookings." and creates no row (screenshots `f12-05`, `f12-06`). Full Chromium E2E after the change: 27/27; client 171/171. Raw output appended to `evidence/f12-ui-green-run.txt`.
 
 ## 6. Revision history
 
@@ -195,3 +216,4 @@ Disclosures:
 | 1.0 | 2026-11-28 | All | — | First version. |
 | 1.1 | 2026-11-28 | §5, header | §5 said "No Sprint 3 test has been executed yet …" (kept). | Adds §5.1 with the F-11 results and disclosures. |
 | 1.2 | 2026-12-02 | §5.2, header | — | Adds §5.2 with the F-12 API results (issue #78). |
+| 1.3 | 2026-12-02 | §5.3, header | — | Adds §5.3 with the F-12 UI results (issue #79). |

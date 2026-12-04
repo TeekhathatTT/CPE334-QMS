@@ -177,6 +177,14 @@ export function AvailableQueues({ queues, onRetry, onQueuesStale, onJoined, queu
                     'Join Queue'
                   )}
                 </button>
+                {/* F-12 (Sprint 3 ui-spec §3): book a time instead of joining now. */}
+                <Link
+                  to={`/customer/queues/${encodeURIComponent(queue.id)}/book`}
+                  aria-label={`Book a time: ${queue.name}`}
+                  className={`${linkClass} self-start`}
+                >
+                  Book a time
+                </Link>
               </li>
             );
           })}
