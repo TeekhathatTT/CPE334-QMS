@@ -1,0 +1,103 @@
+# Issue #80 GCP rehearsal (AC-81, NFR-13; persistence for the final handout §3.4)
+# Date: 2026-12-04 (UTC times). Project cpe334-2026-td-qms, region asia-southeast1. Operator: @TeekhathatTT (with Claude Code).
+# No secret is shown: the seed password and the database URL were read from Secret Manager into variables only.
+
+## 1. Backups (deployment.md §14.2)
+
+$ gcloud sql instances describe qms-pg --format="yaml(state,settings.activationPolicy,settings.backupConfiguration,settings.tier)"
+settings:
+  activationPolicy: ALWAYS
+  backupConfiguration:
+    backupRetentionSettings:
+      retainedBackups: 7
+      retentionUnit: COUNT
+    backupTier: STANDARD
+    enabled: true
+    kind: sql#backupConfiguration
+    startTime: 03:00
+    transactionLogRetentionDays: 7
+    transactionalLogStorageState: TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED
+  tier: db-f1-micro
+state: RUNNABLE
+
+Result: automated backups enabled, daily at 03:00 UTC, 7 retained (target: at least 7 days). No patch was needed.
+
+$ gcloud sql backups list --instance=qms-pg --limit=10
+ID             WINDOW_START_TIME              STATUS      TYPE
+1796353200000  2026-12-04T03:00:00.000+00:00  SUCCESSFUL  AUTOMATED
+1796266800000  2026-12-03T03:00:00.000+00:00  SUCCESSFUL  AUTOMATED
+1796180400000  2026-12-02T03:00:00.000+00:00  SUCCESSFUL  AUTOMATED
+1796094000000  2026-12-01T03:00:00.000+00:00  SUCCESSFUL  AUTOMATED
+1796007600000  2026-11-30T03:00:00.000+00:00  SUCCESSFUL  AUTOMATED
+1795921200000  2026-11-29T03:00:00.000+00:00  SUCCESSFUL  AUTOMATED
+1795834800000  2026-11-28T03:00:00.000+00:00  SUCCESSFUL  AUTOMATED
+
+## 2. Rollback rehearsal with a persistence marker (deployment.md §14.3)
+
+Revisions: current qms-00008-zft (7db98f2, v2.1-rc1, 100%), previous qms-00007-vf8 (096ab1f, v2.0).
+Marker: customer1 joins General Inquiry Desk through the API before the rollback; the entry is read back on each version.
+
+### 2.1 First attempt (interrupted)
+The script stopped right after the rollback command, because PowerShell treated gcloud's progress output on stderr as an
+error. The rollback itself completed: at 07:47:17Z traffic was 100% on qms-00007-vf8 and /api/health reported 096ab1f.
+Production therefore served v2.0 from about 07:47:00Z to 07:47:57Z. No timing was recorded for this attempt.
+2026-12-04T07:46:59.596Z marker: customer1 joined General Inquiry Desk, entry e9a91066-4f8a-4a49-9fdb-4b9f28bd472b, queueNumber 18, status WAITING
+2026-12-04T07:46:59.603Z before: /api/health = {"status":"ok","database":"ok","version":"7db98f2"}
+2026-12-04T07:46:59.655Z rollback: gcloud run services update-traffic qms --to-revisions=qms-00007-vf8=100
+
+### 2.2 Timed run (script fixed; it first rolls forward from 2.1, then rolls back and forward again)
+2026-12-04T07:47:50.099Z marker (created 07:46:59Z in the interrupted run): entry e9a91066-4f8a-4a49-9fdb-4b9f28bd472b, queueNumber 18, status WAITING, read on the version now serving
+2026-12-04T07:47:50.118Z pre-step: roll forward from the interrupted run
+  Updating traffic...
+  Routing traffic............................................done
+  Done.
+  URL: https://qms-twsc7sfm3q-as.a.run.app
+  Traffic:
+    100% LATEST (currently qms-00008-zft)
+2026-12-04T07:47:57.097Z pre-step: /api/health reports 7db98f2 (0.7 s after gcloud returned)
+2026-12-04T07:47:57.099Z before: /api/health = {"status":"ok","database":"ok","version":"7db98f2"}
+2026-12-04T07:47:57.145Z rollback: gcloud run services update-traffic qms --to-revisions=qms-00007-vf8=100
+  Updating traffic...
+  Routing traffic.......................................................done
+  Done.
+  URL: https://qms-twsc7sfm3q-as.a.run.app
+  Traffic:
+    100% qms-00007-vf8
+2026-12-04T07:48:05.812Z rollback: gcloud took 7.7 s (returned 2026-12-04T07:48:04.821Z); /api/health first reported 096ab1f 1 s after that; total 8.7 s
+2026-12-04T07:48:05.953Z persistence on qms-00007-vf8 (096ab1f): entry e9a91066-4f8a-4a49-9fdb-4b9f28bd472b queueNumber 18 status WAITING
+2026-12-04T07:48:05.953Z roll forward: gcloud run services update-traffic qms --to-latest
+  Updating traffic...
+  Routing traffic............................................done
+  Done.
+  URL: https://qms-twsc7sfm3q-as.a.run.app
+  Traffic:
+    100% LATEST (currently qms-00008-zft)
+2026-12-04T07:48:13.279Z roll forward: gcloud took 6.2 s (returned 2026-12-04T07:48:12.178Z); /api/health first reported 7db98f2 1.1 s after that; total 7.3 s
+2026-12-04T07:48:13.373Z persistence on latest (7db98f2): entry e9a91066-4f8a-4a49-9fdb-4b9f28bd472b queueNumber 18 status WAITING
+2026-12-04T07:48:13.495Z cleanup: entry e9a91066-4f8a-4a49-9fdb-4b9f28bd472b status CANCELLED
+2026-12-04T07:48:13.496Z after: /api/health = {"status":"ok","database":"ok","version":"7db98f2"}
+{'latestRevision': True, 'percent': 100, 'revisionName': 'qms-00008-zft'}
+
+Result: rollback 8.7 s from the command to /api/health reporting the previous version (target: 10 minutes or less);
+roll forward 7.3 s. The marker entry (queue number 18) was readable with the same number and status on both versions,
+so no data was lost. The marker was then cancelled through F-07 (kept as history). Traffic ends 100% on the latest revision.
+
+## 3. Restore rehearsal on a temporary instance (deployment.md §14.4)
+
+07:48:39Z  gcloud sql instances create qms-pg-restore --database-version=POSTGRES_16 --edition=enterprise --tier=db-f1-micro
+           --region=asia-southeast1 --availability-type=zonal --storage-type=SSD --storage-size=10GB --no-storage-auto-increase --no-backup
+07:52:20Z  created, RUNNABLE (3 min 41 s)
+07:52:26Z  gcloud sql backups restore 1796353200000 --backup-instance=qms-pg --restore-instance=qms-pg-restore
+07:58:44Z  restored (6 min 17 s); databases: postgres, qms_db, qms_bugbash
+
+Row counts through the Cloud SQL Auth Proxy (127.0.0.1:5434 production, 127.0.0.1:5435 restored), same queries on both,
+limited to rows created before the backup window started:
+cutoff (backup window start): 2026-12-04T03:00:00.000Z
+production qms-pg      : {"migrations":6,"users":4,"queues":4,"counters":8,"queueEntriesBeforeBackup":18,"completedBeforeBackup":16,"maxQueueNumberBeforeBackup":17}
+restored qms-pg-restore: {"migrations":6,"users":4,"queues":4,"counters":8,"queueEntriesBeforeBackup":18,"completedBeforeBackup":16,"maxQueueNumberBeforeBackup":17}
+match: YES
+
+07:59:24Z  gcloud sql instances delete qms-pg-restore
+08:01:20Z  deleted; only qms-pg remains (RUNNABLE, ALWAYS); /api/health {"status":"ok","database":"ok","version":"7db98f2"}
+
+Result: the backup restores to a new instance with the same schema (6 migrations) and data.

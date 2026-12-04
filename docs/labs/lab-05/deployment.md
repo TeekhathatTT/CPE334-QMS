@@ -712,6 +712,8 @@ gcloud sql instances patch qms-pg --activation-policy=ALWAYS --project=$PROJECT_
 
 *Added 2026-12-02. Sections 1–13 are unchanged. The GCP steps below are written down but **not yet executed**; the backup check and the rollback rehearsal are planned for 12 December 2026 (issue #80), and their output will be added in §14.6.*
 
+*Update 2026-12-04:* the backup check, the rollback rehearsal and the restore rehearsal were executed ahead of plan; results in §14.6.
+
 ### 14.1 Order of a release that contains a migration (AC-80)
 
 The final release adds `20261202120000_f12_appointment_booking` (F-12: two new tables and two enums; no change to existing tables). Migrations are always applied **before** the new revision serves traffic:
@@ -792,7 +794,7 @@ The README "Clean Checkout & Local Setup Guide" is the procedure. A rehearsal on
 
 | Check | Status |
 |---|---|
-| Backup settings saved (§14.2) | planned, 12 Dec 2026 |
-| Rollback rehearsal with timings (§14.3) | planned, 12 Dec 2026 |
-| Restore rehearsal (§14.4) | planned, 12 Dec 2026 |
+| Backup settings saved (§14.2) | Done 2026-12-04: enabled, daily 03:00 UTC, 7 retained; 7 successful backups listed ([ops-rehearsal-2026-12-04.txt](../../sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt) §1). No patch needed. |
+| Rollback rehearsal with timings (§14.3) | Done 2026-12-04: `qms-00008-zft` → `qms-00007-vf8` in 8.7 s to `/api/health` showing `096ab1f` (target ≤ 10 min), roll forward 7.3 s; marker entry readable on both, no data loss. A first attempt was interrupted by the script (v2.0 served for about 1 minute) ([ops-rehearsal-2026-12-04.txt](../../sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt) §2). |
+| Restore rehearsal (§14.4) | Done 2026-12-04: backup of 03:00 UTC restored onto `qms-pg-restore` (create 3 min 41 s, restore 6 min 17 s); row counts match production; instance deleted ([ops-rehearsal-2026-12-04.txt](../../sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt) §3). |
 | Clean checkout on a fresh clone (§14.5) | Rehearsed on 2026-12-02 on a fresh clone of `b8c5c5b` (F-12 UI branch). Run 1 failed at `npm run migrate` (`P1001`, `localhost` resolved to `::1` on Windows); `.env.example` and the README now use `127.0.0.1`. Run 2 passed: migrate, migrate:test, seed, typecheck, server 379/379, client 171/171, build. Repeat on `v3.0`. |

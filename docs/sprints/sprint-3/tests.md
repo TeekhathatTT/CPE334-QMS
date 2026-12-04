@@ -6,6 +6,7 @@
 | 1.1 | 2026-11-28 | @TeekhathatTT | F-11 executed: results in §5.1. ANALYTICS-009 setup note added. ANALYTICS-012 at 360 px checks the daily cards (UI spec v1.1). |
 | 1.2 | 2026-12-02 | @TeekhathatTT | F-12 API executed (issue #78): results in §5.2. |
 | 1.3 | 2026-12-02 | @TeekhathatTT | F-12 UI executed (issue #79): results in §5.3. |
+| 1.4 | 2026-12-04 | @TeekhathatTT | HARD-012 AC-81 part executed (issue #80): results in §5.4. |
 
 ## 1. Conventions
 
@@ -209,6 +210,15 @@ Disclosures:
 - The E2E run rewrites the earlier sprints' screenshots; those changes were discarded so the earlier evidence stays as committed.
 - *Added 2026-12-04 (PR #89 review):* APPT-019 now also checks that the operator's Call Next takes the checked-in `PRIORITY` entry before an older `NORMAL` walk-in, and that a slot closed by the operator while the customer is confirming is rejected with "That time is no longer taking bookings." and creates no row (screenshots `f12-05`, `f12-06`). Full Chromium E2E after the change: 27/27; client 171/171. Raw output appended to `evidence/f12-ui-green-run.txt`.
 
+### 5.4 Execution results (F-13 ops, issue #80)
+
+| ID | Result |
+|---|---|
+| HARD-012 (AC-81 part) | passed on 2026-12-04 on production (`7db98f2`, `qms-00008-zft`): backups enabled with 7 retained; rollback to `qms-00007-vf8` 8.7 s (target ≤ 10 min); roll forward 7.3 s; marker entry readable on both versions; restore rehearsal on a temporary instance with matching row counts. Raw output: [evidence/ops-rehearsal-2026-12-04.txt](./evidence/ops-rehearsal-2026-12-04.txt) |
+| HARD-012 (AC-82 part) | rehearsed on 2026-12-02 on `b8c5c5b` ([evidence/clean-checkout-rehearsal.txt](./evidence/clean-checkout-rehearsal.txt)); must be repeated on `v3.0` |
+
+Disclosure: the first rollback attempt was interrupted by the rehearsal script (PowerShell treated gcloud's stderr as an error), so production served `096ab1f` (v2.0) for about one minute before the timed run rolled it forward. No data was lost.
+
 ## 6. Revision history
 
 | Version | Date | Section | Previous text | Change |
@@ -217,3 +227,4 @@ Disclosures:
 | 1.1 | 2026-11-28 | §5, header | §5 said "No Sprint 3 test has been executed yet …" (kept). | Adds §5.1 with the F-11 results and disclosures. |
 | 1.2 | 2026-12-02 | §5.2, header | — | Adds §5.2 with the F-12 API results (issue #78). |
 | 1.3 | 2026-12-02 | §5.3, header | — | Adds §5.3 with the F-12 UI results (issue #79). |
+| 1.4 | 2026-12-04 | §5.4, header | — | Adds §5.4 with the issue #80 GCP rehearsal results. |

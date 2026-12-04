@@ -51,7 +51,7 @@ Not verified yet for F-12: AC-72 (UI, issue #79), APPT-018, APPT-019, PERF-S3-00
 | AC-78 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
 | AC-79 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
 | AC-80 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
-| AC-81 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
+| AC-81 | tested | `deployment.md` §14.2–§14.4 runbook; Cloud SQL backups (enabled, 7 retained); rollback with `gcloud run services update-traffic` | HARD-012 (AC-81 part): backup settings, rollback 8.7 s (≤ 10 min), roll forward 7.3 s, no data loss, plus a restore rehearsal | passed on 2026-12-04 against `7db98f2` / `qms-00008-zft` ([evidence/ops-rehearsal-2026-12-04.txt](./evidence/ops-rehearsal-2026-12-04.txt)) | pending (`v3.0`) |
 | AC-82 | planned (contract v1.0; implementation due 13 December) | — | — | — | — |
 
 ## Revision history
@@ -64,3 +64,4 @@ Not verified yet for F-12: AC-72 (UI, issue #79), APPT-018, APPT-019, PERF-S3-00
 | 2026-11-28 | F-11 rows AC-56 to AC-62 changed from `tested` to `accepted`: merged to `main` in PR #75, tagged `v2.1-rc1`, deployed as `qms-00008-zft`, post-deploy J6 passed. The previous "Accepted release" text was "deployed `7db98f2` (`qms-00008-zft`); tag `v2.1-rc1` pending". |
 | 2026-12-02 | F-12 rows AC-63 to AC-71 changed from "planned (contract v1.0; implementation due 13 December)" to `tested`, with the executed verification at `52dcfb0` (issue #78). The previous Implementation, Executed verification, Result and Accepted release cells were "—". AC-72 stays `planned` (issue #79). |
 | 2026-12-02 | AC-72 row changed from "planned (contract v1.0; implementation due 13 December)" to `tested` at `f97520c` (issue #79). The previous Implementation, Executed verification, Result and Accepted release cells were "—". |
+| 2026-12-04 | AC-81 row changed from "planned (contract v1.0; implementation due 13 December)" to `tested` (issue #80, GCP rehearsal). The previous Implementation, Executed verification, Result and Accepted release cells were "—". |
