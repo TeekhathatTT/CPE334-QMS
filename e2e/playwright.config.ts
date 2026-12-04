@@ -65,7 +65,7 @@ export default defineConfig({
     },
     {
       name: 'client',
-      command: 'npm run dev --workspace=client -- --port 5173 --strictPort',
+      command: 'npm run build --workspace=client && npm run preview --workspace=client -- --port 5173 --strictPort',
       cwd: ROOT_DIR,
       url: 'http://localhost:5173',
       reuseExistingServer: false,

@@ -7,6 +7,7 @@ import { Spinner } from '../components/Spinner';
 
 export const INVALID_CREDENTIALS_TEXT = 'Invalid email or password.';
 const INVALID_INPUT_TEXT = 'Enter a valid email and password.';
+const RATE_LIMITED_FALLBACK_TEXT = 'Too many sign-in attempts. Try again later.';
 const GENERIC_FAILURE_TEXT = 'Unable to sign in right now. Please try again.';
 
 interface FieldErrors {
@@ -58,7 +59,14 @@ export function LoginPage() {
       const signedIn = await login(email.trim(), password);
       navigate(homePathFor(signedIn.role), { replace: true });
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+      if (err instanceof ApiError && err.status === 429) {
+        if (err.retryAfterSeconds !== undefined) {
+          const minutes = Math.ceil(err.retryAfterSeconds / 60);
+          setFormError(`Too many sign-in attempts. Try again in ${minutes} minutes.`);
+        } else {
+          setFormError(RATE_LIMITED_FALLBACK_TEXT);
+        }
+      } else if (err instanceof ApiError && err.status === 401) {
         setFormError(INVALID_CREDENTIALS_TEXT);
       } else if (err instanceof ApiError && err.status === 400) {
         setFormError(INVALID_INPUT_TEXT);

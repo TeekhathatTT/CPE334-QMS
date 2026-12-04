@@ -1,7 +1,9 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import type { CookieOptions } from 'express';
-import { AccountStatus, Role } from '@prisma/client';
+import { AccountStatus, Prisma, Role } from '@prisma/client';
 import { prisma } from '../db';
+
+type DbClient = Prisma.TransactionClient | typeof prisma;
 
 /** Absolute session lifetime (Issue #3 decision): 8 hours from login, not extended by activity. */
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -45,13 +47,14 @@ export function safeEqual(a: string, b: string): boolean {
 }
 
 export async function createSession(
-  userId: string
+  userId: string,
+  db: DbClient = prisma
 ): Promise<{ rawToken: string; csrfToken: string; expiresAt: Date }> {
   const rawToken = randomToken();
   const csrfToken = randomToken();
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
-  await prisma.session.create({
+  await db.session.create({
     data: { userId, tokenHash: hashSessionToken(rawToken), csrfToken, expiresAt },
   });
 
@@ -96,11 +99,11 @@ export async function deleteSessionById(sessionId: string): Promise<void> {
   await prisma.session.deleteMany({ where: { id: sessionId } });
 }
 
-export async function deleteSessionByToken(rawToken: unknown): Promise<void> {
+export async function deleteSessionByToken(rawToken: unknown, db: DbClient = prisma): Promise<void> {
   if (typeof rawToken !== 'string' || rawToken.length === 0 || rawToken.length > MAX_TOKEN_LENGTH) {
     return;
   }
-  await prisma.session.deleteMany({ where: { tokenHash: hashSessionToken(rawToken) } });
+  await db.session.deleteMany({ where: { tokenHash: hashSessionToken(rawToken) } });
 }
 
 function baseCookieOptions(): CookieOptions {

@@ -12,21 +12,13 @@ import { CUSTOMER1, CUSTOMER2, OPERATOR1, SEED_PASSWORD, resetAndSeed } from './
 const RATE_LIMITED_MESSAGE = 'Too many sign-in attempts. Try again later.';
 const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password.';
 
-async function clearLoginThrottleIfExists(): Promise<void> {
-  try {
-    await prisma.$executeRawUnsafe('DELETE FROM "LoginThrottle"');
-  } catch (err: unknown) {
-    // During TDD RED phase before the LoginThrottle migration exists, PostgreSQL returns 42P01 (undefined_table).
-    const message = err instanceof Error ? err.message : String(err);
-    if (!message.includes('42P01') && !message.includes('does not exist')) {
-      throw err;
-    }
-  }
+async function clearLoginThrottle(): Promise<void> {
+  await prisma.loginThrottle.deleteMany({});
 }
 
 async function backdateThrottleWindows(minutesAgo: number): Promise<void> {
   const expiredAt = new Date(Date.now() - minutesAgo * 60_000);
-  await prisma.$executeRaw`UPDATE "LoginThrottle" SET "windowStart" = ${expiredAt}`;
+  await prisma.loginThrottle.updateMany({ data: { windowStart: expiredAt } });
 }
 
 function expectUnauthorized(res: Response): void {
@@ -68,17 +60,17 @@ describe('F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR
 
   beforeEach(async () => {
     await prisma.session.deleteMany({});
-    await clearLoginThrottleIfExists();
+    await clearLoginThrottle();
   });
 
   afterEach(async () => {
     await prisma.session.deleteMany({});
-    await clearLoginThrottleIfExists();
+    await clearLoginThrottle();
   });
 
   afterAll(async () => {
     await prisma.session.deleteMany({});
-    await clearLoginThrottleIfExists();
+    await clearLoginThrottle();
     await prisma.$disconnect();
   });
 

@@ -26,6 +26,8 @@ export type ErrorCode =
   | 'DUPLICATE_BOOKING'
   /** F-12: check-in outside [startsAt - 15 min, startsAt + 15 min] (BR-31). */
   | 'CHECK_IN_WINDOW_CLOSED'
+  /** F-13: login throttling limit reached for email or client IP (FR-31, NFR-10). */
+  | 'RATE_LIMITED'
   | 'INTERNAL_ERROR';
 
 export class AppError extends Error {

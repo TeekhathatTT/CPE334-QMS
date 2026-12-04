@@ -18,15 +18,8 @@ const EXPECTED_HSTS = 'max-age=15552000; includeSubDomains';
 let fixtureDir: string;
 const originalNodeEnv = process.env.NODE_ENV;
 
-async function clearLoginThrottleIfExists(): Promise<void> {
-  try {
-    await prisma.$executeRawUnsafe('DELETE FROM "LoginThrottle"');
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    if (!message.includes('42P01') && !message.includes('does not exist')) {
-      throw err;
-    }
-  }
+async function clearLoginThrottle(): Promise<void> {
+  await prisma.loginThrottle.deleteMany({});
 }
 
 function expectBaseSecurityHeaders(res: Response): void {
@@ -49,7 +42,7 @@ describe('F-13 HARD-001: Security response headers on every route (AC-73, NFR-09
 
   afterEach(async () => {
     process.env.NODE_ENV = originalNodeEnv;
-    await clearLoginThrottleIfExists();
+    await clearLoginThrottle();
   });
 
   afterAll(async () => {
@@ -57,7 +50,7 @@ describe('F-13 HARD-001: Security response headers on every route (AC-73, NFR-09
     if (fixtureDir) {
       fs.rmSync(fixtureDir, { recursive: true, force: true });
     }
-    await clearLoginThrottleIfExists();
+    await clearLoginThrottle();
     await prisma.$disconnect();
   });
 
