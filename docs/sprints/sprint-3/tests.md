@@ -8,6 +8,7 @@
 | 1.3 | 2026-12-02 | @TeekhathatTT | F-12 UI executed (issue #79): results in §5.3. |
 | 1.4 | 2026-12-04 | @TeekhathatTT | HARD-012 AC-81 part executed (issue #80): results in §5.4. |
 | 1.5 | 2026-12-04 | @Khwanklao | HARD-001, HARD-002, HARD-004, HARD-005 and HARD-006 executed (issue #82): results in §5.5. |
+| 1.6 | 2026-12-05 | @Khwanklao | HARD-003, HARD-007 and HARD-008 executed (issue #83): results in §5.6. |
 
 ## 1. Conventions
 
@@ -244,6 +245,39 @@ Disclosures:
 - Temporary RED raw-SQL table-existence guards in `server/tests/f13-login-throttle.test.ts` and `server/tests/f13-security-headers.test.ts` were replaced with `prisma.loginThrottle` calls after applying `20261204120000_f13_login_throttle`. No assertion was weakened or removed, and no existing Sprint 1, Sprint 2, or Sprint 3 test file was edited.
 - Earlier-sprint screenshots and `docs/sprints/sprint-1/evidence/e2e-run.txt` rewritten by the full Chromium E2E run were restored via `git checkout`.
 
+### 5.6 Execution results (F-13 access logs, axe accessibility & three-browser E2E, issue #83)
+
+| Run | Commit / Branch | Server | Client | E2E (Chromium / Firefox / WebKit) | Raw output |
+|---|---|---|---|---|---|
+| RED | `99f48ec` (`feature/final/f13-quality`) | F-13 HARD-003: 0/4 (`statusCode` emitted instead of `status`, query string leaked in `path`, `durationMs` formatted as `"16ms"` string) | — | F-13 HARD-007 (Chromium): 1/9 passed (`/login`), 8/9 failed (`footer` `color-contrast` serious on all 8 authenticated screens; `label-content-name-mismatch` serious on `.border-orange-400` and `.border-amber-400` on `/operator/queues/:id`) | [evidence/f13-quality-red-run.txt](./evidence/f13-quality-red-run.txt) |
+| GREEN | `f4b0056` (`feature/final/f13-quality`) | **397/397** (27 files; HARD-003 4/4) | **174/174** (12 files) | **Chromium 38/38 · Firefox 38/38 · WebKit 38/38** (**114/114**, 0 failed, 0 skipped; HARD-007 9/9 per browser) | [evidence/f13-quality-green-run.txt](./evidence/f13-quality-green-run.txt) |
+
+Per-browser E2E counts (`HARD-008`, AC-77, NFR-12):
+
+| Browser | Passed | Failed | Skipped | HARD-007 (axe, 9 screens × 360/1280 px) | HARD-002 (CSP) |
+|---|---|---|---|---|---|
+| Chromium | 38 | 0 | 0 | 9/9 (0 serious, 0 critical) | 2/2 |
+| Firefox | 38 | 0 | 0 | 9/9 (0 serious, 0 critical) | 2/2 |
+| WebKit | 38 | 0 | 0 | 9/9 (0 serious, 0 critical) | 2/2 |
+| **Total** | **114** | **0** | **0** | **27/27** | **6/6** |
+
+| ID | Result |
+|---|---|
+| HARD-003 | passed (2026-12-05), `server/tests/f13-access-log.test.ts` (4/4: one JSON line per request with allow-listed fields `timestamp`, `requestId`, `method`, `path`, `status`, numeric `durationMs`; query strings stripped from `path`; `requestId` matches `X-Request-Id` and `error.requestId`; zero passwords, bcrypt hashes, session cookies, CSRF tokens, or `Authorization` values logged across `200`/`201`/`204`/`401`/`404`) |
+| HARD-007 | passed (2026-12-05), `e2e/tests/f13-a11y.spec.ts` (9/9 screens × `360x800` and `1280x800` = 18 viewport scans per browser across Chromium, Firefox, WebKit; WCAG 2.1 AA tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`; zero `serious` or `critical` violations) |
+| HARD-008 | passed (2026-12-05), Chromium 38/38, Firefox 38/38, WebKit 38/38 (114/114 passed, 0 failed, 0 skipped; `workers: 1`, `fullyParallel: false`, `retries: 0`) |
+
+Disclosures:
+- **WCAG 2.1 A SC 2.5.3 (`label-content-name-mismatch`) fix & Sprint 2 selector sync:** Fixing the serious axe violation on `/operator/queues/:id` required updating 4 button `aria-label` strings in `client/src/pages/OperatorQueueDetailPage.tsx` so each visible label appears verbatim in its accessible name (`"Mark no-show for queue number N"`, `"Set Priority for queue number N"`, `"Set Normal for queue number N"`, `"Return to queue for queue number N"`, matching existing `"Start Service for queue number N"` and `"Complete Service for queue number N"`). Because 5 Sprint 2 test files hardcoded the previous accessible-name strings (`client/src/test/f08-noShow.test.tsx`, `client/src/test/f10-priorityQueue.test.tsx`, `e2e/tests/f08-no-show.spec.ts`, `e2e/tests/f09-multi-counter.spec.ts`, `e2e/tests/f10-priority-queue.spec.ts`), **only** those exact button `name` query strings were updated; zero assertions or coverage were weakened.
+- **Footer color contrast fix:** Darkened the authenticated layout `<footer>` text in `client/src/components/customer/CustomerLayout.tsx` and `client/src/components/operator/OperatorLayout.tsx` from `text-slate-500` to `text-slate-600` (contrast ratio 6.78:1 on `bg-slate-100`, exceeding WCAG 2.1 AA 4.5:1).
+- **CSP preserved during axe scans:** `bypassCSP: true` is scoped strictly to `e2e/tests/f13-a11y.spec.ts` (`test.use({ bypassCSP: true })`); the app's NFR-09 CSP headers were never weakened and `e2e/tests/f13-csp.spec.ts` (`HARD-002`) passed 2/2 on all three browsers.
+- **Cross-browser fixes for `HARD-008` (zero skips):**
+  - Added explicit `tabIndex={0}` on client `<Link>` elements so WebKit includes links in the keyboard Tab order even when Safari's default "Press Tab to highlight each item" setting is off, and removed the two `test.skip(browserName === 'webkit', ...)` calls from `e2e/tests/keyboard.spec.ts` so both keyboard walkthroughs execute and pass on WebKit.
+  - Updated `tabTo()` in `e2e/tests/f09-multi-counter.spec.ts` (`COUNTER-018`) to use `Tab`/`Shift+Tab` document-order traversal (matching `e2e/tests/keyboard.spec.ts`), because `body.focus()` is a no-op in Firefox when `Close Counter 2` updates in-place to `Open Counter 2` while retaining focus.
+  - Bumped per-test `timeout` in `e2e/playwright.config.ts` from `60_000` to `90_000` (keeping `retries: 0`, `workers: 1`) after WebKit `APPT-019` (`f12-booking.spec.ts`) completed all assertions and timed out at 60.0s during `finally` context teardown; WebKit then passed 38/38 cleanly.
+- **New test literal fix:** Corrected the expected HTTP status for `POST /api/auth/logout` in the new `server/tests/f13-access-log.test.ts` from `200` to `204` (matching the actual `204 No Content` contract); no assertion was weakened.
+- Earlier-sprint screenshots and `docs/sprints/sprint-1/evidence/e2e-run.txt` rewritten by Playwright were restored via `git checkout`.
+
 ## 6. Revision history
 
 | Version | Date | Section | Previous text | Change |
@@ -254,3 +288,4 @@ Disclosures:
 | 1.3 | 2026-12-02 | §5.3, header | — | Adds §5.3 with the F-12 UI results (issue #79). |
 | 1.4 | 2026-12-04 | §5.4, header | — | Adds §5.4 with the issue #80 GCP rehearsal results. |
 | 1.5 | 2026-12-04 | §5.5, header | — | Adds §5.5 with the issue #82 F-13 security headers and login throttling results (HARD-001, HARD-002, HARD-004, HARD-005, HARD-006). |
+| 1.6 | 2026-12-05 | §5.6, header | — | Adds §5.6 with the issue #83 F-13 access log, axe accessibility scan, and three-browser E2E results (HARD-003, HARD-007, HARD-008) and disclosures. |

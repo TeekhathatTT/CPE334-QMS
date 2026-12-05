@@ -1,0 +1,198 @@
+# F-13 Access log fixes, axe accessibility scan & three-browser E2E — TDD Phase 2 GREEN run (Issue #83; AC-74, AC-76, AC-77)
+# Date: 2026-12-05 (Asia/Bangkok)
+# Branch: feature/final/f13-quality (RED commit 99f48ec; base 024b1a1 from sprint3-staging)
+# Environment: local PostgreSQL 16 (qms_test_db), Chromium 147 / Firefox 155 / WebKit 26.6 (Playwright 1.63.0), @axe-core/playwright 4.14.1
+# Scope: HARD-003 (server/tests/f13-access-log.test.ts), HARD-007 (e2e/tests/f13-a11y.spec.ts), HARD-008 (full 3-browser E2E)
+
+================================================================================
+1. Typechecks (all passed with exit code 0)
+================================================================================
+
+$ npm run typecheck --workspace=server
+
+> qms-server@1.0.0 typecheck
+> tsc --noEmit && tsc --project tsconfig.test.json --noEmit
+
+(exit code 0)
+
+$ npx --workspace=client tsc --noEmit
+(exit code 0)
+
+$ npx tsc --noEmit --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck e2e/tests/f13-a11y.spec.ts e2e/tests/keyboard.spec.ts e2e/tests/f08-no-show.spec.ts e2e/tests/f09-multi-counter.spec.ts
+(exit code 0)
+
+================================================================================
+2. Production Build (exit code 0)
+================================================================================
+
+$ npm run build
+
+> qms-root@1.0.0 build
+> npm run build --workspaces
+
+> qms-server@1.0.0 build
+> tsc
+
+> qms-client@1.0.0 build
+> tsc && vite build
+
+vite v5.4.21 building for production...
+✓ 66 modules transformed.
+dist/index.html                   0.55 kB │ gzip:  0.36 kB
+dist/assets/index-DAXQAltl.css   18.77 kB │ gzip:  4.04 kB
+dist/assets/index-TKckyfBE.js   256.03 kB │ gzip: 74.42 kB
+✓ built in 38.71s
+(exit code 0)
+
+================================================================================
+3. Full Server Test Suite (397 passed, 0 failed, 0 skipped — 27 files)
+================================================================================
+
+$ npm run test --workspace=server
+
+> qms-server@1.0.0 test
+> vitest run
+
+ RUN  v2.1.9 <repo>/server
+
+ ✓ tests/f12-appointment-booking.test.ts (57 tests)
+ ✓ tests/queue-registration.test.ts (32 tests)
+ ✓ tests/f10-priority-queue.test.ts (12 tests)
+ ✓ tests/integration-sprint1.test.ts (9 tests)
+ ✓ tests/operator-workflow.test.ts (18 tests)
+ ✓ tests/f09-multi-counter.test.ts (18 tests)
+ ✓ tests/f08-no-show-recovery.test.ts (24 tests)
+ ✓ tests/f07-customer-cancellation.test.ts (21 tests)
+ ✓ tests/f11-analytics.test.ts (8 tests)
+ ✓ tests/f13-login-throttle.test.ts (7 tests)
+ ✓ tests/f13-access-log.test.ts (4 tests)          [HARD-003]
+ ✓ tests/f13-security-headers.test.ts (6 tests)    [HARD-001]
+ ✓ tests/auth.test.ts (15 tests)
+ ✓ tests/csrf.test.ts (6 tests)
+ ✓ tests/join-csrf.test.ts (6 tests)
+ ✓ tests/rbac-middleware.test.ts (6 tests)
+ ✓ tests/foundation.test.ts (9 tests)
+ ✓ tests/seed.test.ts (4 tests)
+ ✓ tests/health.test.ts (7 tests)
+ ✓ tests/static-client.test.ts (10 tests)
+ ✓ tests/config.test.ts (9 tests)
+ ✓ tests/f07-cancel-rule.test.ts (6 tests)
+ ✓ tests/f08-no-show-rule.test.ts (25 tests)
+ ✓ tests/f09-counter-rule.test.ts (22 tests)
+ ✓ tests/f10-priority-rule.test.ts (23 tests)
+ ✓ tests/f11-analytics-rule.test.ts (10 tests)
+ ✓ tests/f12-appointment-rule.test.ts (25 tests)
+
+Sample structured JSON access logs verified during f13-security-headers.test.ts (development/production):
+{"timestamp":"2026-12-05T16:18:27.969Z","requestId":"5dac96e9-83b9-44ef-8fa4-0e417d75a474","method":"GET","path":"/api/health","status":200,"durationMs":4}
+{"timestamp":"2026-12-05T16:18:28.197Z","requestId":"a6a4d40e-4d0c-488a-a585-c1a9ca5c665e","method":"POST","path":"/api/auth/login","status":401,"durationMs":168}
+{"timestamp":"2026-12-05T16:18:28.207Z","requestId":"46c527e0-3a56-49e1-960a-c19e8ba92b46","method":"GET","path":"/api/does-not-exist","status":404,"durationMs":2}
+
+ Test Files  27 passed (27)
+      Tests  397 passed (397)
+   Duration  331.04s
+(exit code 0)
+
+================================================================================
+4. Full Client Test Suite (174 passed, 0 failed, 0 skipped — 12 files)
+================================================================================
+
+$ npm run test --workspace=client -- --no-file-parallelism
+
+> qms-client@1.0.0 test
+> vitest run --no-file-parallelism
+
+ RUN  v2.1.9 <repo>/client
+
+ ✓ src/test/f09-multiCounter.test.tsx (20 tests)
+ ✓ src/test/f12-booking.test.tsx (23 tests)
+ ✓ src/test/customer.test.tsx (27 tests)
+ ✓ src/test/operator.test.tsx (13 tests)
+ ✓ src/test/f08-noShow.test.tsx (15 tests)
+ ✓ src/test/f10-priorityQueue.test.tsx (11 tests)
+ ✓ src/test/entryDetail.test.tsx (17 tests)
+ ✓ src/test/f11-analytics.test.tsx (10 tests)
+ ✓ src/test/f07-leaveQueue.test.tsx (14 tests)
+ ✓ src/test/auth.test.tsx (15 tests)
+ ✓ src/test/integration-guards.test.tsx (6 tests)
+ ✓ src/test/f13-loginThrottle.test.tsx (3 tests)
+
+ Test Files  12 passed (12)
+      Tests  174 passed (174)
+   Duration  206.66s
+(exit code 0)
+
+================================================================================
+5. Full Three-Browser E2E (HARD-007 & HARD-008 — 114/114 passed, 0 failed, 0 skipped)
+================================================================================
+
+Run 1: $ npm run test:e2e:all-browsers
+  - Chromium: 38 passed, 0 failed, 0 skipped
+    * authorization.spec.ts (3/3), customer-flow.spec.ts (3/3), f07-cancellation.spec.ts (3/3),
+      f08-no-show.spec.ts (3/3), f09-multi-counter.spec.ts (4/4), f10-priority-queue.spec.ts (3/3),
+      f11-analytics.spec.ts (1/1), f12-booking.spec.ts (1/1), f13-a11y.spec.ts (9/9),
+      f13-csp.spec.ts (2/2), keyboard.spec.ts (2/2), operator-flow.spec.ts (2/2), responsive.spec.ts (2/2)
+  - Firefox: 38 passed, 0 failed, 0 skipped
+    * All 13 spec files passed including f09-multi-counter.spec.ts (4/4), f13-a11y.spec.ts (9/9),
+      f13-csp.spec.ts (2/2), keyboard.spec.ts (2/2)
+  - WebKit: 37 passed, 1 failed, 0 skipped
+    * Only failure: f12-booking.spec.ts APPT-019 exceeded 60000ms test timeout on line 170
+      (`await custContext.close()` inside finally teardown after all assertions succeeded).
+
+Config fix: bumped `timeout` in `e2e/playwright.config.ts` from 60_000 to 90_000
+(keeping `retries: 0`, `workers: 1`, `fullyParallel: false`).
+
+Run 2 (WebKit verification after timeout bump):
+$ npx playwright test --config e2e/playwright.config.ts --project=webkit
+
+Running 38 tests using 1 worker
+
+  ok  1 [webkit] › e2e\tests\authorization.spec.ts:38:7 › S6 (15.5s)
+  ok  2 [webkit] › e2e\tests\authorization.spec.ts:70:7 › S7 (13.8s)
+  ok  3 [webkit] › e2e\tests\authorization.spec.ts:115:7 › S8 (5.5s)
+  ok  4 [webkit] › e2e\tests\customer-flow.spec.ts:17:7 › S1 / FLOW-009 (6.9s)
+  ok  5 [webkit] › e2e\tests\customer-flow.spec.ts:59:7 › S2 (6.9s)
+  ok  6 [webkit] › e2e\tests\customer-flow.spec.ts:84:7 › S5 (38.7s)
+  ok  7 [webkit] › e2e\tests\f07-cancellation.spec.ts:41:7 › CANCEL-017 (10.1s)
+  ok  8 [webkit] › e2e\tests\f07-cancellation.spec.ts:94:7 › CANCEL-018 (7.3s)
+  ok  9 [webkit] › e2e\tests\f07-cancellation.spec.ts:120:7 › CANCEL-019 (15.6s)
+  ok 10 [webkit] › e2e\tests\f08-no-show.spec.ts:44:7 › NOSHOW-017 (13.5s)
+  ok 11 [webkit] › e2e\tests\f08-no-show.spec.ts:111:7 › NOSHOW-018 (9.3s)
+  ok 12 [webkit] › e2e\tests\f08-no-show.spec.ts:141:7 › NOSHOW-019 (20.4s)
+  ok 13 [webkit] › e2e\tests\f09-multi-counter.spec.ts:70:7 › COUNTER-016 (24.8s)
+  ok 14 [webkit] › e2e\tests\f09-multi-counter.spec.ts:136:7 › COUNTER-017 (17.6s)
+  ok 15 [webkit] › e2e\tests\f09-multi-counter.spec.ts:189:7 › COUNTER-018 (23.6s)
+  ok 16 [webkit] › e2e\tests\f09-multi-counter.spec.ts:263:7 › COUNTER-019 (15.1s)
+  ok 17 [webkit] › e2e\tests\f10-priority-queue.spec.ts:46:7 › PRIO-016 (24.9s)
+  ok 18 [webkit] › e2e\tests\f10-priority-queue.spec.ts:112:7 › PRIO-017 (9.6s)
+  ok 19 [webkit] › e2e\tests\f10-priority-queue.spec.ts:165:7 › PRIO-018 (15.1s)
+  ok 20 [webkit] › e2e\tests\f11-analytics.spec.ts:29:7 › ANALYTICS-012 (8.2s)
+  ok 21 [webkit] › e2e\tests\f12-booking.spec.ts:39:7 › APPT-019 (1.1m)
+  ok 22 [webkit] › e2e\tests\f13-a11y.spec.ts:171:7 › /login (8.3s)
+  ok 23 [webkit] › e2e\tests\f13-a11y.spec.ts:179:7 › /customer (10.8s)
+  ok 24 [webkit] › e2e\tests\f13-a11y.spec.ts:188:7 › /customer/entries/:id (10.0s)
+  ok 25 [webkit] › e2e\tests\f13-a11y.spec.ts:198:7 › /customer/queues/:id/book (10.0s)
+  ok 26 [webkit] › e2e\tests\f13-a11y.spec.ts:211:7 › /customer/appointments (10.5s)
+  ok 27 [webkit] › e2e\tests\f13-a11y.spec.ts:221:7 › /operator (9.6s)
+  ok 28 [webkit] › e2e\tests\f13-a11y.spec.ts:230:7 › /operator/queues/:id (10.9s)
+  ok 29 [webkit] › e2e\tests\f13-a11y.spec.ts:240:7 › /operator/queues/:id/analytics (10.5s)
+  ok 30 [webkit] › e2e\tests\f13-a11y.spec.ts:258:7 › /operator/queues/:id/slots (11.1s)
+  ok 31 [webkit] › e2e\tests\f13-csp.spec.ts:78:7 › customer CSP (7.0s)
+  ok 32 [webkit] › e2e\tests\f13-csp.spec.ts:109:7 › operator CSP (7.9s)
+  ok 33 [webkit] › e2e\tests\keyboard.spec.ts:79:7 › customer keyboard-only (19.1s)
+  ok 34 [webkit] › e2e\tests\keyboard.spec.ts:134:7 › operator keyboard-only (15.9s)
+  ok 35 [webkit] › e2e\tests\operator-flow.spec.ts:33:7 › S3 (15.6s)
+  ok 36 [webkit] › e2e\tests\operator-flow.spec.ts:73:7 › S4 / FLOW-010 (8.6s)
+  ok 37 [webkit] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 360x800 (14.1s)
+  ok 38 [webkit] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 1280x800 (19.1s)
+
+  38 passed (10.4m)
+(exit code 0)
+
+Per-Browser E2E Summary (HARD-008):
+| Browser  | Passed | Failed | Skipped | HARD-007 (axe) | HARD-002 (CSP) |
+|----------|--------|--------|---------|----------------|----------------|
+| Chromium |     38 |      0 |       0 | 9/9 (0 s/c)    | 2/2            |
+| Firefox  |     38 |      0 |       0 | 9/9 (0 s/c)    | 2/2            |
+| WebKit   |     38 |      0 |       0 | 9/9 (0 s/c)    | 2/2            |
+| Total    |    114 |      0 |       0 | 27/27          | 6/6            |
