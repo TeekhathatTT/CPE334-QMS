@@ -19,11 +19,12 @@ import { requireCsrf } from '../middleware/csrf';
 import { validateRequest } from '../middleware/validateRequest';
 import {
   RATE_LIMITED_MESSAGE,
-  checkLoginThrottle,
   clearEmailThrottle,
   emailThrottleKey,
   ipThrottleKey,
-  recordLoginFailure,
+  lockThrottleKeys,
+  releaseIpAttempt,
+  reserveLoginAttempt,
 } from '../services/loginThrottleService';
 
 export const authRouter = Router();
@@ -53,10 +54,10 @@ authRouter.post(
     const emailKey = emailThrottleKey(normalizedEmail);
     const ipKey = ipThrottleKey(req.ip);
 
-    // F-13 (FR-31, NFR-10, AC-75): check throttle before password verification and session creation.
-    const throttle = await checkLoginThrottle(emailKey, ipKey);
-    if (throttle.throttled) {
-      res.setHeader('Retry-After', String(throttle.retryAfterSeconds));
+    // F-13 (FR-31, NFR-10, AC-75): atomically check and reserve one attempt slot before bcrypt.
+    const reservation = await reserveLoginAttempt(emailKey, ipKey);
+    if (reservation.throttled) {
+      res.setHeader('Retry-After', String(reservation.retryAfterSeconds));
       throw new AppError(429, 'RATE_LIMITED', RATE_LIMITED_MESSAGE);
     }
 
@@ -68,15 +69,17 @@ authRouter.post(
     // verifyPassword always runs one bcrypt comparison so timing does not reveal account existence (SDS D-3).
     const passwordMatches = await verifyPassword(password, user?.passwordHash ?? null);
     if (!user || !passwordMatches || user.accountStatus !== AccountStatus.ACTIVE) {
-      await recordLoginFailure(emailKey, ipKey);
+      // Failure was already atomically reserved in reserveLoginAttempt.
       throw new AppError(401, 'UNAUTHORIZED', INVALID_CREDENTIALS_MESSAGE);
     }
 
-    // Prevent session fixation, clear ONLY the per-email throttle key, and create the new session atomically.
+    // Prevent session fixation, clear the email throttle key, release the reserved IP slot, and create the session atomically.
     const presentedToken = req.cookies?.[SESSION_COOKIE];
     const session = await prisma.$transaction(async (tx) => {
+      await lockThrottleKeys(tx, emailKey, ipKey);
       await deleteSessionByToken(presentedToken, tx);
       await clearEmailThrottle(emailKey, tx);
+      await releaseIpAttempt(ipKey, tx);
       return createSession(user.id, tx);
     });
 
