@@ -158,7 +158,7 @@ export function CustomerAppointmentsPage() {
           </p>
         )}
         {a.effectiveStatus === 'CHECKED_IN' && a.queueEntryId && (
-          <Link to={`/customer/entries/${encodeURIComponent(a.queueEntryId)}`} className={linkClass}>
+          <Link tabIndex={0} to={`/customer/entries/${encodeURIComponent(a.queueEntryId)}`} className={linkClass}>
             View queue ticket
           </Link>
         )}
@@ -210,7 +210,7 @@ export function CustomerAppointmentsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link to="/customer" className={linkClass}>
+        <Link tabIndex={0} to="/customer" className={linkClass}>
           <span aria-hidden="true">←&nbsp;</span>Back to queues
         </Link>
         <RefreshButton pending={refreshing} onClick={() => void load()} />
@@ -222,7 +222,7 @@ export function CustomerAppointmentsPage() {
         <div role="status" className="space-y-2 rounded-lg border border-green-300 bg-green-50 p-4 text-green-900">
           <p className="font-semibold">{notice.text}</p>
           {notice.entryId && (
-            <Link to={`/customer/entries/${encodeURIComponent(notice.entryId)}`} className={linkClass}>
+            <Link tabIndex={0} to={`/customer/entries/${encodeURIComponent(notice.entryId)}`} className={linkClass}>
               View queue ticket
             </Link>
           )}

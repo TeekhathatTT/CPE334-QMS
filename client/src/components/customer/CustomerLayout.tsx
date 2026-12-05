@@ -28,10 +28,10 @@ export function CustomerLayout() {
           <LogoutButton />
         </div>
         <nav aria-label="Customer" className="mx-auto flex w-full max-w-4xl flex-wrap gap-x-6 px-4 pb-2">
-          <Link to="/customer" className={linkClass}>
+          <Link tabIndex={0} to="/customer" className={linkClass}>
             Queues
           </Link>
-          <Link to="/customer/appointments" className={linkClass}>
+          <Link tabIndex={0} to="/customer/appointments" className={linkClass}>
             My appointments
           </Link>
         </nav>
@@ -39,7 +39,7 @@ export function CustomerLayout() {
       <main className="mx-auto w-full max-w-4xl px-4 py-6">
         <Outlet />
       </main>
-      <footer className="mx-auto w-full max-w-4xl px-4 pb-6 text-center text-xs text-slate-500">
+      <footer className="mx-auto w-full max-w-4xl px-4 pb-6 text-center text-xs text-slate-600">
         QMS · Release v1.1
       </footer>
     </div>

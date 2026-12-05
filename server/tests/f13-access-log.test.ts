@@ -280,11 +280,11 @@ describe('F-13 HARD-003: Structured JSON access logs & secret hygiene (AC-74, NF
       .post('/api/auth/logout')
       .set('Cookie', cookieHeader)
       .set('X-CSRF-Token', csrfValue);
-    expect(logoutRes.status).toBe(200);
+    expect(logoutRes.status).toBe(204);
     const logoutLog = parseSingleAccessLog(capturedLogs);
     expect(logoutLog.method).toBe('POST');
     expect(logoutLog.path).toBe('/api/auth/logout');
-    expect(logoutLog.status).toBe(200);
+    expect(logoutLog.status).toBe(204);
     allLogLines.push(...capturedLogs);
     allErrorLines.push(...capturedErrors);
 

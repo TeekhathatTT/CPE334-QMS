@@ -575,7 +575,7 @@ export function OperatorQueueDetailPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/operator" className={linkClass}>
+        <Link tabIndex={0} to="/operator" className={linkClass}>
           <span aria-hidden="true">←&nbsp;</span>Back to assigned queues
         </Link>
       </div>
@@ -618,6 +618,7 @@ export function OperatorQueueDetailPage() {
                 <h1 className="break-words text-2xl font-bold text-slate-900">{queueTitle}</h1>
                 {/* F-11 (Sprint 3 ui-spec §2.1). */}
                 <Link
+                  tabIndex={0}
                   to={`/operator/queues/${encodeURIComponent(id ?? '')}/analytics`}
                   aria-label={`View analytics for ${queueTitle}`}
                   className={linkClass}
@@ -626,6 +627,7 @@ export function OperatorQueueDetailPage() {
                 </Link>
                 {/* F-12 (Sprint 3 ui-spec §3). */}
                 <Link
+                  tabIndex={0}
                   to={`/operator/queues/${encodeURIComponent(id ?? '')}/slots`}
                   aria-label={`Manage appointment slots for ${queueTitle}`}
                   className={linkClass}
@@ -820,7 +822,7 @@ export function OperatorQueueDetailPage() {
                               type="button"
                               onClick={() => handleMarkNoShow(entry)}
                               disabled={!canMarkNoShow}
-                              aria-label={`Mark queue number ${entry.queueNumber} as no-show`}
+                              aria-label={`Mark no-show for queue number ${entry.queueNumber}`}
                               className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-orange-400 bg-white px-4 py-2 font-semibold text-orange-900 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
                             >
                               {isNoShowing ? (
@@ -889,8 +891,8 @@ export function OperatorQueueDetailPage() {
                           disabled={isUpdatingPriority}
                           aria-label={
                             isPriority
-                              ? `Set queue number ${entry.queueNumber} to normal priority`
-                              : `Set queue number ${entry.queueNumber} as priority`
+                              ? `Set Normal for queue number ${entry.queueNumber}`
+                              : `Set Priority for queue number ${entry.queueNumber}`
                           }
                           className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
                             isPriority
@@ -958,7 +960,7 @@ export function OperatorQueueDetailPage() {
                             type="button"
                             onClick={() => handleReturnToQueue(entry)}
                             disabled={isRecovering}
-                            aria-label={`Return queue number ${entry.queueNumber} to the queue`}
+                            aria-label={`Return to queue for queue number ${entry.queueNumber}`}
                             className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
                           >
                             {isRecovering ? (

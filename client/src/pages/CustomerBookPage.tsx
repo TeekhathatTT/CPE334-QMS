@@ -121,10 +121,10 @@ export function CustomerBookPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-x-6">
-        <Link to="/customer" className={linkClass}>
+        <Link tabIndex={0} to="/customer" className={linkClass}>
           <span aria-hidden="true">←&nbsp;</span>Back to queues
         </Link>
-        <Link to="/customer/appointments" className={linkClass}>
+        <Link tabIndex={0} to="/customer/appointments" className={linkClass}>
           My appointments
         </Link>
       </div>
@@ -161,7 +161,7 @@ export function CustomerBookPage() {
           <p>
             Check in between {formatTime(booked.checkInOpensAt)} and {formatTime(booked.checkInClosesAt)}.
           </p>
-          <Link to="/customer/appointments" className={linkClass}>
+          <Link tabIndex={0} to="/customer/appointments" className={linkClass}>
             View my appointments
           </Link>
         </div>
