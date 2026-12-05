@@ -7,6 +7,7 @@
 | 1.2 | 2026-12-02 | @TeekhathatTT | F-12 API executed (issue #78): results in §5.2. |
 | 1.3 | 2026-12-02 | @TeekhathatTT | F-12 UI executed (issue #79): results in §5.3. |
 | 1.4 | 2026-12-04 | @TeekhathatTT | HARD-012 AC-81 part executed (issue #80): results in §5.4. |
+| 1.5 | 2026-12-04 | @Khwanklao | HARD-001, HARD-002, HARD-004, HARD-005 and HARD-006 executed (issue #82): results in §5.5. |
 
 ## 1. Conventions
 
@@ -219,6 +220,30 @@ Disclosures:
 
 Disclosure: the first rollback attempt was interrupted by the rehearsal script (PowerShell treated gcloud's stderr as an error), so production served `096ab1f` (v2.0) for about one minute before the timed run rolled it forward. No data was lost.
 
+### 5.5 Execution results (F-13 security & login throttling, issue #82)
+
+| Run | Commit / Branch | Server | Client | E2E (Chromium) | Raw output |
+|---|---|---|---|---|---|
+| RED | `d8996aa` (`feature/final/f13-security`) | F-13: 0/11 (HARD-001: 0/6 missing NFR-09 headers; HARD-004 & HARD-005: 0/5 returned `200`/`401` instead of `429`) | F-13: 0/3 (HARD-006 rendered fallback error text instead of rounded-up minutes) | F-13: 0/2 (HARD-002 failed on missing `Content-Security-Policy` header on `GET /`) | [evidence/f13-security-red-run.txt](./evidence/f13-security-red-run.txt) |
+| GREEN | `9a6ebb6` (`feature/final/f13-security`) | **391/391** (26 files; F-13 11/11) | **174/174** (12 files; F-13 3/3) | **29/29** (F-13 2/2) | [evidence/f13-security-green-run.txt](./evidence/f13-security-green-run.txt) |
+| RED (review concurrency) | `0b94192` (`feature/final/f13-security`) | `f13-login-throttle.test.ts`: 5/7 (new concurrent bursts failed: 10× `401`/0× `429` email burst; 25× `401`/0× `429` IP burst) | — | — | [evidence/f13-security-concurrency-red-run.txt](./evidence/f13-security-concurrency-red-run.txt) |
+| GREEN (review concurrency) | `17ecde9` (`feature/final/f13-security`) | **393/393** (26 files; F-13 13/13; 3 consecutive green throttle runs) | **174/174** (12 files; F-13 3/3) | **29/29** (F-13 2/2) | [evidence/f13-security-concurrency-green-run.txt](./evidence/f13-security-concurrency-green-run.txt) |
+
+| ID | Result |
+|---|---|
+| HARD-001 | passed (2026-12-04), `server/tests/f13-security-headers.test.ts` (6/6: `GET /`, `GET /api/health`, `POST /api/auth/login` `401`, `GET /api/does-not-exist` `404` in `test`/`development` without HSTS and in `production` with HSTS; no `X-Powered-By`) |
+| HARD-002 | passed (2026-12-04), `e2e/tests/f13-csp.spec.ts` (2/2 on Chromium: customer and operator journeys carry the exact NFR-09 CSP header on `GET /` and log zero `securitypolicyviolation` events and zero CSP console errors) |
+| HARD-004 | passed (2026-12-05), `server/tests/f13-login-throttle.test.ts` (5 failures → 6th with correct password returns `429 RATE_LIMITED` with `Retry-After` and no `Set-Cookie`; window expiry allows login and clears the `email:` counter; 3 failures + valid login resets counter; 10× `Promise.all` concurrent wrong-password burst per email yields ≤5 `401`s and the rest `429` via atomic `reserveLoginAttempt`) |
+| HARD-005 | passed (2026-12-05), `server/tests/f13-login-throttle.test.ts` (unknown email parity; IP limit triggers on 21st failure across 5 emails; counter state survives fresh `createApp()` restart against PostgreSQL; 25× `Promise.all` concurrent burst across 7 emails from one IP yields ≤20 `401`s and the rest `429` via atomic `reserveLoginAttempt`) |
+| HARD-006 | passed (2026-12-04), `client/src/test/f13-loginThrottle.test.tsx` (3/3: `Retry-After` 61 → 2 min, 840 → 14 min, 900 → 15 min in `role="alert"` with submit button kept enabled) |
+| HARD-003, HARD-007, HARD-008 | planned (issue #83; out of scope for issue #82) |
+
+Disclosures:
+- `e2e/playwright.config.ts` now builds and serves the production client bundle via `vite preview` (with `client/vite.config.ts` `preview.headers` emitting the exact NFR-09 headers) instead of Vite dev server, because Vite dev mode injects an inline React Fast Refresh preamble that violates `default-src 'self'`; serving the built bundle verifies HARD-002 against the real production build without weakening the CSP.
+- Shared test DB reset helpers (`server/tests/helpers/auth.ts` `resetAndSeed()` and `e2e/helpers/db.ts` `resetDatabase()`) now clear `LoginThrottle` alongside `Session` so IP failures do not accumulate across test files.
+- Temporary RED raw-SQL table-existence guards in `server/tests/f13-login-throttle.test.ts` and `server/tests/f13-security-headers.test.ts` were replaced with `prisma.loginThrottle` calls after applying `20261204120000_f13_login_throttle`. No assertion was weakened or removed, and no existing Sprint 1, Sprint 2, or Sprint 3 test file was edited.
+- Earlier-sprint screenshots and `docs/sprints/sprint-1/evidence/e2e-run.txt` rewritten by the full Chromium E2E run were restored via `git checkout`.
+
 ## 6. Revision history
 
 | Version | Date | Section | Previous text | Change |
@@ -228,3 +253,4 @@ Disclosure: the first rollback attempt was interrupted by the rehearsal script (
 | 1.2 | 2026-12-02 | §5.2, header | — | Adds §5.2 with the F-12 API results (issue #78). |
 | 1.3 | 2026-12-02 | §5.3, header | — | Adds §5.3 with the F-12 UI results (issue #79). |
 | 1.4 | 2026-12-04 | §5.4, header | — | Adds §5.4 with the issue #80 GCP rehearsal results. |
+| 1.5 | 2026-12-04 | §5.5, header | — | Adds §5.5 with the issue #82 F-13 security headers and login throttling results (HARD-001, HARD-002, HARD-004, HARD-005, HARD-006). |

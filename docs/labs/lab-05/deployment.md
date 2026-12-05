@@ -716,7 +716,7 @@ gcloud sql instances patch qms-pg --activation-policy=ALWAYS --project=$PROJECT_
 
 ### 14.1 Order of a release that contains a migration (AC-80)
 
-The final release adds `20261202120000_f12_appointment_booking` (F-12: two new tables and two enums; no change to existing tables). Migrations are always applied **before** the new revision serves traffic:
+The final release adds two additive migrations with no change to existing tables: `20261202120000_f12_appointment_booking` (F-12: two new tables and two enums) and `20261204120000_f13_login_throttle` (F-13: `LoginThrottle` table for persistent login throttling). Migrations are always applied **before** the new revision serves traffic:
 
 1. Start Cloud SQL if it is stopped (§13.4) and wait for `RUNNABLE`.
 2. Open the Cloud SQL Auth Proxy session exactly as in §9.4 (the `DATABASE_URL` stays inside the shell and is never printed).
@@ -724,7 +724,7 @@ The final release adds `20261202120000_f12_appointment_booking` (F-12: two new t
    ```bash
    npm run migrate                 # prisma migrate deploy: only pending migrations
    npm run provision:counters      # idempotent; creates nothing when every queue already has counters (§13.1)
-   npx prisma migrate status       # expect 7 migrations and "Database schema is up to date!"
+   npx prisma migrate status       # expect 8 migrations and "Database schema is up to date!"
    ```
 4. Merge the release PR into `main`. `deploy.yml` builds, pushes and deploys the image (§11).
 5. Check that the revision, image digest, tag and commit match, and that `/api/health` reports `"database":"ok"` and the release commit:
@@ -735,7 +735,7 @@ The final release adds `20261202120000_f12_appointment_booking` (F-12: two new t
    ```
 6. Run the post-deploy journeys (J1 to J6 and the F-12 journey) and the persistence check (data created before the deploy is still readable).
 
-Why the order is safe: every migration since Lab 5 is additive. The revision that is still serving during step 3 never reads the new F-12 tables, so it keeps working against the new schema, and a rollback (§14.3) needs no down-migration.
+Why the order is safe: every migration since Lab 5 is additive. The revision that is still serving during step 3 never reads the new F-12 or F-13 tables, so it keeps working against the new schema, and a rollback (§14.3) needs no down-migration.
 
 ### 14.2 Backups (AC-81)
 

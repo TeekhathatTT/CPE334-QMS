@@ -1,0 +1,189 @@
+# F-13 Login throttling concurrency fix — PR review TDD Phase 2 GREEN + Full Regression run (Issue #82; AC-75, SDS D-2, NFR-10)
+# Date: 2026-12-05 (Asia/Bangkok)
+# Branch: feature/final/f13-security (RED concurrency commit 0b94192)
+# Environment: local PostgreSQL 16 (qms_test_db), Node v24.14.0
+# Fix: Atomic reserveLoginAttempt (pg_advisory_xact_lock + SELECT ... FOR UPDATE before bcrypt) and releaseIpAttempt on valid login.
+
+================================================================================
+1. Typechecks & Production Build (all passed with exit code 0)
+================================================================================
+
+$ npm run typecheck --workspace=server
+> tsc --noEmit && tsc --project tsconfig.test.json --noEmit
+(exit code 0)
+
+$ npx --workspace=client tsc --noEmit
+(exit code 0)
+
+$ npx tsc --noEmit --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck e2e/tests/f13-csp.spec.ts
+(exit code 0)
+
+$ npm run build
+> qms-server@1.0.0 build
+> tsc
+> qms-client@1.0.0 build
+> tsc && vite build
+vite v5.4.21 building for production...
+✓ 66 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.55 kB │ gzip:  0.36 kB
+dist/assets/index-DAXQAltl.css   18.77 kB │ gzip:  4.04 kB
+dist/assets/index-DrhwsvZA.js   255.83 kB │ gzip: 74.42 kB
+✓ built in 19.30s
+(exit code 0)
+
+================================================================================
+2. Consecutive Concurrency Stability Runs: tests/f13-login-throttle.test.ts
+================================================================================
+
+--- Run 1 ---
+$ npm run test --workspace=server -- tests/f13-login-throttle.test.ts
+
+ RUN  v2.1.9 <repo>/server
+
+ ✓ tests/f13-login-throttle.test.ts (7 tests) 14712ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > 5 failures -> 6th attempt with correct password returns 429 + Retry-After + no cookie; after window expiry login succeeds and resets counter 2408ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > fewer than 5 failures (3) followed by a valid login succeeds and resets the email counter to 0 2211ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > unknown email follows the exact same 5 x 401 -> 6th 429 RATE_LIMITED sequence with Retry-After 1172ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > IP limit triggers at the 21st failure across distinct emails (4 failures x 5 emails -> all 401, 21st -> 429) 4721ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > throttle state survives an application restart (new Express app instance against the same PostgreSQL DB) 1498ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004 & HARD-005 concurrency: parallel failed login bursts cannot bypass limits > HARD-004: 10 concurrent wrong-password logins for the same email yield at most 5 x 401 and the rest 429 RATE_LIMITED (zero 500s) 546ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004 & HARD-005 concurrency: parallel failed login bursts cannot bypass limits > HARD-005: 25 concurrent wrong-password logins from one IP across 7 distinct emails (<=4 each) yield at most 20 x 401 and the rest 429 RATE_LIMITED (zero 500s) 1111ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Duration  18.81s
+(exit code 0)
+
+--- Run 2 ---
+$ npm run test --workspace=server -- tests/f13-login-throttle.test.ts
+
+ RUN  v2.1.9 <repo>/server
+
+ ✓ tests/f13-login-throttle.test.ts (7 tests) 21838ms
+   ✓ HARD-004: 10 concurrent wrong-password logins for the same email yield at most 5 x 401 and the rest 429 RATE_LIMITED (zero 500s) 1343ms
+   ✓ HARD-005: 25 concurrent wrong-password logins from one IP across 7 distinct emails (<=4 each) yield at most 20 x 401 and the rest 429 RATE_LIMITED (zero 500s) 3453ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Duration  27.67s
+(exit code 0)
+
+================================================================================
+3. Full Server Test Suite: 393/393 passed across 26 files (F-13: 13/13; Run 3 of throttle)
+================================================================================
+
+$ npm run test --workspace=server
+
+> qms-server@1.0.0 test
+> vitest run
+
+ RUN  v2.1.9 <repo>/server
+
+ ✓ tests/f12-appointment-booking.test.ts (57 tests)
+ ✓ tests/queue-registration.test.ts (32 tests)
+ ✓ tests/f10-priority-queue.test.ts (12 tests)
+ ✓ tests/integration-sprint1.test.ts (9 tests)
+ ✓ tests/operator-workflow.test.ts (18 tests)
+ ✓ tests/f09-multi-counter.test.ts (12 tests)
+ ✓ tests/f08-no-show-recovery.test.ts (18 tests)
+ ✓ tests/f07-customer-cancellation.test.ts (15 tests)
+ ✓ tests/f11-analytics.test.ts (8 tests)
+ ✓ tests/foundation.test.ts (16 tests)
+ ✓ tests/auth.test.ts (18 tests)
+ ✓ tests/f13-login-throttle.test.ts (7 tests)
+ ✓ tests/seed.test.ts (7 tests)
+ ✓ tests/rbac-middleware.test.ts (9 tests)
+ ✓ tests/csrf.test.ts (6 tests)
+ ✓ tests/f13-security-headers.test.ts (6 tests)
+ ✓ tests/join-csrf.test.ts (6 tests)
+ ✓ tests/health.test.ts (7 tests)
+ ✓ tests/f11-analytics-rule.test.ts (10 tests)
+ ✓ tests/static-client.test.ts (10 tests)
+ ✓ tests/f12-appointment-rule.test.ts (25 tests)
+ ✓ tests/f10-priority-rule.test.ts (23 tests)
+ ✓ tests/config.test.ts (9 tests)
+ ✓ tests/f09-counter-rule.test.ts (22 tests)
+ ✓ tests/f08-no-show-rule.test.ts (25 tests)
+ ✓ tests/f07-cancel-rule.test.ts (6 tests)
+
+ Test Files  26 passed (26)
+      Tests  393 passed (393)
+   Start at  17:43:05
+   Duration  418.37s
+(exit code 0)
+
+================================================================================
+4. Full Client Test Suite: 174/174 passed across 12 files (F-13: 3/3)
+================================================================================
+
+$ npm run test --workspace=client
+
+> qms-client@1.0.0 test
+> vitest run
+
+ RUN  v2.1.9 <repo>/client
+
+ ✓ src/test/integration-guards.test.tsx (6 tests)
+ ✓ src/test/entryDetail.test.tsx (17 tests)
+ ✓ src/test/f08-noShow.test.tsx (15 tests)
+ ✓ src/test/f11-analytics.test.tsx (10 tests)
+ ✓ src/test/f07-leaveQueue.test.tsx (14 tests)
+ ✓ src/test/f13-loginThrottle.test.tsx (3 tests)
+ ✓ src/test/f10-priorityQueue.test.tsx (11 tests)
+ ✓ src/test/operator.test.tsx (13 tests)
+ ✓ src/test/f09-multiCounter.test.tsx (20 tests)
+ ✓ src/test/customer.test.tsx (27 tests)
+ ✓ src/test/auth.test.tsx (15 tests)
+ ✓ src/test/f12-booking.test.tsx (23 tests)
+
+ Test Files  12 passed (12)
+      Tests  174 passed (174)
+   Start at  17:41:18
+   Duration  105.58s
+(exit code 0)
+
+================================================================================
+5. Full Chromium E2E Suite: 29/29 passed (F-13 HARD-002: 2/2)
+================================================================================
+
+$ npm run test:e2e
+
+> qms-root@1.0.0 test:e2e
+> playwright test --config e2e/playwright.config.ts --project=chromium
+
+Running 29 tests using 1 worker
+
+  ok  1 [chromium] › e2e\tests\authorization.spec.ts:38:7 › S6 (9.5s)
+  ok  2 [chromium] › e2e\tests\authorization.spec.ts:70:7 › S7 (3.1s)
+  ok  3 [chromium] › e2e\tests\authorization.spec.ts:115:7 › S8 (1.2s)
+  ok  4 [chromium] › e2e\tests\customer-flow.spec.ts:17:7 › S1 / FLOW-009 (1.3s)
+  ok  5 [chromium] › e2e\tests\customer-flow.spec.ts:59:7 › S2 (1.6s)
+  ok  6 [chromium] › e2e\tests\customer-flow.spec.ts:84:7 › S5 (35.0s)
+  ok  7 [chromium] › e2e\tests\f07-cancellation.spec.ts:41:7 › CANCEL-017 (2.2s)
+  ok  8 [chromium] › e2e\tests\f07-cancellation.spec.ts:94:7 › CANCEL-018 (1.8s)
+  ok  9 [chromium] › e2e\tests\f07-cancellation.spec.ts:120:7 › CANCEL-019 (4.6s)
+  ok 10 [chromium] › e2e\tests\f08-no-show.spec.ts:44:7 › NOSHOW-017 (3.2s)
+  ok 11 [chromium] › e2e\tests\f08-no-show.spec.ts:111:7 › NOSHOW-018 (2.2s)
+  ok 12 [chromium] › e2e\tests\f08-no-show.spec.ts:141:7 › NOSHOW-019 (3.4s)
+  ok 13 [chromium] › e2e\tests\f09-multi-counter.spec.ts:70:7 › COUNTER-016 (5.0s)
+  ok 14 [chromium] › e2e\tests\f09-multi-counter.spec.ts:136:7 › COUNTER-017 (4.8s)
+  ok 15 [chromium] › e2e\tests\f09-multi-counter.spec.ts:189:7 › COUNTER-018 (4.8s)
+  ok 16 [chromium] › e2e\tests\f09-multi-counter.spec.ts:253:7 › COUNTER-019 (2.9s)
+  ok 17 [chromium] › e2e\tests\f10-priority-queue.spec.ts:46:7 › PRIO-016 (5.4s)
+  ok 18 [chromium] › e2e\tests\f10-priority-queue.spec.ts:112:7 › PRIO-017 (3.8s)
+  ok 19 [chromium] › e2e\tests\f10-priority-queue.spec.ts:165:7 › PRIO-018 (2.9s)
+  ok 20 [chromium] › e2e\tests\f11-analytics.spec.ts:29:7 › ANALYTICS-012 (3.5s)
+  ok 21 [chromium] › e2e\tests\f12-booking.spec.ts:39:7 › APPT-019 (13.1s)
+  ok 22 [chromium] › e2e\tests\f13-csp.spec.ts:78:7 › HARD-002 customer journey (1.5s)
+  ok 23 [chromium] › e2e\tests\f13-csp.spec.ts:109:7 › HARD-002 operator journey (1.7s)
+  ok 24 [chromium] › e2e\tests\keyboard.spec.ts:88:7 › customer keyboard (4.2s)
+  ok 25 [chromium] › e2e\tests\keyboard.spec.ts:144:7 › operator keyboard (5.6s)
+  ok 26 [chromium] › e2e\tests\operator-flow.spec.ts:33:7 › S3 (3.4s)
+  ok 27 [chromium] › e2e\tests\operator-flow.spec.ts:73:7 › S4 / FLOW-010 (4.1s)
+  ok 28 [chromium] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 at 360 x 800 (7.0s)
+  ok 29 [chromium] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 at 1280 x 800 (8.4s)
+
+  29 passed (4.2m)
+(exit code 0)

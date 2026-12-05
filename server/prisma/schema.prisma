@@ -188,3 +188,11 @@ model Appointment {
   @@index([customerId, bookedAt(sort: Desc)], map: "Appointment_customer_bookedAt_idx")
   @@index([slotId], map: "Appointment_slotId_idx")
 }
+
+// F-13 Product hardening: persistent login throttling counters (SRS v6.0 FR-31, NFR-10; feature SDS §3).
+// CHECK ("failures" >= 0) is enforced in raw SQL in the migration.
+model LoginThrottle {
+  key         String   @id @db.VarChar(320)
+  windowStart DateTime @db.Timestamptz
+  failures    Int
+}
