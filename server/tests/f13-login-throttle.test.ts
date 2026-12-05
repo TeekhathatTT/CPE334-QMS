@@ -4,6 +4,7 @@
  * Contract: docs/sprints/sprint-3/api-spec.md §4.1, docs/features/sprint-3-f13-product-hardening.md v1.1 D-2, D-3.
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { Server } from 'http';
 import request, { type Response } from 'supertest';
 import { app, createApp } from '../src/app';
 import { prisma } from '../src/db';
@@ -50,6 +51,21 @@ function expectRateLimited(res: Response): void {
   const retryAfterSeconds = Number(retryAfterRaw);
   expect(retryAfterSeconds).toBeGreaterThan(0);
   expect(retryAfterSeconds).toBeLessThanOrEqual(900);
+}
+
+async function withListeningServer<T>(fn: (server: Server) => Promise<T>): Promise<T> {
+  const server = app.listen(0);
+  await new Promise<void>((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+  try {
+    return await fn(server);
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((err) => (err ? reject(err) : resolve()));
+    });
+  }
 }
 
 describe('F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10)', () => {
@@ -205,5 +221,88 @@ describe('F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR
       expectRateLimited(afterRestart);
       expect(await prisma.session.count()).toBe(0);
     });
+  });
+
+  describe('HARD-004 & HARD-005 concurrency: parallel failed login bursts cannot bypass limits', () => {
+    it(
+      'HARD-004: 10 concurrent wrong-password logins for the same email yield at most 5 x 401 and the rest 429 RATE_LIMITED (zero 500s)',
+      async () => {
+        await withListeningServer(async (server) => {
+          const responses = await Promise.all(
+            Array.from({ length: 10 }, () =>
+              request(server)
+                .post('/api/auth/login')
+                .send({ email: CUSTOMER1.email, password: 'wrong-password' })
+            )
+          );
+
+          const statuses = responses.map((res) => res.status);
+          for (const status of statuses) {
+            expect([401, 429], `Unexpected status ${status} in statuses=${JSON.stringify(statuses)}`).toContain(status);
+          }
+
+          const unauthorized = responses.filter((res) => res.status === 401);
+          const rateLimited = responses.filter((res) => res.status === 429);
+
+          expect(
+            unauthorized.length,
+            `Expected 1..5 x 401 in 10-request email burst (got ${unauthorized.length} x 401, ${rateLimited.length} x 429)`
+          ).toBeGreaterThanOrEqual(1);
+          expect(
+            unauthorized.length,
+            `Expected 1..5 x 401 in 10-request email burst (got ${unauthorized.length} x 401, ${rateLimited.length} x 429)`
+          ).toBeLessThanOrEqual(5);
+          expect(rateLimited.length).toBe(10 - unauthorized.length);
+          expect(rateLimited.length).toBeGreaterThanOrEqual(5);
+
+          for (const res of rateLimited) {
+            expectRateLimited(res);
+          }
+          expect(await prisma.session.count()).toBe(0);
+        });
+      },
+      30_000
+    );
+
+    it(
+      'HARD-005: 25 concurrent wrong-password logins from one IP across 7 distinct emails (<=4 each) yield at most 20 x 401 and the rest 429 RATE_LIMITED (zero 500s)',
+      async () => {
+        await withListeningServer(async (server) => {
+          const emails = Array.from({ length: 25 }, (_, idx) => `burst-${idx % 7}@example.com`);
+          const responses = await Promise.all(
+            emails.map((email) =>
+              request(server)
+                .post('/api/auth/login')
+                .send({ email, password: 'wrong-password' })
+            )
+          );
+
+          const statuses = responses.map((res) => res.status);
+          for (const status of statuses) {
+            expect([401, 429], `Unexpected status ${status} in statuses=${JSON.stringify(statuses)}`).toContain(status);
+          }
+
+          const unauthorized = responses.filter((res) => res.status === 401);
+          const rateLimited = responses.filter((res) => res.status === 429);
+
+          expect(
+            unauthorized.length,
+            `Expected 1..20 x 401 in 25-request IP burst (got ${unauthorized.length} x 401, ${rateLimited.length} x 429)`
+          ).toBeGreaterThanOrEqual(1);
+          expect(
+            unauthorized.length,
+            `Expected 1..20 x 401 in 25-request IP burst (got ${unauthorized.length} x 401, ${rateLimited.length} x 429)`
+          ).toBeLessThanOrEqual(20);
+          expect(rateLimited.length).toBe(25 - unauthorized.length);
+          expect(rateLimited.length).toBeGreaterThanOrEqual(5);
+
+          for (const res of rateLimited) {
+            expectRateLimited(res);
+          }
+          expect(await prisma.session.count()).toBe(0);
+        });
+      },
+      30_000
+    );
   });
 });
