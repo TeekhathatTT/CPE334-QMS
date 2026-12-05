@@ -1,0 +1,120 @@
+# F-13 Access log fixes & axe accessibility scan — TDD Phase 1 RED run (Issue #83; AC-74 & AC-76)
+# Date: 2026-12-05 (Asia/Bangkok)
+# Branch: feature/final/f13-quality
+# HEAD SHA: 024b1a1139b08c36921835bfc0834251e733d179 (branched from sprint3-staging)
+# Environment: local PostgreSQL 16 (qms_test_db), Chromium (Playwright 1.63.0), @axe-core/playwright 4.14.1
+# Scope: HARD-003 (server/tests/f13-access-log.test.ts), HARD-007 (e2e/tests/f13-a11y.spec.ts)
+# No implementation code (requestLogger.ts, server routes, client UI) or existing Sprint 1/2/3 test files modified.
+
+================================================================================
+1. Typechecks (both passed with exit code 0)
+================================================================================
+
+$ npm run typecheck --workspace=server
+
+> qms-server@1.0.0 typecheck
+> tsc --noEmit && tsc --project tsconfig.test.json --noEmit
+
+(exit code 0)
+
+$ npx tsc --noEmit --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck e2e/tests/f13-a11y.spec.ts
+(exit code 0)
+
+================================================================================
+2. Server RED tests: HARD-003 (4/4 failed against current requestLogger.ts)
+================================================================================
+
+$ npm run test --workspace=server -- tests/f13-access-log.test.ts
+
+> qms-server@1.0.0 test
+> vitest run tests/f13-access-log.test.ts
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 <repo>/server
+
+ ❯ tests/f13-access-log.test.ts (4 tests | 4 failed) 2393ms
+   × F-13 HARD-003: Structured JSON access logs & secret hygiene (AC-74, NFR-13, BR-33) > emits one valid JSON line with allow-listed fields and accurate status codes across 200, 401, and 404 344ms
+     → unexpected non-allow-listed field "statusCode" in access log: {"timestamp":"2026-12-05T12:50:42.922Z","requestId":"c4c6c3a9-0250-4b81-b837-2ce4053a20d0","method":"GET","path":"/api/health","statusCode":200,"durationMs":"16ms"}: expected false to be true // Object.is equality
+   × F-13 HARD-003: Structured JSON access logs & secret hygiene (AC-74, NFR-13, BR-33) > strips query strings completely from logged path and never leaks query parameters 142ms
+     → expected '/api/health?secret=abc&token=xyz' to be '/api/health' // Object.is equality
+   × F-13 HARD-003: Structured JSON access logs & secret hygiene (AC-74, NFR-13, BR-33) > logs numeric non-negative durationMs and numeric status field (not string duration or statusCode) 98ms
+     → expected 'string' to be 'number' // Object.is equality
+   × F-13 HARD-003: Structured JSON access logs & secret hygiene (AC-74, NFR-13, BR-33) > never logs plaintext passwords, password hashes, session cookies, CSRF tokens, or Authorization headers (BR-33) 411ms
+     → unexpected non-allow-listed field "statusCode" in access log: {"timestamp":"2026-12-05T12:50:43.786Z","requestId":"324a2526-8e87-429c-ba38-d59319934f20","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":"267ms"}: expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f13-access-log.test.ts > F-13 HARD-003: Structured JSON access logs & secret hygiene (AC-74, NFR-13, BR-33) > emits one valid JSON line with allow-listed fields and accurate status codes across 200, 401, and 404
+AssertionError: unexpected non-allow-listed field "statusCode" in access log: {"timestamp":"2026-12-05T12:50:42.922Z","requestId":"c4c6c3a9-0250-4b81-b837-2ce4053a20d0","method":"GET","path":"/api/health","statusCode":200,"durationMs":"16ms"}: expected false to be true // Object.is equality
+ ❯ parseSingleAccessLog tests/f13-access-log.test.ts:63:7
+ ❯ tests/f13-access-log.test.ts:122:23
+
+ FAIL  tests/f13-access-log.test.ts > F-13 HARD-003: Structured JSON access logs & secret hygiene (AC-74, NFR-13, BR-33) > strips query strings completely from logged path and never leaks query parameters
+AssertionError: expected '/api/health?secret=abc&token=xyz' to be '/api/health' // Object.is equality
+Expected: "/api/health"
+Received: "/api/health?secret=abc&token=xyz"
+ ❯ tests/f13-access-log.test.ts:164:28
+
+ FAIL  tests/f13-access-log.test.ts > F-13 HARD-003: Structured JSON access logs & secret hygiene (AC-74, NFR-13, BR-33) > logs numeric non-negative durationMs and numeric status field (not string duration or statusCode)
+AssertionError: expected 'string' to be 'number' // Object.is equality
+Expected: "number"
+Received: "string"
+ ❯ tests/f13-access-log.test.ts:191:38
+
+ FAIL  tests/f13-access-log.test.ts > F-13 HARD-003: Structured JSON access logs & secret hygiene (AC-74, NFR-13, BR-33) > never logs plaintext passwords, password hashes, session cookies, CSRF tokens, or Authorization headers (BR-33)
+AssertionError: unexpected non-allow-listed field "statusCode" in access log: {"timestamp":"2026-12-05T12:50:43.786Z","requestId":"324a2526-8e87-429c-ba38-d59319934f20","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":"267ms"}: expected false to be true // Object.is equality
+ ❯ parseSingleAccessLog tests/f13-access-log.test.ts:63:7
+ ❯ tests/f13-access-log.test.ts:217:23
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Duration  5.06s
+(exit code 1)
+
+================================================================================
+3. E2E RED tests (Chromium): HARD-007 (1/9 passed, 8/9 failed with axe violations)
+================================================================================
+
+$ npx playwright test --config e2e/playwright.config.ts --project=chromium e2e/tests/f13-a11y.spec.ts
+
+Running 9 tests using 1 worker
+
+  ok 1 [chromium] › e2e\tests\f13-a11y.spec.ts:171:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Login page (/login) has zero serious/critical axe violations at 360x800 and 1280x800 (1.4s)
+  x  2 [chromium] › e2e\tests\f13-a11y.spec.ts:179:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer queue list (/customer) has zero serious/critical axe violations at 360x800 and 1280x800 (1.6s)
+  x  3 [chromium] › e2e\tests\f13-a11y.spec.ts:188:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer entry detail (/customer/entries/:id) has zero serious/critical axe violations at 360x800 and 1280x800 (1.9s)
+  x  4 [chromium] › e2e\tests\f13-a11y.spec.ts:198:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer book an appointment (/customer/queues/:id/book) has zero serious/critical axe violations at 360x800 and 1280x800 (2.1s)
+  x  5 [chromium] › e2e\tests\f13-a11y.spec.ts:211:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer appointments (/customer/appointments) has zero serious/critical axe violations at 360x800 and 1280x800 (1.5s)
+  x  6 [chromium] › e2e\tests\f13-a11y.spec.ts:221:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator home (/operator) has zero serious/critical axe violations at 360x800 and 1280x800 (2.8s)
+  x  7 [chromium] › e2e\tests\f13-a11y.spec.ts:230:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator queue workspace (/operator/queues/:id) has zero serious/critical axe violations at 360x800 and 1280x800 (4.2s)
+  x  8 [chromium] › e2e\tests\f13-a11y.spec.ts:240:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator analytics (/operator/queues/:id/analytics) has zero serious/critical axe violations at 360x800 and 1280x800 (3.6s)
+  x  9 [chromium] › e2e\tests\f13-a11y.spec.ts:258:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator slots (/operator/queues/:id/slots) has zero serious/critical axe violations at 360x800 and 1280x800 (3.6s)
+
+Raw serious/critical violations captured (WCAG 2.1 AA tags: wcag2a, wcag2aa, wcag21a, wcag21aa):
+
+1) /customer (360x800 & 1280x800)
+   - id: "color-contrast" | impact: "serious" | help: "Elements must meet minimum color contrast ratio thresholds" | targets: ["footer"]
+
+2) /customer/entries/:id (360x800 & 1280x800)
+   - id: "color-contrast" | impact: "serious" | help: "Elements must meet minimum color contrast ratio thresholds" | targets: ["footer"]
+
+3) /customer/queues/:id/book (360x800 & 1280x800)
+   - id: "color-contrast" | impact: "serious" | help: "Elements must meet minimum color contrast ratio thresholds" | targets: ["footer"]
+
+4) /customer/appointments (360x800 & 1280x800)
+   - id: "color-contrast" | impact: "serious" | help: "Elements must meet minimum color contrast ratio thresholds" | targets: ["footer"]
+
+5) /operator (360x800 & 1280x800)
+   - id: "color-contrast" | impact: "serious" | help: "Elements must meet minimum color contrast ratio thresholds" | targets: ["footer"]
+
+6) /operator/queues/:id (360x800 & 1280x800)
+   - id: "color-contrast" | impact: "serious" | help: "Elements must meet minimum color contrast ratio thresholds" | targets: ["footer"]
+   - id: "label-content-name-mismatch" | impact: "serious" | help: "Elements must have their visible text as part of their accessible name" | targets: [".border-orange-400", ".border-amber-400"]
+
+7) /operator/queues/:id/analytics (360x800 & 1280x800)
+   - id: "color-contrast" | impact: "serious" | help: "Elements must meet minimum color contrast ratio thresholds" | targets: ["footer"]
+
+8) /operator/queues/:id/slots (360x800 & 1280x800)
+   - id: "color-contrast" | impact: "serious" | help: "Elements must meet minimum color contrast ratio thresholds" | targets: ["footer"]
+
+Summary: 8 failed, 1 passed (/login) in 1.3m (exit code 1)
