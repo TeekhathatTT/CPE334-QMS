@@ -174,7 +174,7 @@ export function EntryDetailPage() {
   };
 
   const backLink = (
-    <Link to="/customer" className={linkClass}>
+    <Link tabIndex={0} to="/customer" className={linkClass}>
       <span aria-hidden="true">←&nbsp;</span>Back to my queues
     </Link>
   );

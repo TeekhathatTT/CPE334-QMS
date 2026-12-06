@@ -57,7 +57,7 @@ test.describe('F-08 no-show handling and recovery', () => {
       await expect(activeA.locator('[data-status="CALLED"]')).toHaveText('Called');
       await f08Shot(page, 'f08-01-called-with-no-show-button');
 
-      await activeA.getByRole('button', { name: `Mark queue number ${a.queueNumber} as no-show` }).click();
+      await activeA.getByRole('button', { name: `Mark no-show for queue number ${a.queueNumber}` }).click();
       await expect(page.getByText(`Marked queue number ${a.queueNumber} as no-show.`).first()).toBeVisible();
       const missedA = page.getByTestId(`no-show-entry-${a.queueNumber}`);
       await expect(missedA.locator('[data-status="NO_SHOW"]')).toHaveText('No-show');
@@ -72,7 +72,7 @@ test.describe('F-08 no-show handling and recovery', () => {
       await page.getByRole('button', { name: 'Call next customer to Counter 1' }).click();
       await expect(page.getByTestId(`active-entry-${b.queueNumber}`).locator('[data-status="CALLED"]')).toHaveText('Called');
 
-      await missedA.getByRole('button', { name: `Return queue number ${a.queueNumber} to the queue` }).click();
+      await missedA.getByRole('button', { name: `Return to queue for queue number ${a.queueNumber}` }).click();
       await expect(page.getByText(`Returned queue number ${a.queueNumber} to the queue.`).first()).toBeVisible();
       const waitingA = page.getByTestId(`waiting-entry-${a.queueNumber}`);
       await expect(waitingA.getByText('#1', { exact: true })).toBeVisible();
@@ -86,7 +86,7 @@ test.describe('F-08 no-show handling and recovery', () => {
       // A is next again, and misses a second time.
       await page.getByRole('button', { name: 'Call next customer to Counter 1' }).click();
       await expect(page.getByText(`Called queue number ${a.queueNumber} to Counter 1.`).first()).toBeVisible();
-      await page.getByTestId(`active-entry-${a.queueNumber}`).getByRole('button', { name: `Mark queue number ${a.queueNumber} as no-show` }).click();
+      await page.getByTestId(`active-entry-${a.queueNumber}`).getByRole('button', { name: `Mark no-show for queue number ${a.queueNumber}` }).click();
       const finalA = page.getByTestId(`no-show-entry-${a.queueNumber}`);
       await expect(finalA.getByText('Already returned once. This entry cannot be returned again.')).toBeVisible();
       await expect(finalA.getByRole('button')).toHaveCount(0);
@@ -161,7 +161,7 @@ test.describe('F-08 no-show handling and recovery', () => {
         expect(reached, `${name} is reachable with Tab`).toBe(true);
       }
 
-      await tabTo(`Mark queue number ${a.queueNumber} as no-show`);
+      await tabTo(`Mark no-show for queue number ${a.queueNumber}`);
       await page.keyboard.press('Enter');
       await expect(page.getByTestId(`no-show-entry-${a.queueNumber}`)).toBeVisible();
       expect((await rowOf(a.id))?.status).toBe('NO_SHOW');
@@ -175,7 +175,7 @@ test.describe('F-08 no-show handling and recovery', () => {
         await f08Shot(page, `f08-07-operator-${width}`);
       }
 
-      await tabTo(`Return queue number ${a.queueNumber} to the queue`);
+      await tabTo(`Return to queue for queue number ${a.queueNumber}`);
       await page.keyboard.press(' ');
       await expect(page.getByTestId(`waiting-entry-${a.queueNumber}`)).toBeVisible();
       expect((await rowOf(a.id))?.status).toBe('WAITING');

@@ -58,7 +58,7 @@ test.describe('F-10 priority queue policy', () => {
 
       // Promote customer2 (joined second) to PRIORITY.
       const waitN2 = page.getByTestId(`waiting-entry-${n2.queueNumber}`);
-      await waitN2.getByRole('button', { name: `Set queue number ${n2.queueNumber} as priority` }).click();
+      await waitN2.getByRole('button', { name: `Set Priority for queue number ${n2.queueNumber}` }).click();
       await expect(page.getByText(`Queue number ${n2.queueNumber} priority set to Priority.`).first()).toBeVisible();
       await expect(waitN2.getByTestId('priority-badge')).toHaveText('Priority');
       await f10Shot(page, 'f10-01-operator-waiting-priority');
@@ -125,7 +125,7 @@ test.describe('F-10 priority queue policy', () => {
       // Promote P1 -> call at Counter 1 -> confirm no toggle on CALLED -> mark NO_SHOW -> recover -> call at Counter 2 ahead of N1.
       await page
         .getByTestId(`waiting-entry-${p1.queueNumber}`)
-        .getByRole('button', { name: `Set queue number ${p1.queueNumber} as priority` })
+        .getByRole('button', { name: `Set Priority for queue number ${p1.queueNumber}` })
         .click();
 
       await page.getByRole('button', { name: 'Call next customer to Counter 1' }).click();
@@ -133,12 +133,12 @@ test.describe('F-10 priority queue policy', () => {
       await expect(activeP1.getByTestId('priority-badge')).toHaveText('Priority');
       await expect(activeP1.getByRole('button', { name: /priority/i })).toHaveCount(0);
 
-      await activeP1.getByRole('button', { name: `Mark queue number ${p1.queueNumber} as no-show` }).click();
+      await activeP1.getByRole('button', { name: `Mark no-show for queue number ${p1.queueNumber}` }).click();
       const missedP1 = page.getByTestId(`no-show-entry-${p1.queueNumber}`);
       await expect(missedP1.getByTestId('priority-badge')).toHaveText('Priority');
       await expect(missedP1.getByRole('button', { name: /priority/i })).toHaveCount(0);
 
-      await missedP1.getByRole('button', { name: `Return queue number ${p1.queueNumber} to the queue` }).click();
+      await missedP1.getByRole('button', { name: `Return to queue for queue number ${p1.queueNumber}` }).click();
       const recoveredP1 = page.getByTestId(`waiting-entry-${p1.queueNumber}`);
       await expect(recoveredP1.getByTestId('priority-badge')).toHaveText('Priority');
 
@@ -149,7 +149,7 @@ test.describe('F-10 priority queue policy', () => {
       await opApi.callNext(OPEN_QUEUE_ID);
       await page
         .getByTestId(`waiting-entry-${n1.queueNumber}`)
-        .getByRole('button', { name: `Set queue number ${n1.queueNumber} as priority` })
+        .getByRole('button', { name: `Set Priority for queue number ${n1.queueNumber}` })
         .click();
       await expect(page.getByRole('alert')).toContainText(
         'This entry is no longer waiting, so its priority cannot be changed.'
@@ -172,7 +172,7 @@ test.describe('F-10 priority queue policy', () => {
 
       await loginViaUi(page, OPERATOR1.email);
       await page.goto(`/operator/queues/${OPEN_QUEUE_ID}`);
-      const toggle = page.getByRole('button', { name: `Set queue number ${e.queueNumber} as priority` });
+      const toggle = page.getByRole('button', { name: `Set Priority for queue number ${e.queueNumber}` });
       await expect(toggle).toBeVisible();
 
       // Keyboard-only activation via Tab/Enter.

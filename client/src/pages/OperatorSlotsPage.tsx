@@ -167,7 +167,7 @@ export function OperatorSlotsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to={`/operator/queues/${encodeURIComponent(id)}`} className={linkClass}>
+        <Link tabIndex={0} to={`/operator/queues/${encodeURIComponent(id)}`} className={linkClass}>
           <span aria-hidden="true">←&nbsp;</span>Back to queue
         </Link>
       </div>

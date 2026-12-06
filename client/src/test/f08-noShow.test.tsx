@@ -101,7 +101,7 @@ describe('F-08 NOSHOW-015: operator no-show controls', () => {
     renderApp(`/operator/queues/${OPEN_QUEUE.id}`);
 
     expect(await screen.findByRole('heading', { name: 'General Inquiry Desk' })).toBeInTheDocument();
-    expect(within(screen.getByTestId('active-entry-1')).getByRole('button', { name: 'Mark queue number 1 as no-show' })).toBeEnabled();
+    expect(within(screen.getByTestId('active-entry-1')).getByRole('button', { name: 'Mark no-show for queue number 1' })).toBeEnabled();
     expect(within(screen.getByTestId('active-entry-5')).queryByRole('button', { name: /no-show/i })).not.toBeInTheDocument();
     expect(within(screen.getByTestId('waiting-entry-3')).queryByRole('button', { name: /no-show|return/i })).not.toBeInTheDocument();
 
@@ -113,7 +113,7 @@ describe('F-08 NOSHOW-015: operator no-show controls', () => {
     const once = screen.getByTestId('no-show-entry-4');
     expect(within(once).getByText('No-show', { selector: '[data-status]' })).toBeInTheDocument();
     expect(within(once).getByText('Missed:').nextElementSibling?.querySelector('time')).toHaveAttribute('dateTime', NO_SHOW_AT);
-    expect(within(once).getByRole('button', { name: 'Return queue number 4 to the queue' })).toBeEnabled();
+    expect(within(once).getByRole('button', { name: 'Return to queue for queue number 4' })).toBeEnabled();
 
     const twice = screen.getByTestId('no-show-entry-2');
     expect(within(twice).queryByRole('button')).not.toBeInTheDocument();
@@ -143,7 +143,7 @@ describe('F-08 NOSHOW-015: operator no-show controls', () => {
     });
     renderApp(`/operator/queues/${OPEN_QUEUE.id}`);
 
-    const button = await screen.findByRole('button', { name: 'Mark queue number 1 as no-show' });
+    const button = await screen.findByRole('button', { name: 'Mark no-show for queue number 1' });
     await user.click(button);
     await user.click(button);
     expect(button).toBeDisabled();
@@ -174,7 +174,7 @@ describe('F-08 NOSHOW-015: operator no-show controls', () => {
     });
     renderApp(`/operator/queues/${OPEN_QUEUE.id}`);
 
-    const button = await screen.findByRole('button', { name: 'Return queue number 4 to the queue' });
+    const button = await screen.findByRole('button', { name: 'Return to queue for queue number 4' });
     await user.click(button);
     await user.click(button);
     expect(button).toBeDisabled();
@@ -201,7 +201,7 @@ describe('F-08 NOSHOW-015: operator no-show controls', () => {
     const fetchMock = mockOperator({ entries: [missed(NO_SHOW_1_ID, 4, 1)] }, { [`POST ${recoverPath(NO_SHOW_1_ID)}`]: handler });
     renderApp(`/operator/queues/${OPEN_QUEUE.id}`);
 
-    await user.click(await screen.findByRole('button', { name: 'Return queue number 4 to the queue' }));
+    await user.click(await screen.findByRole('button', { name: 'Return to queue for queue number 4' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     const reads = callsTo(fetchMock, 'GET', ENTRIES_PATH).length;
     if (reloads) {
@@ -215,7 +215,7 @@ describe('F-08 NOSHOW-015: operator no-show controls', () => {
     const user = userEvent.setup();
     const fetchMock = mockOperator({ entries: [called(1)] }, { [`POST ${noShowPath(CALLED_ID)}`]: () => errorResponse(409, 'INVALID_STATE_TRANSITION') });
     renderApp(`/operator/queues/${OPEN_QUEUE.id}`);
-    await user.click(await screen.findByRole('button', { name: 'Mark queue number 1 as no-show' }));
+    await user.click(await screen.findByRole('button', { name: 'Mark no-show for queue number 1' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.conflict);
     await waitFor(() => expect(callsTo(fetchMock, 'GET', ENTRIES_PATH).length).toBeGreaterThanOrEqual(2));
   });
@@ -284,7 +284,7 @@ describe('F-08 NOSHOW-023: return blocked by the BR-06 cap (AC-45)', () => {
     );
     renderApp(`/operator/queues/${OPEN_QUEUE.id}`);
 
-    await user.click(await screen.findByRole('button', { name: 'Return queue number 4 to the queue' }));
+    await user.click(await screen.findByRole('button', { name: 'Return to queue for queue number 4' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This customer already has 2 active queue entries, so this entry cannot be returned right now.'
     );

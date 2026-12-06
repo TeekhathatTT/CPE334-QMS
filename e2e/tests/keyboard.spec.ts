@@ -20,15 +20,6 @@ test.afterAll(async () => {
 
 const TAB = 'Tab';
 
-/**
- * WebKit keeps links (<a>) out of the Tab order by default (Safari's "Press Tab to highlight each
- * item" is off), and neither Tab nor Alt+Tab reaches them in Playwright's WebKit on Windows (both
- * were tried in #7). Both walkthroughs go through links, so they are skipped there with this
- * reason and reported as skipped, not passed.
- */
-const WEBKIT_SKIP_REASON =
-  'WebKit excludes links from the Tab order by default (Safari "Press Tab to highlight each item" off); not an app defect';
-
 async function isFocused(target: Locator): Promise<boolean> {
   return target.evaluate((el) => el === document.activeElement).catch(() => false);
 }
@@ -85,8 +76,7 @@ async function keyboardLogin(page: Page, key: string, email: string): Promise<vo
 }
 
 test.describe('Keyboard-only operation', () => {
-  test('customer: sign in, switch tabs, join, open details and go back using only the keyboard', async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', WEBKIT_SKIP_REASON);
+  test('customer: sign in, switch tabs, join, open details and go back using only the keyboard', async ({ page }) => {
     const key = TAB;
     const notes: string[] = [];
 
@@ -141,8 +131,7 @@ test.describe('Keyboard-only operation', () => {
     test.info().annotations.push({ type: 'focus', description: notes.join(' | ') });
   });
 
-  test('operator: sign in, open the queue, call, start and complete using only the keyboard', async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', WEBKIT_SKIP_REASON);
+  test('operator: sign in, open the queue, call, start and complete using only the keyboard', async ({ page }) => {
     const key = TAB;
     const notes: string[] = [];
 

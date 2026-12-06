@@ -152,10 +152,10 @@ describe('F-10 PRIO-014: operator Priority badge, WAITING-only toggle, busy/live
     expect(within(completedCard).getByTestId('priority-badge')).toHaveTextContent('Priority');
 
     // Priority toggle rendered ONLY on WAITING entries.
-    expect(within(waitPrioCard).getByRole('button', { name: 'Set queue number 4 to normal priority' })).toHaveTextContent(
+    expect(within(waitPrioCard).getByRole('button', { name: 'Set Normal for queue number 4' })).toHaveTextContent(
       'Set Normal'
     );
-    expect(within(waitNormCard).getByRole('button', { name: 'Set queue number 3 as priority' })).toHaveTextContent(
+    expect(within(waitNormCard).getByRole('button', { name: 'Set Priority for queue number 3' })).toHaveTextContent(
       'Set Priority'
     );
     for (const nonWaiting of [calledCard, servingCard, noShowCard, completedCard]) {
@@ -174,7 +174,7 @@ describe('F-10 PRIO-014: operator Priority badge, WAITING-only toggle, busy/live
     });
 
     renderApp(`/operator/queues/${OPEN_QUEUE.id}`);
-    const btn = await screen.findByRole('button', { name: 'Set queue number 3 as priority' });
+    const btn = await screen.findByRole('button', { name: 'Set Priority for queue number 3' });
     const user = userEvent.setup();
 
     await user.click(btn);
@@ -194,7 +194,7 @@ describe('F-10 PRIO-014: operator Priority badge, WAITING-only toggle, busy/live
 
     expect(await screen.findByRole('status')).toHaveTextContent('Queue number 3 priority set to Priority.');
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Set queue number 3 to normal priority' })).toBeEnabled()
+      expect(screen.getByRole('button', { name: 'Set Normal for queue number 3' })).toBeEnabled()
     );
     expect(within(screen.getByTestId('waiting-entry-3')).getByTestId('priority-badge')).toHaveTextContent('Priority');
   });
@@ -210,7 +210,7 @@ describe('F-10 PRIO-014: operator Priority badge, WAITING-only toggle, busy/live
     });
 
     renderApp(`/operator/queues/${OPEN_QUEUE.id}`);
-    const btn = await screen.findByRole('button', { name: 'Set queue number 4 to normal priority' });
+    const btn = await screen.findByRole('button', { name: 'Set Normal for queue number 4' });
     await userEvent.setup().click(btn);
 
     const patchCalls = callsTo(fetchMock, 'PATCH', priorityPath(WAITING_PRIO_ID));
@@ -233,7 +233,7 @@ describe('F-10 PRIO-014: operator Priority badge, WAITING-only toggle, busy/live
     });
 
     renderApp(`/operator/queues/${OPEN_QUEUE.id}`);
-    const btn = await screen.findByRole('button', { name: 'Set queue number 3 as priority' });
+    const btn = await screen.findByRole('button', { name: 'Set Priority for queue number 3' });
     const readsBefore = callsTo(fetchMock, 'GET', ENTRIES_PATH).length;
 
     await userEvent.setup().click(btn);

@@ -71,6 +71,7 @@ export function MyTicketsList({ entries, refreshFailed, refreshing, onRefresh, o
                   <EntryTimestamps entry={entry} />
                 </div>
                 <Link
+                  tabIndex={0}
                   to={`/customer/entries/${encodeURIComponent(entry.id)}`}
                   aria-label={`View details for queue number ${entry.queueNumber} in ${queueName}`}
                   className={linkClass}

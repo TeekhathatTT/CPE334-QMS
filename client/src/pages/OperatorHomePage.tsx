@@ -136,6 +136,7 @@ export function OperatorHomePage() {
                   {queue.description && <p className="break-words text-sm text-slate-700">{queue.description}</p>}
                 </div>
                 <Link
+                  tabIndex={0}
                   to={`/operator/queues/${encodeURIComponent(queue.id)}`}
                   aria-label={`Manage queue: ${queue.name}`}
                   className={primaryButtonClass}

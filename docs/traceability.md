@@ -1,6 +1,6 @@
 # Traceability Matrix
 
-> **Version:** 2.5 | **Last Updated:** 2026-12-04 | **Author:** `@Khwanklao` | **Reviewer:** `@TeekhathatTT`  
+> **Version:** 2.6 | **Last Updated:** 2026-12-05 | **Author:** `@Khwanklao` | **Reviewer:** `@TeekhathatTT`  
 > **Release Candidate:** `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, PR #75)  
 > **Prior Accepted Releases:** `v2.0` (`096ab1f`, `qms-00007-vf8`, Sprint 2 F-07–F-10) · `1f34952` (`qms-00006-6bj`, Lab 7 BR-06) · `sprint1-accepted` (`e304cd9`, `qms-00005-5kz`, Sprint 1 baseline)
 
@@ -63,9 +63,9 @@ F-06 is the cross-cutting verification responsibility for this baseline.
 | NFR-08 (role workflows & privacy isolation) | F-02, F-04, F-05, F-07–F-11 | 1–3 | NFR-08 | QUEUE-006, RBAC-004, RBAC-005, FLOW-009, FLOW-010, F-07–F-11 E2E | `e2e/tests/customer-flow.spec.ts`, `e2e/tests/operator-flow.spec.ts`, `e2e/tests/authorization.spec.ts`, `server/tests/integration-sprint1.test.ts`, `e2e/tests/f07..f11*.spec.ts` | **Passed** (`e304cd9`; `v2.0`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`) |
 | NFR-09 (HTTP security headers & zero CSP violations) | F-13 | 3 | AC-73 | HARD-001, HARD-002 | `server/tests/f13-security-headers.test.ts`, `e2e/tests/f13-csp.spec.ts` | **Tested** on 2026-12-04 (`feature/final/f13-security`, issue #82: HARD-001 6/6, HARD-002 2/2 Chromium; not merged or released) |
 | NFR-10 (login throttling `429 RATE_LIMITED`) | F-13 | 3 | AC-75 | HARD-004–HARD-006 | `server/tests/f13-login-throttle.test.ts`, `client/src/test/f13-loginThrottle.test.tsx` | **Tested** on 2026-12-05 (`feature/final/f13-security`, issue #82: HARD-004/005 7/7, HARD-006 3/3; not merged or released) |
-| NFR-11 (WCAG 2.1 AA automated axe scan) | F-13 | 3 | AC-76 | HARD-007 | `—` *(planned, not yet created)* | **Planned (not implemented / not run)** — due 13 Dec |
-| NFR-12 (full E2E on Chromium, Firefox, WebKit) | F-13 | 3 | AC-77 | HARD-008 | `e2e/tests/*.spec.ts` *(Chromium only so far; Firefox/WebKit not executed for Sprint 2–3)* | **Planned (not executed for Sprint 2–3)** — due 13 Dec |
-| NFR-13 (JSON access logs, ≥ 7-day backups, ≤ 10 min rollback) | F-13 | 3 | AC-74, AC-80, AC-81 | HARD-003, HARD-011, HARD-012 | `—` *(planned, not yet created)* | **Planned (not implemented / not run)** — due 13 Dec |
+| NFR-11 (WCAG 2.1 AA automated axe scan) | F-13 | 3 | AC-76 | HARD-007 | `e2e/tests/f13-a11y.spec.ts` | **Tested** on 2026-12-05 (`feature/final/f13-quality`, issue #83: 9/9 screens × 360/1280 px across Chromium, Firefox, WebKit; 0 serious/critical; not merged or released) |
+| NFR-12 (full E2E on Chromium, Firefox, WebKit) | F-13 | 3 | AC-77 | HARD-008 | `e2e/tests/*.spec.ts` (`npm run test:e2e:all-browsers`) | **Tested** on 2026-12-05 (`feature/final/f13-quality`, issue #83: Chromium 38/38, Firefox 38/38, WebKit 38/38 — 114/114 passed, 0 failed, 0 skipped; not merged or released) |
+| NFR-13 (JSON access logs, ≥ 7-day backups, ≤ 10 min rollback) | F-13 | 3 | AC-74, AC-80, AC-81 | HARD-003, HARD-011, HARD-012 | `server/tests/f13-access-log.test.ts`, `docs/sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt` (`HARD-011` planned) | **Partially tested** on 2026-12-05: AC-74 (`HARD-003` 4/4, branch `feature/final/f13-quality`, issue #83) and AC-81 (`HARD-012` GCP rehearsal, issue #80) are **Tested**; AC-80 (`HARD-011` release deploy) remains **Planned** for `v3.0` |
 
 ---
 
@@ -150,10 +150,10 @@ F-06 is the cross-cutting verification responsibility for this baseline.
 | Requirement | Feature | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
 |---|---|---|---|---|---|---|
 | NFR-09 | F-13 | 3 | AC-73 | HARD-001, HARD-002 | `server/tests/f13-security-headers.test.ts`, `e2e/tests/f13-csp.spec.ts` | **Tested** on 2026-12-04 (branch `feature/final/f13-security`, issue #82; not merged or released) |
-| NFR-13, BR-33 | F-13 | 3 | AC-74, AC-81 | HARD-003, HARD-012 | `—` *(planned, not yet created)* | **Planned** (contract v1.0 `fba2e2f`; not implemented / not run) |
-| FR-31, NFR-10, BR-33 | F-13 | 3 | AC-75 | HARD-004–HARD-006 | `server/tests/f13-login-throttle.test.ts`, `client/src/test/f13-loginThrottle.test.tsx` | **Tested** on 2026-12-04 (branch `feature/final/f13-security`, issue #82; not merged or released; `BR-33` log hygiene remains under `AC-74` / issue #83) |
-| NFR-11 | F-13 | 3 | AC-76 | HARD-007 | `—` *(planned, not yet created)* | **Planned** (contract v1.0 `fba2e2f`; not implemented / not run) |
-| NFR-12 | F-13 | 3 | AC-77 | HARD-008 | `—` *(Firefox/WebKit full E2E not yet run)* | **Planned** (contract v1.0 `fba2e2f`; not run) |
+| NFR-13, BR-33 | F-13 | 3 | AC-74, AC-81 | HARD-003, HARD-012 | `server/tests/f13-access-log.test.ts`, `docs/sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt` | **Tested** on 2026-12-05 (AC-74: HARD-003 4/4 on branch `feature/final/f13-quality`, issue #83; AC-81: HARD-012 GCP rehearsal on 2026-12-04, issue #80; AC-80 under NFR-13 remains **Planned** for `v3.0`; not merged or released) |
+| FR-31, NFR-10, BR-33 | F-13 | 3 | AC-75 | HARD-004–HARD-006 | `server/tests/f13-login-throttle.test.ts`, `client/src/test/f13-loginThrottle.test.tsx` | **Tested** on 2026-12-04 (branch `feature/final/f13-security`, issue #82; not merged or released; `BR-33` log hygiene verified under `AC-74` / issue #83) |
+| NFR-11 | F-13 | 3 | AC-76 | HARD-007 | `e2e/tests/f13-a11y.spec.ts` | **Tested** on 2026-12-05 (branch `feature/final/f13-quality`, issue #83: HARD-007 9/9 screens × 360/1280 px across Chromium/Firefox/WebKit; not merged or released) |
+| NFR-12 | F-13 | 3 | AC-77 | HARD-008 | `e2e/tests/*.spec.ts` (`npm run test:e2e:all-browsers`) | **Tested** on 2026-12-05 (branch `feature/final/f13-quality`, issue #83: HARD-008 Chromium 38/38, Firefox 38/38, WebKit 38/38 — 114/114 passed, 0 skipped; not merged or released) |
 | FR-32 | F-13 | 3 | AC-78–AC-82 | HARD-009–HARD-012 | `—` *(planned for Final Release `v3.0`, 13 Dec)* | **Planned** (contract v1.0 `fba2e2f`; not run) |
 
 ---
@@ -241,10 +241,10 @@ Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `
 | AC-71 | F-12 | 3 | APPT-016, APPT-017 | `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
 | AC-72 | F-12 | 3 | APPT-018, APPT-019, HARD-007 | `client/src/test/f12-booking.test.tsx`, `e2e/tests/f12-booking.spec.ts`; HARD-007 not yet created | Yes (branch) | Yes (APPT-018, APPT-019) | Passed (`f97520c`); HARD-007 not run | Tested — not yet released (due 13 Dec, `v3.0`) |
 | AC-73 | F-13 | 3 | HARD-001, HARD-002 | `server/tests/f13-security-headers.test.ts`, `e2e/tests/f13-csp.spec.ts` | Yes (branch) | Yes | Passed 2026-12-04 `9a6ebb6` (HARD-001 6/6, HARD-002 2/2 Chromium; `f13-security-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
-| AC-74 | F-13 | 3 | HARD-003 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
+| AC-74 | F-13 | 3 | HARD-003 | `server/tests/f13-access-log.test.ts` | Yes (branch) | Yes | Passed 2026-12-05 `f4b0056` (HARD-003 4/4, full server 397/397; `f13-quality-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
 | AC-75 | F-13 | 3 | HARD-004–HARD-006 | `server/tests/f13-login-throttle.test.ts`, `client/src/test/f13-loginThrottle.test.tsx` | Yes (branch) | Yes | Passed 2026-12-05 `17ecde9` (HARD-004/005 7/7, HARD-006 3/3; `f13-security-green-run.txt`, `f13-security-concurrency-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
-| AC-76 | F-13 | 3 | HARD-007 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
-| AC-77 | F-13 | 3 | HARD-008 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
+| AC-76 | F-13 | 3 | HARD-007 | `e2e/tests/f13-a11y.spec.ts` | Yes (branch) | Yes | Passed 2026-12-05 `f4b0056` (HARD-007 9/9 screens × 360/1280 px on Chromium, Firefox, WebKit; 0 serious/critical; `f13-quality-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-77 | F-13 | 3 | HARD-008 | `e2e/tests/*.spec.ts` (`npm run test:e2e:all-browsers`) | Yes (branch) | Yes | Passed 2026-12-05 `f4b0056` (HARD-008 Chromium 38/38, Firefox 38/38, WebKit 38/38 — 114/114, 0 failed, 0 skipped; `f13-quality-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
 | AC-78 | F-13 | 3 | HARD-009 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
 | AC-79 | F-13 | 3 | HARD-010 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
 | AC-80 | F-13 | 3 | HARD-011 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
@@ -302,6 +302,7 @@ Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `
 | 2.3 | 2026-12-02 | `@TeekhathatTT` | AC-72 rows in §3.2 and the master matrix: previous cells "`—` *(planned, not yet created)*" / "`—` *(planned)*", "**Planned** (contract v1.0 `fba2e2f`; not implemented / not run)" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the UI tests and the result at `f97520c` (issue #79). PERF-S3-002 and HARD-007 stay planned. |
 | 2.4 | 2026-12-04 | `@TeekhathatTT` | Master matrix row AC-81: previous cells "`—` *(planned)*" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the GCP rehearsal evidence and its result (issue #80). The combined NFR-13 rows in §1 and §3.3 also cover AC-74 (issue #83) and are left for that issue. |
 | 2.5 | 2026-12-04 | `@Khwanklao` | F-13 rows for AC-73 and AC-75 in §1.3 (`NFR-09`, `NFR-10`), §3.3 (`NFR-09`, `FR-31, NFR-10, BR-33` for `AC-75`) and §4 Master Matrix (`AC-73`, `AC-75`): previous cells "`—` *(planned, not yet created)*" / "`—` *(planned)*", "**Planned (not implemented / not run)** — due 13 Dec" / "**Planned** (contract v1.0 `fba2e2f`; not implemented / not run)" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the F-13 test files and 2026-12-04 branch verification results (issue #82). Combined rows shared with AC-74 (`NFR-13` in §1.3 and `NFR-13, BR-33` in §3.3), AC-74, AC-76–AC-80, AC-82, `v2.1-rc1` totals, and Appendix A remain untouched. |
+| 2.6 | 2026-12-05 | `@Khwanklao` | F-13 rows for AC-74, AC-76 and AC-77 in §1.3 (`NFR-11`, `NFR-12`, `NFR-13`), §3.3 (`NFR-13, BR-33`, `NFR-11`, `NFR-12`) and §4 Master Matrix (`AC-74`, `AC-76`, `AC-77`): updated from planned to `Tested` on branch `feature/final/f13-quality` (issue #83: HARD-003 4/4, HARD-007 9/9 per browser × 360/1280 px, HARD-008 Chromium 38/38, Firefox 38/38, WebKit 38/38 with 0 skips). Combined `NFR-13` rows accurately note AC-74 and AC-81 are tested while AC-80 remains planned for `v3.0`. AC-78–AC-80, AC-82, `v2.1-rc1` totals, and Appendix A remain untouched. |
 
 ## Appendix A. Previous traceability matrix (v1.1, kept as written)
 
