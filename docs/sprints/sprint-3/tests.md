@@ -10,6 +10,7 @@
 | 1.5 | 2026-12-04 | @Khwanklao | HARD-001, HARD-002, HARD-004, HARD-005 and HARD-006 executed (issue #82): results in §5.5. |
 | 1.6 | 2026-12-05 | @Khwanklao | HARD-003, HARD-007 and HARD-008 executed (issue #83): results in §5.6. |
 | 1.7 | 2026-12-09 | @TeekhathatTT | HARD-010 executed by FeedbackLoop (issue #84): results in §5.7. |
+| 1.8 | 2026-12-09 | @TeekhathatTT | PERF-S3-002 executed: results in §5.8. |
 
 ## 1. Conventions
 
@@ -285,6 +286,27 @@ Disclosures:
 |---|---|
 | HARD-010 | passed (2026-12-09): FeedbackLoop ran the final UAT pack on `v3.0-rc1` (`c726514`, `qms-00009-tn7`, restarted to `qms-00010-s92` for UAT-07): 16/16 PASS, decision **ACCEPTED**, recorded on #84. #66 was closed on 2026-11-28 after the partner re-test and re-confirmed by UAT-03. Defect register: zero open Major or Critical. Details and coverage notes: [final-uat.md §6, §9](./final-uat.md) |
 
+### 5.8 Execution results (PERF-S3-002, F-12 performance, before the release #81)
+
+Script `server/tests/nfr/perf-s3-002-appointments.ts` (`npm run test:perf:f12 --workspace=server`), added in `a140180`. Same method as PERF-001 and PERF-S3-001: the real Express app on a local port, sequential HTTP requests with real cookies and CSRF, 100 timed requests per operation (reads also have 5 untimed warm-ups). Dataset: 1,000 appointments in the OPEN queue (800 `BOOKED` and 100 `CANCELLED` on 50 slots tomorrow; 100 `BOOKED` on 10 slots starting 5–14 minutes after setup, one check-in each). Every response is checked.
+
+| Operation | Kind | p50 ms | p95 ms | Target p95 | Result |
+|---|---|---|---|---|---|
+| `GET /api/me/appointments` (100 rows) | read | 11.6 | 15.1 | ≤ 500 ms | PASS |
+| `GET /api/queues/:id/slots?date` (50 slots) | read | 8.9 | 10.5 | ≤ 500 ms | PASS |
+| `GET /api/operator/queues/:id/appointments?date` (900+ rows) | read | 51.3 | 69.5 | ≤ 500 ms | PASS |
+| `POST /api/slots/:slotId/appointments` (book) | mutation | 13.1 | 17.8 | ≤ 1,000 ms | PASS |
+| `POST /api/me/appointments/:id/cancel` | mutation | 10.6 | 15.3 | ≤ 1,000 ms | PASS |
+| `POST /api/me/appointments/:id/check-in` | mutation | 14.7 | 18.9 | ≤ 1,000 ms | PASS |
+
+| ID | Result |
+|---|---|
+| PERF-S3-002 | passed (`a140180`, 2026-12-09, local Docker PostgreSQL 16); raw output [evidence/perf-s3-002.txt](./evidence/perf-s3-002.txt). The "planned" rows in §5.2 and §5.3 are kept as written; this row supersedes them. |
+
+Disclosures:
+- The script was written after F-12 was built; it is a measurement, not a TDD step.
+- The numbers are from one local machine (host line in the evidence file), like the other `PERF-*` results. AC-78 asks for all `PERF-*` scripts on the release candidate; that full run is recorded separately for #81/#85.
+
 ## 6. Revision history
 
 | Version | Date | Section | Previous text | Change |
@@ -297,3 +319,4 @@ Disclosures:
 | 1.5 | 2026-12-04 | §5.5, header | — | Adds §5.5 with the issue #82 F-13 security headers and login throttling results (HARD-001, HARD-002, HARD-004, HARD-005, HARD-006). |
 | 1.6 | 2026-12-05 | §5.6, header | — | Adds §5.6 with the issue #83 F-13 access log, axe accessibility scan, and three-browser E2E results (HARD-003, HARD-007, HARD-008) and disclosures. |
 | 1.7 | 2026-12-09 | §5.7, header | — | Adds §5.7 with the HARD-010 result (issue #84). |
+| 1.8 | 2026-12-09 | §5.8, header | — | Adds §5.8 with the PERF-S3-002 result. The "planned" PERF-S3-002 rows in §5.2 and §5.3 are kept. |
