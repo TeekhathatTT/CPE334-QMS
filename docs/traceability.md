@@ -346,7 +346,7 @@ Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `
 | 2.5 | 2026-12-04 | `@Khwanklao` | F-13 rows for AC-73 and AC-75 in §1.3 (`NFR-09`, `NFR-10`), §3.3 (`NFR-09`, `FR-31, NFR-10, BR-33` for `AC-75`) and §4 Master Matrix (`AC-73`, `AC-75`): previous cells "`—` *(planned, not yet created)*" / "`—` *(planned)*", "**Planned (not implemented / not run)** — due 13 Dec" / "**Planned** (contract v1.0 `fba2e2f`; not implemented / not run)" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the F-13 test files and 2026-12-04 branch verification results (issue #82). Combined rows shared with AC-74 (`NFR-13` in §1.3 and `NFR-13, BR-33` in §3.3), AC-74, AC-76–AC-80, AC-82, `v2.1-rc1` totals, and Appendix A remain untouched. |
 | 2.6 | 2026-12-05 | `@Khwanklao` | F-13 rows for AC-74, AC-76 and AC-77 in §1.3 (`NFR-11`, `NFR-12`, `NFR-13`), §3.3 (`NFR-13, BR-33`, `NFR-11`, `NFR-12`) and §4 Master Matrix (`AC-74`, `AC-76`, `AC-77`): updated from planned to `Tested` on branch `feature/final/f13-quality` (issue #83: HARD-003 4/4, HARD-007 9/9 per browser × 360/1280 px, HARD-008 Chromium 38/38, Firefox 38/38, WebKit 38/38 with 0 skips). Combined `NFR-13` rows accurately note AC-74 and AC-81 are tested while AC-80 remains planned for `v3.0`. AC-78–AC-80, AC-82, `v2.1-rc1` totals, and Appendix A remain untouched. |
 | 2.7 | 2026-12-09 | `@TeekhathatTT` | AC-79: master row was "`—` *(planned)* / No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)"; it now records the FeedbackLoop UAT result (issue #84). Header version was 2.6 (2026-12-05). Appendix A (v1.1, kept as written) is unchanged. |
-| 2.8 | 2026-12-09 | `@Khwanklao` (review: `@TeekhathatTT`) | Final Part C sync to `v3.0-rc1` (`c726514`, `qms-00009-tn7` / `qms-00010-s92`, PR #95) and final release-candidate code commit `14a6fac` (`sprint3-staging` PR #96–#101 `849efd5`; issue #85): header updated from Version `2.7` / `v2.1-rc1` (`7db98f2`) to Version `2.8` / `v3.0-rc1` + `14a6fac` (moving `v2.1-rc1` to Prior Accepted Releases); updated §§1–5 to Final Handout §3.3 explicit `PASS` / qualified `pending` outcomes with zero unexplained `planned` cells (replacing earlier `v2.1-rc1` "Planned (Contract v1.0 Only)" headings in §3.2–§3.3 and "Tested — not yet released" / "Planned — due 13 Dec" cells in §4); added §1.4 NFR Target vs. Measured Result Summary (`NFR-01`–`NFR-13`, 11/13 PASS incl. all 7 `PERF-*` / 36 ops on `14a6fac`, 2/13 partial/pending `v3.0`); preserved historical `v2.1-rc1` totals (66/86 PASS, 20 planned) and added `v3.0-rc1` / `14a6fac` totals (**84/86 PASS**, **2/86 pending post-release/tag**: `AC-80` `pending: verified on the v3.0 deploy (#81)` and `AC-82` `pending: clean checkout on v3.0 (#80)`); updated §5 Feature Summary (`F-01`–`F-13`) to match `docs/features.md`; updated §6 to retire closed Deliverable 2 & pre-RC gaps (`PERF-S3-002`, `AC-78`) and list remaining open/coverage items (`AC-80`, `AC-82`, `QMS-F01`, Cloud Run load p95, `final-uat.md §9.1` partner deviations, `NOSHOW-014`/`022` & evidence disclosures). **Appendix A (v1.1, kept as written) is unchanged.** |
+| 2.8 | 2026-12-09 | `@Khwanklao` (review: `@TeekhathatTT`) | Final Part C sync to `v3.0-rc1` (`c726514`, `qms-00009-tn7` / `qms-00010-s92`, PR #95) and final release-candidate code commit `14a6fac` (`sprint3-staging` PR #96–#101 `849efd5`; issue #85): header updated from Version `2.7` / `v2.1-rc1` (`7db98f2`) to Version `2.8` / `v3.0-rc1` + `14a6fac` (moving `v2.1-rc1` to Prior Accepted Releases); updated §§1–5 to Final Handout §3.3 explicit `PASS` / qualified `pending` outcomes with zero unexplained `planned` cells (replacing earlier `v2.1-rc1` "Planned (Contract v1.0 Only)" headings in §3.2–§3.3 and "Tested — not yet released" / "Planned — due 13 Dec" cells in §4); added §1.4 NFR Target vs. Measured Result Summary (`NFR-01`–`NFR-13`, 11/13 PASS incl. all 7 `PERF-*` / 36 ops on `14a6fac`, 2/13 partial/pending `v3.0`); preserved historical `v2.1-rc1` totals (66/86 PASS, 20 planned) and added `v3.0-rc1` / `14a6fac` totals (**84/86 PASS**, **2/86 pending post-release/tag**: `AC-80` `pending: verified on the v3.0 deploy (#81)` and `AC-82` `pending: clean checkout on v3.0 (#80)`); updated §5 Feature Summary (`F-01`–`F-13`) to match `docs/features.md`; updated §6 to retire closed Deliverable 2 & pre-RC gaps (`PERF-S3-002`, `AC-78`) and list remaining open/coverage items (`AC-80`, `AC-82`, `QMS-F01`, Cloud Run load p95, `final-uat.md §9.1` partner deviations, `NOSHOW-014`/`022` & evidence disclosures). **Appendix A (v1.1, kept as written) is unchanged.** The replaced v2.7 header, introduction and §1–§6 are kept verbatim in Appendix B (added in PR #102 review). |
 
 ## Appendix A. Previous traceability matrix (v1.1, kept as written)
 
@@ -699,3 +699,298 @@ These rows are from the contracts v1.0 (2026-11-28, issue #44, SRS v6.0, author 
 | AC-80 | HARD-011 | planned |
 | AC-81 | HARD-012 | planned |
 | AC-82 | HARD-012 | planned |
+
+## Appendix B. Previous traceability matrix (v2.7, kept as written)
+
+This is the v2.7 header, introduction and §1–§6 exactly as they stood before rev 2.8 (issue #85), copied from commit `692aee3` (unchanged at `849efd5`). Only the heading levels are lowered so they nest under this appendix, as in Appendix A. The v2.7 revision history is still in §7.
+
+### Traceability Matrix (v2.7)
+
+
+> **Version:** 2.7 | **Last Updated:** 2026-12-09 | **Author:** `@Khwanklao` | **Reviewer:** `@TeekhathatTT`  
+> **Release Candidate:** `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, PR #75)  
+> **Prior Accepted Releases:** `v2.0` (`096ab1f`, `qms-00007-vf8`, Sprint 2 F-07–F-10) · `1f34952` (`qms-00006-6bj`, Lab 7 BR-06) · `sprint1-accepted` (`e304cd9`, `qms-00005-5kz`, Sprint 1 baseline)
+
+This matrix maps every functional requirement (`FR-01`–`FR-32`), business rule (`BR-01`–`BR-33`), non-functional requirement (`NFR-01`–`NFR-13`), and acceptance criterion (`AC-01`–`AC-82`, `CR51-AC1`–`CR51-AC4`) to its responsible feature, sprint, planned test IDs, actual test file(s), and verified execution result & release version. Unexecuted or planned tests are explicitly labelled `planned` / `Not run` and are never marked passed. See [change-register.md](./change-register.md) for Lab 5–7 defects, changes, and approved baseline revisions.
+
+---
+
+#### 1. Sprint 1 Baseline & Lab 7 BR-06 Traceability
+
+Candidate regression at `13ad8df` (tree identical to `v2.1-rc1` `7db98f2`): **298/298 server tests (22 files)**, **148/148 client tests (10 files)**, **26/26 Playwright E2E Chromium**, and **24/24 live post-deploy journeys** on `qms-00008-zft` (including J1 Sprint 1 continuity).
+
+##### 1.1 Functional Requirements (`FR-01`–`FR-13`)
+
+| Requirement | Feature(s) | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| FR-01 | F-02 | 1 | AC-01, AC-02 | AUTH-001, AUTH-002, AUTH-004, SEC-001 | `server/tests/auth.test.ts`, `server/tests/seed.test.ts`, `server/tests/config.test.ts`, `client/src/test/auth.test.tsx` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`) |
+| FR-02 | F-02 | 1 | AC-01, AC-03 | AUTH-003, AUTH-005 | `server/tests/auth.test.ts`, `server/tests/csrf.test.ts`, `client/src/test/auth.test.tsx`, `e2e/tests/authorization.spec.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`) |
+| FR-03 | F-02, F-05 | 1 | AC-03, AC-04, AC-05 | RBAC-001–RBAC-004 | `server/tests/rbac-middleware.test.ts`, `server/tests/operator-workflow.test.ts`, `server/tests/integration-sprint1.test.ts`, `client/src/test/integration-guards.test.tsx`, `e2e/tests/authorization.spec.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`) |
+| FR-04 | F-03 | 1 | AC-06 | QUEUE-001 | `server/tests/queue-registration.test.ts`, `client/src/test/customer.test.tsx`, `e2e/tests/customer-flow.spec.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`) |
+| FR-05 | F-04 | 1 | AC-07, AC-08 | QUEUE-002 | `server/tests/queue-registration.test.ts`, `client/src/test/customer.test.tsx`, `e2e/tests/customer-flow.spec.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`; J1.1) |
+| FR-06 | F-03 | 1 | AC-08, AC-09 | NUMBER-001, NUMBER-002, CONCURRENCY-001 | `server/tests/foundation.test.ts`, `server/tests/queue-registration.test.ts`, `server/tests/integration-sprint1.test.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`) |
+| FR-07 | F-04 | 1 | AC-10 | QUEUE-006, RBAC-005 | `server/tests/queue-registration.test.ts`, `server/tests/integration-sprint1.test.ts`, `client/src/test/entryDetail.test.tsx`, `e2e/tests/authorization.spec.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`; J1.5) |
+| FR-08 | F-05 | 1 | AC-04, AC-11 | RBAC-004, QUEUE-007 | `server/tests/operator-workflow.test.ts`, `client/src/test/operator.test.tsx`, `e2e/tests/operator-flow.spec.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`) |
+| FR-09 | F-05 | 1 | AC-11, AC-12, AC-13 | FLOW-001–FLOW-003, CONCURRENCY-003 | `server/tests/operator-workflow.test.ts`, `server/tests/integration-sprint1.test.ts`, `e2e/tests/operator-flow.spec.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`; J1.2) |
+| FR-10 | F-05 | 1 | AC-14 | FLOW-004, FLOW-005 | `server/tests/operator-workflow.test.ts`, `e2e/tests/operator-flow.spec.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`; J1.3) |
+| FR-11 | F-05 | 1 | AC-15 | FLOW-006, FLOW-007 | `server/tests/operator-workflow.test.ts`, `e2e/tests/operator-flow.spec.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`; J1.4) |
+| FR-12 | F-03, F-04, F-05 | 1 (+ Lab 7) | AC-07, AC-13, AC-16; CR51-AC1–CR51-AC4 | API-001, QUEUE-003, QUEUE-004, QUEUE-008–QUEUE-011, FLOW-005, FLOW-007, CONCURRENCY-004, CONCURRENCY-005, UI-002 | `server/tests/foundation.test.ts`, `server/tests/queue-registration.test.ts`, `server/tests/operator-workflow.test.ts`, `server/tests/integration-sprint1.test.ts`, `client/src/test/customer.test.tsx` | **Passed** (`sprint1-accepted` `e304cd9`; Lab 7 `1f34952` / `qms-00006-6bj`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`) |
+| FR-13 | F-01, F-04, F-05 | 1 | AC-08, AC-15 | QUEUE-002, FLOW-002, FLOW-004, FLOW-006, REL-001 | `server/tests/queue-registration.test.ts`, `server/tests/operator-workflow.test.ts`, `server/tests/nfr/rel-001.ts` | **Passed** (`sprint1-accepted` `e304cd9`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`; END) |
+
+F-06 is the cross-cutting verification responsibility for this baseline.
+
+##### 1.2 Sprint 1 & Lab 7 Business Rules (`BR-01`–`BR-12`)
+
+| Requirement | Feature(s) | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| BR-01 (rev. 5.0 priority-aware FIFO) | F-05, F-10 | 1 → 2 | AC-11, AC-12, AC-47 | QUEUE-007, FLOW-001, FLOW-002, PRIO-001, PRIO-003, PRIO-004 | `server/tests/operator-workflow.test.ts`, `server/tests/f10-priority-rule.test.ts`, `server/tests/f10-priority-queue.test.ts` | **Passed** (`e304cd9`; `v2.0` `096ab1f`; `v2.1-rc1` `7db98f2`) |
+| BR-02 | F-03 | 1 | AC-08, AC-09 | NUMBER-001 | `server/tests/foundation.test.ts`, `server/tests/queue-registration.test.ts` | **Passed** (`e304cd9`; `v2.1-rc1` `7db98f2`) |
+| BR-03 | F-01, F-03 | 1 | AC-09 | NUMBER-002, CONCURRENCY-001 | `server/tests/queue-registration.test.ts`, `server/tests/integration-sprint1.test.ts` | **Passed** (`e304cd9`; `v2.1-rc1` `7db98f2`) |
+| BR-04 | F-03 | 1 | AC-08, AC-09 | NUMBER-001 | `server/tests/seed.test.ts`, `server/tests/queue-registration.test.ts` | **Passed** (`e304cd9`; `v2.1-rc1` `7db98f2`) |
+| BR-05 (rev. 3.0) | F-04, F-07, F-08 | 1 → 2 | AC-07, AC-08, AC-21, AC-30 | QUEUE-003, QUEUE-005, CONCURRENCY-002, CANCEL-010, CANCEL-011, NOSHOW-009 | `server/tests/foundation.test.ts`, `server/tests/queue-registration.test.ts`, `server/tests/f07-customer-cancellation.test.ts`, `server/tests/f08-no-show-recovery.test.ts` | **Passed** (`e304cd9`; `v2.0` `096ab1f`; `v2.1-rc1` `7db98f2`) |
+| BR-06 (Lab 7 #51, max 2 active entries) | F-04, F-08 | Lab 7 → 2 | AC-07, CR51-AC1–CR51-AC4, AC-45 | QUEUE-008–QUEUE-011, CONCURRENCY-005, UI-002, NOSHOW-021–NOSHOW-023 | `server/tests/queue-registration.test.ts`, `client/src/test/customer.test.tsx`, `server/tests/f08-no-show-recovery.test.ts`, `client/src/test/f08-noShow.test.tsx` | **Passed** (Lab 7 `bfa2464` / `1f34952` / `qms-00006-6bj`; F-08 `4c6c7a7` / `v2.0`; `v2.1-rc1` `7db98f2`) |
+| BR-07 | F-02, F-04, F-05 | 1 | AC-04, AC-05, AC-10 | RBAC-004, RBAC-005, QUEUE-006 | `server/tests/rbac-middleware.test.ts`, `server/tests/queue-registration.test.ts`, `server/tests/operator-workflow.test.ts`, `server/tests/integration-sprint1.test.ts` | **Passed** (`e304cd9`; `v2.1-rc1` `7db98f2`) |
+| BR-08 | F-03, F-04 | 1 | AC-06, AC-07 | QUEUE-001, QUEUE-004 | `server/tests/queue-registration.test.ts`, `server/tests/integration-sprint1.test.ts` | **Passed** (`e304cd9`; `v2.1-rc1` `7db98f2`; note: Lab 6 `#66` fixed on `sprint1-staging` in PR #69, `main` unaffected) |
+| BR-09 (rev. 3.0) | F-05, F-07, F-08 | 1 → 2 | AC-12, AC-14–AC-16, AC-18, AC-26, AC-29 | FLOW-002, FLOW-004–FLOW-007, CANCEL-001, CANCEL-003, NOSHOW-001, NOSHOW-003, NOSHOW-007, NOSHOW-020 | `server/tests/operator-workflow.test.ts`, `server/tests/f07-cancel-rule.test.ts`, `server/tests/f07-customer-cancellation.test.ts`, `server/tests/f08-no-show-rule.test.ts`, `server/tests/f08-no-show-recovery.test.ts` | **Passed** (`e304cd9`; `v2.0` `096ab1f`; `v2.1-rc1` `7db98f2`) |
+| BR-10 (rev. 4.0 note) | F-05, F-09 | 1 → 2 | AC-13, AC-39 | FLOW-003, COUNTER-008, COUNTER-009, COUNTER-019 | `server/tests/operator-workflow.test.ts`, `server/tests/f09-multi-counter.test.ts`, `e2e/tests/f09-multi-counter.spec.ts` | **Passed** (`e304cd9`; `v2.0` `096ab1f`; `v2.1-rc1` `7db98f2`) |
+| BR-11 | F-05 | 1 | AC-14, AC-15 | FLOW-002, FLOW-004, FLOW-006 | `server/tests/operator-workflow.test.ts` | **Passed** (`e304cd9`; `v2.1-rc1` `7db98f2`) |
+| BR-12 | F-01, F-03, F-05 | 1 | AC-09, AC-12, AC-16 | NUMBER-002, CONCURRENCY-001, CONCURRENCY-003, CONCURRENCY-004 | `server/tests/foundation.test.ts`, `server/tests/queue-registration.test.ts`, `server/tests/operator-workflow.test.ts`, `server/tests/integration-sprint1.test.ts` | **Passed** (`e304cd9`; `v2.1-rc1` `7db98f2`) |
+
+##### 1.3 Non-Functional Requirements (`NFR-01`–`NFR-13`)
+
+| Requirement | Feature(s) | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| NFR-01 (password hashing & no secret leaks) | F-02; F-06 verifies | 1 | NFR-01 (AC-01, AC-02) | SEC-001, AUTH-001, AUTH-002, AUTH-004 | `server/tests/auth.test.ts`, `server/tests/seed.test.ts`, `server/tests/config.test.ts` | **Passed** (`e304cd9`; RC1 `13ad8df` / `v2.1-rc1`) |
+| NFR-02 (server-side RBAC & CSRF) | F-02, F-05; F-06 verifies | 1–3 | NFR-02 (AC-03–AC-05, AC-19, AC-27, AC-37, AC-50, AC-60) | SEC-002, AUTH-003, AUTH-005, RBAC-001–RBAC-004, CANCEL-004–007, NOSHOW-004–005, COUNTER-004–005, PRIO-008–009, ANALYTICS-007 | `server/tests/csrf.test.ts`, `server/tests/join-csrf.test.ts`, `server/tests/integration-sprint1.test.ts`, `server/tests/f07-customer-cancellation.test.ts`, `server/tests/f08-no-show-recovery.test.ts`, `server/tests/f09-multi-counter.test.ts`, `server/tests/f10-priority-queue.test.ts`, `server/tests/f11-analytics.test.ts`, `client/src/test/integration-guards.test.tsx`, `e2e/tests/authorization.spec.ts` | **Passed** (`e304cd9`; `v2.0`; RC1 `13ad8df` / `v2.1-rc1`) |
+| NFR-03 (concurrency integrity) | F-01, F-03, F-05, F-07–F-10 | 1–2 | NFR-03 (AC-09, AC-12, AC-23, AC-32, AC-40, AC-45, AC-51) | CONCURRENCY-001–005, CANCEL-014, CANCEL-020, NOSHOW-012–014, NOSHOW-022, COUNTER-010–011, PRIO-010–011 | `server/tests/queue-registration.test.ts`, `server/tests/operator-workflow.test.ts`, `server/tests/integration-sprint1.test.ts`, `server/tests/f07-customer-cancellation.test.ts`, `server/tests/f08-no-show-recovery.test.ts`, `server/tests/f09-multi-counter.test.ts`, `server/tests/f10-priority-queue.test.ts` | **Passed** (`e304cd9`; `1f34952`; `v2.0`; RC1 `13ad8df` / `v2.1-rc1`; note: `NOSHOW-014` "return wins" branch not observed in 20 rounds) |
+| NFR-04 (local p95 performance: read ≤ 500 ms, mutation ≤ 1,000 ms) | F-03–F-05, F-07–F-11 | 1–3 | NFR-04 (AC-44, AC-53, AC-61) | PERF-001, PERF-S2-001–004, PERF-S3-001 (planned: PERF-S3-002 for F-12) | `server/tests/nfr/perf-001.ts`, `server/tests/nfr/perf-s2-001-cancel.ts`, `server/tests/nfr/perf-s2-002-no-show.ts`, `server/tests/nfr/perf-s2-003-multi-counter.ts`, `server/tests/nfr/perf-s2-004-priority.ts`, `server/tests/nfr/perf-s3-001-analytics.ts` | **Passed locally** (`PERF-001`: read ≤ 109.7 ms, mut ≤ 257.9 ms; `S2-001`: cancel 16.4 ms; `S2-002`: no-show 30.4 / recover 41.7 ms; `S2-003`: call-next 94.6 / list 103.9 ms; `S2-004`: priority 35.2 / call-next 60.4 / list 136.2 ms; `S3-001`: analytics 22.0 ms). **Not measured on Cloud Run / Cloud SQL; `PERF-S3-002` planned.** |
+| NFR-05 (commit durability) | F-01, F-05, F-07–F-10 | 1–2 | NFR-05 (AC-08, AC-15, AC-23, AC-32, AC-36, AC-40, AC-48, AC-51) | REL-001, Check C-05, RC1 END | `server/tests/nfr/rel-001.ts`, `docs/labs/lab-05/deployment.md` §12, `docs/sprints/sprint-3/evidence/rc1-postdeploy.txt` | **Passed** (`REL-001` WAL crash recovery PASS; C-05 redeploy & restart PASS; `v2.1-rc1` END 15 history rows persisted across `qms-00007-vf8` → `qms-00008-zft`) |
+| NFR-06 (360 px & 1280 px responsive, no horizontal overflow) | F-04, F-05, F-07–F-11 | 1–3 | NFR-06 (AC-24, AC-33, AC-42, AC-43, AC-54, AC-55, AC-62) | UI-001, CANCEL-019, NOSHOW-019, COUNTER-018, PRIO-018, ANALYTICS-012 | `e2e/tests/responsive.spec.ts`, `e2e/tests/f07-cancellation.spec.ts`, `e2e/tests/f08-no-show.spec.ts`, `e2e/tests/f09-multi-counter.spec.ts`, `e2e/tests/f10-priority-queue.spec.ts`, `e2e/tests/f11-analytics.spec.ts` | **Passed (Chromium)** (`13ad8df` / `v2.1-rc1` `7db98f2`; Sprint 1 `UI-001` also passed Firefox/WebKit; Sprint 2–3 Firefox/WebKit **not run**, deferred to F-13) |
+| NFR-07 (reproducible local setup & seed) | F-01, F-09 | 1–2 | NFR-07 (AC-44, AC-82) | SETUP-001, COUNTER-013 | `server/tests/seed.test.ts`, `server/tests/f09-multi-counter.test.ts` | **Passed** (`e304cd9`; `v2.0` `096ab1f`; `v2.1-rc1` `7db98f2`; `AC-82` final check planned for F-13) |
+| NFR-08 (role workflows & privacy isolation) | F-02, F-04, F-05, F-07–F-11 | 1–3 | NFR-08 | QUEUE-006, RBAC-004, RBAC-005, FLOW-009, FLOW-010, F-07–F-11 E2E | `e2e/tests/customer-flow.spec.ts`, `e2e/tests/operator-flow.spec.ts`, `e2e/tests/authorization.spec.ts`, `server/tests/integration-sprint1.test.ts`, `e2e/tests/f07..f11*.spec.ts` | **Passed** (`e304cd9`; `v2.0`; RC1 `13ad8df` / `v2.1-rc1` `7db98f2`) |
+| NFR-09 (HTTP security headers & zero CSP violations) | F-13 | 3 | AC-73 | HARD-001, HARD-002 | `server/tests/f13-security-headers.test.ts`, `e2e/tests/f13-csp.spec.ts` | **Tested** on 2026-12-04 (`feature/final/f13-security`, issue #82: HARD-001 6/6, HARD-002 2/2 Chromium; not merged or released) |
+| NFR-10 (login throttling `429 RATE_LIMITED`) | F-13 | 3 | AC-75 | HARD-004–HARD-006 | `server/tests/f13-login-throttle.test.ts`, `client/src/test/f13-loginThrottle.test.tsx` | **Tested** on 2026-12-05 (`feature/final/f13-security`, issue #82: HARD-004/005 7/7, HARD-006 3/3; not merged or released) |
+| NFR-11 (WCAG 2.1 AA automated axe scan) | F-13 | 3 | AC-76 | HARD-007 | `e2e/tests/f13-a11y.spec.ts` | **Tested** on 2026-12-05 (`feature/final/f13-quality`, issue #83: 9/9 screens × 360/1280 px across Chromium, Firefox, WebKit; 0 serious/critical; not merged or released) |
+| NFR-12 (full E2E on Chromium, Firefox, WebKit) | F-13 | 3 | AC-77 | HARD-008 | `e2e/tests/*.spec.ts` (`npm run test:e2e:all-browsers`) | **Tested** on 2026-12-05 (`feature/final/f13-quality`, issue #83: Chromium 38/38, Firefox 38/38, WebKit 38/38 — 114/114 passed, 0 failed, 0 skipped; not merged or released) |
+| NFR-13 (JSON access logs, ≥ 7-day backups, ≤ 10 min rollback) | F-13 | 3 | AC-74, AC-80, AC-81 | HARD-003, HARD-011, HARD-012 | `server/tests/f13-access-log.test.ts`, `docs/sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt` (`HARD-011` planned) | **Partially tested** on 2026-12-05: AC-74 (`HARD-003` 4/4, branch `feature/final/f13-quality`, issue #83) and AC-81 (`HARD-012` GCP rehearsal, issue #80) are **Tested**; AC-80 (`HARD-011` release deploy) remains **Planned** for `v3.0` |
+
+---
+
+#### 2. Sprint 2 Traceability (`F-07`–`F-10`, Released in `v2.0` `096ab1f` / `qms-00007-vf8`, Carried in `v2.1-rc1` `7db98f2`)
+
+##### 2.1 F-07 Customer Cancellation (`FR-14`, `BR-13`–`BR-14`, `AC-17`–`AC-24`)
+
+| Requirement | Feature | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| FR-14 | F-07 | 2 | AC-17–AC-24 | CANCEL-001–CANCEL-020 | `server/tests/f07-cancel-rule.test.ts`, `server/tests/f07-customer-cancellation.test.ts`, `client/src/test/f07-leaveQueue.test.tsx`, `e2e/tests/f07-cancellation.spec.ts` | **Passed** (`61e9daf` → `v2.0` `096ab1f` → `v2.1-rc1` `7db98f2`; J2 PASS) |
+| BR-13 | F-07 | 2 | AC-18–AC-20 | CANCEL-001, CANCEL-003–CANCEL-009 | `server/tests/f07-cancel-rule.test.ts`, `server/tests/f07-customer-cancellation.test.ts` | **Passed** (`61e9daf` → `v2.0` → `v2.1-rc1`) |
+| BR-14 | F-07 | 2 | AC-17, AC-22, AC-23 | CANCEL-002, CANCEL-012–CANCEL-015, CANCEL-020 | `server/tests/f07-customer-cancellation.test.ts` | **Passed** (`61e9daf` → `v2.0` → `v2.1-rc1`) |
+| NFR-04 (F-07) | F-07 | 2 | NFR-04 (AC-17, AC-21, AC-22) | PERF-S2-001 | `server/tests/nfr/perf-s2-001-cancel.ts` | **Passed locally** (cancel p95 `16.4 ms`, worst read `47.0 ms`; `perf-s2-001.txt`) |
+| Regression (Sprint 1) | F-06 | 2 | AC-01–AC-16 | REG-S2-001 | Existing Sprint 1 server/client/E2E suites | **Passed** (`61e9daf` → `v2.1-rc1`) |
+
+##### 2.2 F-08 No-Show Handling and Recovery (`FR-15`–`FR-16`, `BR-15`–`BR-17`, `AC-25`–`AC-34`, `AC-45`)
+
+| Requirement | Feature | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| FR-15 | F-08 | 2 | AC-25–AC-27, AC-31–AC-33 | NOSHOW-001–004, NOSHOW-011–012, NOSHOW-015, NOSHOW-017, NOSHOW-019–020 | `server/tests/f08-no-show-rule.test.ts`, `server/tests/f08-no-show-recovery.test.ts`, `client/src/test/f08-noShow.test.tsx`, `e2e/tests/f08-no-show.spec.ts` | **Passed** (`37fd6c0` → `v2.0` `096ab1f` → `v2.1-rc1` `7db98f2`; J3 PASS) |
+| FR-16 | F-08 | 2 | AC-27–AC-30, AC-32–AC-33, AC-45 | NOSHOW-001, NOSHOW-005–010, NOSHOW-013–015, NOSHOW-017, NOSHOW-019, NOSHOW-021–023 | `server/tests/f08-no-show-rule.test.ts`, `server/tests/f08-no-show-recovery.test.ts`, `client/src/test/f08-noShow.test.tsx`, `e2e/tests/f08-no-show.spec.ts` | **Passed** (`37fd6c0` & `4c6c7a7` → `v2.0` `096ab1f` → `v2.1-rc1` `7db98f2`; J3 PASS) |
+| BR-15 | F-08 | 2 | AC-25–AC-27 | NOSHOW-001–004, NOSHOW-020 | `server/tests/f08-no-show-rule.test.ts`, `server/tests/f08-no-show-recovery.test.ts` | **Passed** (`37fd6c0` → `v2.0` → `v2.1-rc1`) |
+| BR-16 (rev. 4.5 + BR-06) | F-08, Lab 7 | 2 | AC-27–AC-30, AC-45 | NOSHOW-001, NOSHOW-005–009, NOSHOW-021–023 | `server/tests/f08-no-show-rule.test.ts`, `server/tests/f08-no-show-recovery.test.ts`, `client/src/test/f08-noShow.test.tsx` | **Passed** (`37fd6c0` & `4c6c7a7` → `v2.0` → `v2.1-rc1`) |
+| BR-17 | F-08 | 2 | AC-25, AC-28–AC-29, AC-31, AC-34 | NOSHOW-002, NOSHOW-006–008, NOSHOW-011, NOSHOW-016, NOSHOW-018 | `server/tests/f08-no-show-recovery.test.ts`, `client/src/test/f08-noShow.test.tsx`, `e2e/tests/f08-no-show.spec.ts` | **Passed** (`37fd6c0` → `v2.0` → `v2.1-rc1`) |
+| NFR-04 (F-08) | F-08 | 2 | NFR-04 (AC-25, AC-28, AC-31) | PERF-S2-002 | `server/tests/nfr/perf-s2-002-no-show.ts` | **Passed locally** (no-show p95 `30.4 ms`, recover `41.7 ms`, list `117.4 ms`; `perf-s2-002.txt`) |
+| Regression (Sprint 1 + F-07) | F-06 | 2 | AC-01–AC-24 | REG-S2-002 | Existing Sprint 1 & F-07 suites | **Passed** (`37fd6c0` → `v2.1-rc1`) |
+
+##### 2.3 F-09 Multi-Counter Support (`FR-17`–`FR-19`, `BR-18`–`BR-20`, `AC-35`–`AC-44`)
+
+| Requirement | Feature | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| FR-17 | F-09 | 2 | AC-35–AC-37, AC-42 | COUNTER-001–005, COUNTER-014, COUNTER-016, COUNTER-018–019 | `server/tests/f09-counter-rule.test.ts`, `server/tests/f09-multi-counter.test.ts`, `client/src/test/f09-multiCounter.test.tsx`, `e2e/tests/f09-multi-counter.spec.ts` | **Passed** (`bae2d3d` → `v2.0` `096ab1f` → `v2.1-rc1` `7db98f2`; J4 PASS) |
+| FR-18 | F-09 | 2 | AC-37–AC-42 | COUNTER-001, COUNTER-005–012, COUNTER-014, COUNTER-016–019 | `server/tests/f09-counter-rule.test.ts`, `server/tests/f09-multi-counter.test.ts`, `client/src/test/f09-multiCounter.test.tsx`, `e2e/tests/f09-multi-counter.spec.ts` | **Passed** (`bae2d3d` → `v2.0` → `v2.1-rc1`; J4 PASS) |
+| FR-19 | F-09 | 2 | AC-38, AC-42–AC-44 | COUNTER-006, COUNTER-014–019 | `server/tests/f09-multi-counter.test.ts`, `client/src/test/f09-multiCounter.test.tsx`, `e2e/tests/f09-multi-counter.spec.ts` | **Passed** (`bae2d3d` → `v2.0` → `v2.1-rc1`; J4.2 PASS) |
+| BR-18 | F-09 | 2 | AC-35–AC-37 | COUNTER-001–005, COUNTER-013 | `server/tests/f09-counter-rule.test.ts`, `server/tests/f09-multi-counter.test.ts` | **Passed** (`bae2d3d` → `v2.0` → `v2.1-rc1`) |
+| BR-19 (rev. 4.1 / 5.0) | F-09 | 2 | AC-38–AC-40 | COUNTER-001, COUNTER-006–011 | `server/tests/f09-counter-rule.test.ts`, `server/tests/f09-multi-counter.test.ts` | **Passed** (`bae2d3d` → `v2.0` → `v2.1-rc1`) |
+| BR-20 (rev. 4.3 composite FK) | F-09 | 2 | AC-38, AC-41 | COUNTER-006, COUNTER-009, COUNTER-012–013 | `server/tests/f09-multi-counter.test.ts` | **Passed** (`bae2d3d` → `v2.0` → `v2.1-rc1`) |
+| NFR-04 (F-09) | F-09 | 2 | AC-44 (NFR-04) | PERF-S2-003 | `server/tests/nfr/perf-s2-003-multi-counter.ts` | **Passed locally** (counters `12.9 ms`, toggle `25.3 ms`, call-next `94.6 ms`, list `103.9 ms`, detail `24.5 ms`; `perf-s2-003.txt`) |
+| Regression (Sprint 1 + F-07 + F-08) | F-06 | 2 | AC-01–AC-34, AC-44 | REG-S2-003, COUNTER-019 | Existing server/client/E2E suites + `e2e/tests/f09-multi-counter.spec.ts` | **Passed** (`bae2d3d` → `v2.1-rc1`) |
+
+##### 2.4 F-10 Priority Queue Policy (`FR-20`–`FR-22`, `BR-01` rev. 5.0, `BR-21`–`BR-23`, `AC-46`–`AC-55`)
+
+| Requirement | Feature | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| FR-20 | F-10 | 2 | AC-46, AC-48–AC-50 | PRIO-001–002, PRIO-005–009, PRIO-014, PRIO-016–017 | `server/tests/f10-priority-rule.test.ts`, `server/tests/f10-priority-queue.test.ts`, `client/src/test/f10-priorityQueue.test.tsx`, `e2e/tests/f10-priority-queue.spec.ts` | **Passed** (`a286f9b` → `v2.0` `096ab1f` → `v2.1-rc1` `7db98f2`; J5 PASS) |
+| FR-21 | F-10 | 2 | AC-47, AC-51–AC-53 | PRIO-001, PRIO-003–004, PRIO-010–013, PRIO-016–017, PERF-S2-004 | `server/tests/f10-priority-rule.test.ts`, `server/tests/f10-priority-queue.test.ts`, `e2e/tests/f10-priority-queue.spec.ts`, `server/tests/nfr/perf-s2-004-priority.ts` | **Passed** (`a286f9b` → `v2.0` → `v2.1-rc1`; J5.4–J5.7 PASS) |
+| FR-22 | F-10 | 2 | AC-46, AC-54–AC-55 | PRIO-002, PRIO-014–018 | `server/tests/f10-priority-queue.test.ts`, `client/src/test/f10-priorityQueue.test.tsx`, `e2e/tests/f10-priority-queue.spec.ts` | **Passed** (`a286f9b` → `v2.0` → `v2.1-rc1`) |
+| BR-21 (rev. 5.1) | F-04, F-10 | 2 | AC-46, AC-50 | PRIO-002, PRIO-008–009 | `server/tests/f10-priority-queue.test.ts` | **Passed** (`a286f9b` → `v2.0` → `v2.1-rc1`; J5.1–J5.2 PASS) |
+| BR-22 (rev. 5.1) | F-10 | 2 | AC-48–AC-50 | PRIO-001, PRIO-005–008 | `server/tests/f10-priority-rule.test.ts`, `server/tests/f10-priority-queue.test.ts` | **Passed** (`a286f9b` → `v2.0` → `v2.1-rc1`; J5.3, J5.6 PASS) |
+| BR-23 (rev. 5.1) | F-07–F-10 | 2 | AC-46–AC-47, AC-51–AC-53 | PRIO-002–004, PRIO-010–013 | `server/tests/f10-priority-queue.test.ts` | **Passed** (`a286f9b` → `v2.0` → `v2.1-rc1`) |
+| NFR-04 (F-10) | F-10 | 2 | AC-53 (NFR-04) | PERF-S2-004 | `server/tests/nfr/perf-s2-004-priority.ts` | **Passed locally** (priority `35.2 ms`, call-next `60.4 ms`, list `136.2 ms`, aheadCount `25.7 ms`; `perf-s2-004.txt`) |
+| Regression (Sprint 1 + Lab 7 + F-07–F-09) | F-06 | 2 | AC-01–AC-45, AC-55 | REG-S2-004 | All existing server/client/E2E suites | **Passed** (`a286f9b` → `v2.0` → `v2.1-rc1`) |
+
+---
+
+#### 3. Sprint 3 Traceability (`F-11` Released in `v2.1-rc1`; `F-12` & `F-13` Planned)
+
+##### 3.1 F-11 Operational Analytics (`FR-23`–`FR-24`, `BR-24`–`BR-26`, `AC-56`–`AC-62`) — Accepted in `v2.1-rc1`
+
+| Requirement | Feature | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| FR-23 | F-11 | 3 | AC-56–AC-61 | ANALYTICS-001–ANALYTICS-009, PERF-S3-001 | `server/tests/f11-analytics-rule.test.ts`, `server/tests/f11-analytics.test.ts`, `server/tests/nfr/perf-s3-001-analytics.ts` | **Passed** (`e2ea189`; accepted in `v2.1-rc1` `7db98f2` / `qms-00008-zft`, J6.1–J6.4 PASS) |
+| FR-24 | F-11 | 3 | AC-62 | ANALYTICS-010–ANALYTICS-012, REG-S3-001 | `client/src/test/f11-analytics.test.tsx`, `e2e/tests/f11-analytics.spec.ts` | **Passed** (`e2ea189`; accepted in `v2.1-rc1` `7db98f2` / `qms-00008-zft`) |
+| BR-24 | F-11 | 3 | AC-56, AC-57 | ANALYTICS-002–ANALYTICS-004, ANALYTICS-009 | `server/tests/f11-analytics.test.ts` | **Passed** (`e2ea189` → `v2.1-rc1` `7db98f2`) |
+| BR-25 | F-11 | 3 | AC-56, AC-57 | ANALYTICS-001, ANALYTICS-002, ANALYTICS-004 | `server/tests/f11-analytics-rule.test.ts`, `server/tests/f11-analytics.test.ts` | **Passed** (`e2ea189` → `v2.1-rc1` `7db98f2`) |
+| BR-26 | F-11 | 3 | AC-58–AC-60 | ANALYTICS-001, ANALYTICS-005–ANALYTICS-008 | `server/tests/f11-analytics-rule.test.ts`, `server/tests/f11-analytics.test.ts` | **Passed** (`e2ea189` → `v2.1-rc1` `7db98f2`; J6.2–J6.4 PASS) |
+| NFR-04 (F-11) | F-11 | 3 | AC-61 | PERF-S3-001 | `server/tests/nfr/perf-s3-001-analytics.ts` | **Passed locally** (`e2ea189`, 31-day / 1,000-entry p95 `22.0 ms` ≤ 500 ms; `perf-s3-001.txt`) |
+
+##### 3.2 F-12 Advance Appointment Booking (`FR-25`–`FR-30`, `BR-27`–`BR-32`, `AC-63`–`AC-72`) — Planned (Contract v1.0 Only)
+
+| Requirement | Feature | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| FR-25, BR-27 | F-12 | 3 | AC-63, AC-64 | APPT-002–APPT-005 | `server/tests/f12-appointment-booking.test.ts` | **Tested** at `52dcfb0` (branch, issue #78; not merged or released) |
+| FR-26, BR-28 | F-12 | 3 | AC-65 | APPT-006 | `server/tests/f12-appointment-booking.test.ts` | **Tested** at `52dcfb0` (branch, issue #78; not merged or released) |
+| FR-27, BR-28, BR-29 | F-12 | 3 | AC-66, AC-67, AC-71 | APPT-001, APPT-007–APPT-010, APPT-020 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | **Tested** at `52dcfb0` (branch, issue #78; not merged or released) |
+| FR-28, BR-30, BR-32 | F-12 | 3 | AC-68, AC-70 | APPT-001, APPT-011, APPT-015 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | **Tested** at `52dcfb0` (branch, issue #78; not merged or released) |
+| FR-29, BR-31, BR-21 (rev. 6.0 note) | F-10, F-12 | 3 | AC-69, AC-71 | APPT-012–APPT-014, APPT-016, APPT-017 | `server/tests/f12-appointment-booking.test.ts` | **Tested** at `52dcfb0` (branch, issue #78; not merged or released) |
+| FR-30, NFR-04 (F-12) | F-12 | 3 | AC-72, NFR-04 | APPT-018, APPT-019, PERF-S3-002 | `client/src/test/f12-booking.test.tsx`, `e2e/tests/f12-booking.spec.ts`; PERF-S3-002 not yet created | **Tested** AC-72 at `f97520c` (branch, issue #79; not merged); PERF-S3-002 **Planned** (not run) |
+
+##### 3.3 F-13 Product Hardening & Launch Readiness (`FR-31`–`FR-32`, `BR-33`, `NFR-09`–`NFR-13`, `AC-73`–`AC-82`) — Planned (Contract v1.0 Only)
+
+| Requirement | Feature | Sprint | AC / NFR | Planned Test ID(s) | Actual Test File(s) | Result & Version |
+|---|---|---|---|---|---|---|
+| NFR-09 | F-13 | 3 | AC-73 | HARD-001, HARD-002 | `server/tests/f13-security-headers.test.ts`, `e2e/tests/f13-csp.spec.ts` | **Tested** on 2026-12-04 (branch `feature/final/f13-security`, issue #82; not merged or released) |
+| NFR-13, BR-33 | F-13 | 3 | AC-74, AC-81 | HARD-003, HARD-012 | `server/tests/f13-access-log.test.ts`, `docs/sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt` | **Tested** on 2026-12-05 (AC-74: HARD-003 4/4 on branch `feature/final/f13-quality`, issue #83; AC-81: HARD-012 GCP rehearsal on 2026-12-04, issue #80; AC-80 under NFR-13 remains **Planned** for `v3.0`; not merged or released) |
+| FR-31, NFR-10, BR-33 | F-13 | 3 | AC-75 | HARD-004–HARD-006 | `server/tests/f13-login-throttle.test.ts`, `client/src/test/f13-loginThrottle.test.tsx` | **Tested** on 2026-12-04 (branch `feature/final/f13-security`, issue #82; not merged or released; `BR-33` log hygiene verified under `AC-74` / issue #83) |
+| NFR-11 | F-13 | 3 | AC-76 | HARD-007 | `e2e/tests/f13-a11y.spec.ts` | **Tested** on 2026-12-05 (branch `feature/final/f13-quality`, issue #83: HARD-007 9/9 screens × 360/1280 px across Chromium/Firefox/WebKit; not merged or released) |
+| NFR-12 | F-13 | 3 | AC-77 | HARD-008 | `e2e/tests/*.spec.ts` (`npm run test:e2e:all-browsers`) | **Tested** on 2026-12-05 (branch `feature/final/f13-quality`, issue #83: HARD-008 Chromium 38/38, Firefox 38/38, WebKit 38/38 — 114/114 passed, 0 skipped; not merged or released) |
+| FR-32 | F-13 | 3 | AC-78–AC-82 | HARD-009–HARD-012 | `—` *(planned for Final Release `v3.0`, 13 Dec)* | **Planned** (contract v1.0 `fba2e2f`; not run) |
+
+---
+
+#### 4. Master Per-Acceptance-Criterion Status Matrix (`AC-01`–`AC-82`, `CR51-AC1`–`CR51-AC4`)
+
+Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `AC-51`–`AC-55`) and `CR51-AC1`–`CR51-AC4`.
+
+| AC | Feature | Sprint | Planned Test ID(s) | Actual Test File(s) | Implemented? | Executed? | Passed? | Release / Version |
+|---|---|---|---|---|---|---|---|---|
+| AC-01 | F-02 | 1 | AUTH-001–003 | `server/tests/auth.test.ts`, `client/src/test/auth.test.tsx` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-02 | F-02 | 1 | AUTH-004 | `server/tests/auth.test.ts`, `client/src/test/auth.test.tsx` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-03 | F-02 | 1 | AUTH-005, RBAC-001–003 | `server/tests/auth.test.ts`, `server/tests/integration-sprint1.test.ts`, `e2e/tests/authorization.spec.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-04 | F-02, F-05 | 1 | RBAC-004, QUEUE-007 | `server/tests/rbac-middleware.test.ts`, `server/tests/operator-workflow.test.ts`, `e2e/tests/operator-flow.spec.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-05 | F-02, F-05 | 1 | RBAC-001–004 | `server/tests/integration-sprint1.test.ts`, `client/src/test/integration-guards.test.tsx`, `e2e/tests/authorization.spec.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-06 | F-03 | 1 | QUEUE-001 | `server/tests/queue-registration.test.ts`, `client/src/test/customer.test.tsx` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-07 | F-04 | 1 | QUEUE-002–004, QUEUE-008 | `server/tests/queue-registration.test.ts`, `server/tests/foundation.test.ts`, `e2e/tests/customer-flow.spec.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-08 | F-03, F-04 | 1 | QUEUE-002, QUEUE-005, NUMBER-001 | `server/tests/foundation.test.ts`, `server/tests/queue-registration.test.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-09 | F-03 | 1 | NUMBER-001–002, CONCURRENCY-001 | `server/tests/queue-registration.test.ts`, `server/tests/integration-sprint1.test.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-10 | F-04 | 1 | QUEUE-006, RBAC-005 | `server/tests/queue-registration.test.ts`, `client/src/test/entryDetail.test.tsx`, `e2e/tests/authorization.spec.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-11 | F-05 | 1 | QUEUE-007, FLOW-001 | `server/tests/operator-workflow.test.ts`, `e2e/tests/operator-flow.spec.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-12 | F-05 | 1 | FLOW-001–002, CONCURRENCY-003 | `server/tests/operator-workflow.test.ts`, `server/tests/integration-sprint1.test.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-13 | F-05 | 1 | FLOW-003 | `server/tests/operator-workflow.test.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-14 | F-05 | 1 | FLOW-004–005 | `server/tests/operator-workflow.test.ts`, `e2e/tests/operator-flow.spec.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-15 | F-05 | 1 | FLOW-006–007 | `server/tests/operator-workflow.test.ts`, `e2e/tests/operator-flow.spec.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| AC-16 | F-03–F-05 | 1 | API-001, QUEUE-003–004, FLOW-005, FLOW-007, CONCURRENCY-004 | `server/tests/foundation.test.ts`, `server/tests/queue-registration.test.ts`, `server/tests/operator-workflow.test.ts` | Yes | Yes | Yes | `sprint1-accepted` (`e304cd9`) → `v2.1-rc1` (`7db98f2`) |
+| CR51-AC1 | F-04 | Lab 7 | QUEUE-008, CONCURRENCY-005 | `server/tests/queue-registration.test.ts` | Yes | Yes | Yes | Lab 7 `1f34952` (`qms-00006-6bj`) → `v2.1-rc1` (`7db98f2`) |
+| CR51-AC2 | F-04 | Lab 7 | QUEUE-009, CONCURRENCY-005, UI-002 | `server/tests/queue-registration.test.ts`, `client/src/test/customer.test.tsx` | Yes | Yes | Yes | Lab 7 `1f34952` (`qms-00006-6bj`) → `v2.1-rc1` (`7db98f2`) |
+| CR51-AC3 | F-04 | Lab 7 | QUEUE-010 | `server/tests/queue-registration.test.ts` | Yes | Yes | Yes | Lab 7 `1f34952` (`qms-00006-6bj`) → `v2.1-rc1` (`7db98f2`) |
+| CR51-AC4 | F-04 | Lab 7 | QUEUE-011 | `server/tests/queue-registration.test.ts` | Yes | Yes | Yes | Lab 7 `1f34952` (`qms-00006-6bj`) → `v2.1-rc1` (`7db98f2`) |
+| AC-17 | F-07 | 2 | CANCEL-002, CANCEL-015, CANCEL-017 | `server/tests/f07-customer-cancellation.test.ts`, `e2e/tests/f07-cancellation.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-18 | F-07 | 2 | CANCEL-001, CANCEL-003, CANCEL-018 | `server/tests/f07-cancel-rule.test.ts`, `server/tests/f07-customer-cancellation.test.ts`, `e2e/tests/f07-cancellation.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-19 | F-07 | 2 | CANCEL-004–CANCEL-008 | `server/tests/f07-customer-cancellation.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-20 | F-07 | 2 | CANCEL-009 | `server/tests/f07-customer-cancellation.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-21 | F-07 | 2 | CANCEL-010, CANCEL-011, CANCEL-017 | `server/tests/f07-customer-cancellation.test.ts`, `e2e/tests/f07-cancellation.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-22 | F-07 | 2 | CANCEL-012, CANCEL-013 | `server/tests/f07-customer-cancellation.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-23 | F-07 | 2 | CANCEL-014, CANCEL-020 | `server/tests/f07-customer-cancellation.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-24 | F-07 | 2 | CANCEL-016–CANCEL-019 | `client/src/test/f07-leaveQueue.test.tsx`, `e2e/tests/f07-cancellation.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-25 | F-08 | 2 | NOSHOW-002, NOSHOW-017 | `server/tests/f08-no-show-recovery.test.ts`, `e2e/tests/f08-no-show.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-26 | F-08 | 2 | NOSHOW-001, NOSHOW-003, NOSHOW-020 | `server/tests/f08-no-show-rule.test.ts`, `server/tests/f08-no-show-recovery.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-27 | F-08 | 2 | NOSHOW-004, NOSHOW-005 | `server/tests/f08-no-show-recovery.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-28 | F-08 | 2 | NOSHOW-006, NOSHOW-017 | `server/tests/f08-no-show-recovery.test.ts`, `e2e/tests/f08-no-show.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-29 | F-08 | 2 | NOSHOW-001, NOSHOW-007–008, NOSHOW-017 | `server/tests/f08-no-show-rule.test.ts`, `server/tests/f08-no-show-recovery.test.ts`, `e2e/tests/f08-no-show.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-30 | F-08 | 2 | NOSHOW-009, NOSHOW-010 | `server/tests/f08-no-show-recovery.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-31 | F-08 | 2 | NOSHOW-011 | `server/tests/f08-no-show-recovery.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-32 | F-08 | 2 | NOSHOW-012–NOSHOW-014 | `server/tests/f08-no-show-recovery.test.ts` | Yes | Yes | Yes *(see §6 note on NOSHOW-014)* | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-33 | F-08 | 2 | NOSHOW-015, NOSHOW-017, NOSHOW-019 | `client/src/test/f08-noShow.test.tsx`, `e2e/tests/f08-no-show.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-34 | F-08 | 2 | NOSHOW-016, NOSHOW-018 | `client/src/test/f08-noShow.test.tsx`, `e2e/tests/f08-no-show.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-35 | F-09 | 2 | COUNTER-002, COUNTER-016 | `server/tests/f09-multi-counter.test.ts`, `e2e/tests/f09-multi-counter.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-36 | F-09 | 2 | COUNTER-003, COUNTER-016 | `server/tests/f09-multi-counter.test.ts`, `e2e/tests/f09-multi-counter.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-37 | F-09 | 2 | COUNTER-001, COUNTER-004, COUNTER-005 | `server/tests/f09-counter-rule.test.ts`, `server/tests/f09-multi-counter.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-38 | F-09 | 2 | COUNTER-006, COUNTER-008, COUNTER-016 | `server/tests/f09-multi-counter.test.ts`, `e2e/tests/f09-multi-counter.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-39 | F-09 | 2 | COUNTER-001, COUNTER-007–009, COUNTER-016–017, COUNTER-019 | `server/tests/f09-counter-rule.test.ts`, `server/tests/f09-multi-counter.test.ts`, `e2e/tests/f09-multi-counter.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-40 | F-09 | 2 | COUNTER-010, COUNTER-011 | `server/tests/f09-multi-counter.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-41 | F-09 | 2 | COUNTER-012, COUNTER-013, COUNTER-017 | `server/tests/f09-multi-counter.test.ts`, `e2e/tests/f09-multi-counter.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-42 | F-09 | 2 | COUNTER-014, COUNTER-016–019 | `client/src/test/f09-multiCounter.test.tsx`, `e2e/tests/f09-multi-counter.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-43 | F-09 | 2 | COUNTER-015–COUNTER-019 | `client/src/test/f09-multiCounter.test.tsx`, `e2e/tests/f09-multi-counter.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-44 | F-09 | 2 | COUNTER-013, COUNTER-019, PERF-S2-003, REG-S2-003 | `server/tests/f09-multi-counter.test.ts`, `e2e/tests/f09-multi-counter.spec.ts`, `server/tests/nfr/perf-s2-003-multi-counter.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-45 | F-08 (BR-06) | 2 | NOSHOW-021–NOSHOW-023 | `server/tests/f08-no-show-recovery.test.ts`, `client/src/test/f08-noShow.test.tsx` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-46 | F-10 | 2 | PRIO-002, PRIO-009, PRIO-016 | `server/tests/f10-priority-queue.test.ts`, `e2e/tests/f10-priority-queue.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-47 | F-10 | 2 | PRIO-001, PRIO-003–004, PRIO-016 | `server/tests/f10-priority-rule.test.ts`, `server/tests/f10-priority-queue.test.ts`, `e2e/tests/f10-priority-queue.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-48 | F-10 | 2 | PRIO-005, PRIO-016 | `server/tests/f10-priority-queue.test.ts`, `e2e/tests/f10-priority-queue.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-49 | F-10 | 2 | PRIO-001, PRIO-006–007, PRIO-017 | `server/tests/f10-priority-rule.test.ts`, `server/tests/f10-priority-queue.test.ts`, `e2e/tests/f10-priority-queue.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-50 | F-10 | 2 | PRIO-007–PRIO-009 | `server/tests/f10-priority-queue.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-51 | F-10 | 2 | PRIO-010, PRIO-011 | `server/tests/f10-priority-queue.test.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-52 | F-10 | 2 | PRIO-012, PRIO-017 | `server/tests/f10-priority-queue.test.ts`, `e2e/tests/f10-priority-queue.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-53 | F-10 | 2 | PRIO-013, PERF-S2-004 | `server/tests/f10-priority-queue.test.ts`, `server/tests/nfr/perf-s2-004-priority.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-54 | F-10 | 2 | PRIO-014, PRIO-016–018 | `client/src/test/f10-priorityQueue.test.tsx`, `e2e/tests/f10-priority-queue.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-55 | F-10 | 2 | PRIO-015–016, PRIO-018, REG-S2-004 | `client/src/test/f10-priorityQueue.test.tsx`, `e2e/tests/f10-priority-queue.spec.ts` | Yes | Yes | Yes | `v2.0` (`096ab1f`) → `v2.1-rc1` (`7db98f2`) |
+| AC-56 | F-11 | 3 | ANALYTICS-001–002, ANALYTICS-009 | `server/tests/f11-analytics-rule.test.ts`, `server/tests/f11-analytics.test.ts` | Yes | Yes | Yes | `v2.1-rc1` (`7db98f2` / `qms-00008-zft`) |
+| AC-57 | F-11 | 3 | ANALYTICS-003–004, ANALYTICS-009 | `server/tests/f11-analytics.test.ts` | Yes | Yes | Yes | `v2.1-rc1` (`7db98f2` / `qms-00008-zft`) |
+| AC-58 | F-11 | 3 | ANALYTICS-001, ANALYTICS-005 | `server/tests/f11-analytics-rule.test.ts`, `server/tests/f11-analytics.test.ts` | Yes | Yes | Yes | `v2.1-rc1` (`7db98f2` / `qms-00008-zft`) |
+| AC-59 | F-11 | 3 | ANALYTICS-001, ANALYTICS-006 | `server/tests/f11-analytics-rule.test.ts`, `server/tests/f11-analytics.test.ts` | Yes | Yes | Yes | `v2.1-rc1` (`7db98f2` / `qms-00008-zft`) |
+| AC-60 | F-11 | 3 | ANALYTICS-007, ANALYTICS-008 | `server/tests/f11-analytics.test.ts` | Yes | Yes | Yes | `v2.1-rc1` (`7db98f2` / `qms-00008-zft`) |
+| AC-61 | F-11 | 3 | PERF-S3-001 | `server/tests/nfr/perf-s3-001-analytics.ts` | Yes | Yes | Yes (local p95 `22.0 ms`) | `v2.1-rc1` (`7db98f2` / `qms-00008-zft`) |
+| AC-62 | F-11 | 3 | ANALYTICS-010–012, REG-S3-001 | `client/src/test/f11-analytics.test.tsx`, `e2e/tests/f11-analytics.spec.ts` | Yes | Yes | Yes | `v2.1-rc1` (`7db98f2` / `qms-00008-zft`) |
+| AC-63 | F-12 | 3 | APPT-002–APPT-004 | `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-64 | F-12 | 3 | APPT-005 | `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-65 | F-12 | 3 | APPT-006 | `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-66 | F-12 | 3 | APPT-001, APPT-007–008, APPT-020 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-67 | F-12 | 3 | APPT-009–010, APPT-017, APPT-020 | `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-68 | F-12 | 3 | APPT-001, APPT-011 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-69 | F-12 | 3 | APPT-001, APPT-012–014 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-70 | F-12 | 3 | APPT-001, APPT-015 | `server/tests/f12-appointment-rule.test.ts`, `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-71 | F-12 | 3 | APPT-016, APPT-017 | `server/tests/f12-appointment-booking.test.ts` | Yes (branch) | Yes | Passed (`52dcfb0`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-72 | F-12 | 3 | APPT-018, APPT-019, HARD-007 | `client/src/test/f12-booking.test.tsx`, `e2e/tests/f12-booking.spec.ts`; HARD-007 not yet created | Yes (branch) | Yes (APPT-018, APPT-019) | Passed (`f97520c`); HARD-007 not run | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-73 | F-13 | 3 | HARD-001, HARD-002 | `server/tests/f13-security-headers.test.ts`, `e2e/tests/f13-csp.spec.ts` | Yes (branch) | Yes | Passed 2026-12-04 `9a6ebb6` (HARD-001 6/6, HARD-002 2/2 Chromium; `f13-security-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-74 | F-13 | 3 | HARD-003 | `server/tests/f13-access-log.test.ts` | Yes (branch) | Yes | Passed 2026-12-05 `f4b0056` (HARD-003 4/4, full server 397/397; `f13-quality-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-75 | F-13 | 3 | HARD-004–HARD-006 | `server/tests/f13-login-throttle.test.ts`, `client/src/test/f13-loginThrottle.test.tsx` | Yes (branch) | Yes | Passed 2026-12-05 `17ecde9` (HARD-004/005 7/7, HARD-006 3/3; `f13-security-green-run.txt`, `f13-security-concurrency-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-76 | F-13 | 3 | HARD-007 | `e2e/tests/f13-a11y.spec.ts` | Yes (branch) | Yes | Passed 2026-12-05 `f4b0056` (HARD-007 9/9 screens × 360/1280 px on Chromium, Firefox, WebKit; 0 serious/critical; `f13-quality-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-77 | F-13 | 3 | HARD-008 | `e2e/tests/*.spec.ts` (`npm run test:e2e:all-browsers`) | Yes (branch) | Yes | Passed 2026-12-05 `f4b0056` (HARD-008 Chromium 38/38, Firefox 38/38, WebKit 38/38 — 114/114, 0 failed, 0 skipped; `f13-quality-green-run.txt`) | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-78 | F-13 | 3 | HARD-009 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
+| AC-79 | F-13 | 3 | HARD-010 | `docs/sprints/sprint-3/final-uat.md` (partner UAT, #84) | Yes (`v3.0-rc1`) | Yes | Passed 2026-12-09: FeedbackLoop 16/16 PASS, ACCEPTED, on `c726514`; #66 closed | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-80 | F-13 | 3 | HARD-011 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
+| AC-81 | F-13 | 3 | HARD-012 | `docs/sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt` (gcloud output, timed rollback, restore) | Yes (backups on; runbook in `deployment.md` §14) | Yes | Passed 2026-12-04 on `7db98f2` / `qms-00008-zft`: rollback 8.7 s (≤ 10 min), no data loss | Tested — not yet released (due 13 Dec, `v3.0`) |
+| AC-82 | F-13 | 3 | HARD-012 | `—` *(planned)* | No (contract only) | No | Not run (planned) | Planned — due 13 Dec (`v3.0`) |
+
+*Rev. 2.2 (2026-12-02):* AC-63 to AC-71 (F-12 API) are now implemented and passed on branch commit `52dcfb0` (issue #78); they are not merged or released yet, so the totals below, which describe `v2.1-rc1`, are unchanged.
+
+*Rev. 2.3 (2026-12-02):* AC-72 (F-12 UI) is also implemented and passed on branch commit `f97520c` (issue #79), with the same note: not merged or released, totals unchanged.
+
+**Totals at `v2.1-rc1` (`7db98f2`):** 66 of 86 acceptance criteria (`AC-01`–`AC-62` + `CR51-AC1`–`CR51-AC4`) are **implemented, executed, and passed**; 20 acceptance criteria (`AC-63`–`AC-82`: F-12 and F-13) are **contract-only / planned (not implemented, not run)** and due 13 December 2026.
+
+---
+
+#### 5. Feature Inventory Status Summary
+
+| Feature ID | Title | Sprint | Status at `v2.1-rc1` (`7db98f2`, `qms-00008-zft`) |
+|---|---|---|---|
+| F-01 | Foundation and persistence baseline | 1 | **Accepted & Deployed** (`sprint1-accepted` `e304cd9` → `v2.1-rc1` `7db98f2`) |
+| F-02 | Authentication and RBAC | 1 | **Accepted & Deployed** (`sprint1-accepted` `e304cd9` → `v2.1-rc1` `7db98f2`) |
+| F-03 | Queue catalog and number allocation | 1 | **Accepted & Deployed** (`sprint1-accepted` `e304cd9`, Lab 7 `1f34952` → `v2.1-rc1` `7db98f2`) |
+| F-04 | Customer queue join and own-state retrieval | 1 (+ Lab 7) | **Accepted & Deployed** (`sprint1-accepted` `e304cd9`, Lab 7 `1f34952` → `v2.1-rc1` `7db98f2`) |
+| F-05 | Operator lifecycle management | 1 | **Accepted & Deployed** (`sprint1-accepted` `e304cd9` → `v2.1-rc1` `7db98f2`) |
+| F-06 | Integration and regression verification | 1 | **Active across all releases** (`13ad8df` / `v2.1-rc1`: 298 server, 148 client, 26 E2E Chromium) |
+| F-07 | Customer cancellation and queue withdrawal | 2 | **Accepted & Deployed** (`v2.0` `096ab1f` / `qms-00007-vf8` → `v2.1-rc1` `7db98f2`) |
+| F-08 | No-show handling and recovery (+ BR-06 AC-45) | 2 | **Accepted & Deployed** (`v2.0` `096ab1f` / `qms-00007-vf8` → `v2.1-rc1` `7db98f2`) |
+| F-09 | Multi-counter support | 2 | **Accepted & Deployed** (`v2.0` `096ab1f` / `qms-00007-vf8` → `v2.1-rc1` `7db98f2`) |
+| F-10 | Priority queue policy | 2 | **Accepted & Deployed** (`v2.0` `096ab1f` / `qms-00007-vf8` → `v2.1-rc1` `7db98f2`) |
+| F-11 | Operational analytics | 3 | **Accepted & Deployed** (`v2.1-rc1` `7db98f2` / `qms-00008-zft`, PR #74/#75, J6 PASS) |
+| F-12 | Advance appointment booking | 3 | **Planned (Contract v1.0 approved PR #73 `fba2e2f`; not implemented, due 13 Dec)** |
+| F-13 | Product hardening and launch readiness | 3 | **Planned (Contract v1.0 approved PR #73 `fba2e2f`; not implemented, due 13 Dec)** |
+
+---
+
+#### 6. Explicitly Uncovered / Planned Requirements and Verification Gaps
+
+1. **F-12 Advance Appointment Booking (`FR-25`–`FR-30`, `BR-27`–`BR-32`, `AC-63`–`AC-72`, `APPT-001`–`APPT-020`, `PERF-S3-002`):** Approved contract v1.0 only (`fba2e2f`); not implemented, no test files created, not executed. Scheduled for 30 Nov – 12 Dec.
+2. **F-13 Product Hardening & Launch Readiness (`FR-31`–`FR-32`, `BR-33`, `NFR-09`–`NFR-13`, `AC-73`–`AC-82`, `HARD-001`–`HARD-012`):** Approved contract v1.0 only (`fba2e2f`); security headers, login throttling (`429 RATE_LIMITED`), JSON access logs, axe-core WCAG 2.1 AA scan, Cloud SQL backup check, rehearsed rollback, and launch checklist are not yet implemented or executed. Scheduled for 12 – 13 Dec.
+3. **Firefox and WebKit E2E (`NFR-12`, `AC-77`, `HARD-008`):** While Sprint 1 E2E ran on Chromium, Firefox, and WebKit (#7), Sprint 2 (F-07–F-10) and Sprint 3 (F-11) E2E suites have executed on **Chromium only** (`26/26` passed at `13ad8df`). Full cross-browser E2E (`npm run test:e2e:all-browsers`) is planned under F-13 before 13 Dec.
+4. **Cloud Run / Cloud SQL Production Latency (`NFR-04`):** All `PERF-*` scripts (`PERF-001`, `PERF-S2-001`–`PERF-S2-004`, `PERF-S3-001`) ran sequentially against local Docker PostgreSQL 16; production verification on `qms-00008-zft` covered functional journeys only (`24/24`).
+5. **Lab 6 Open Partner Re-tests:** `#66` (`CLOSED`-queue guard fixed on `sprint1-staging` via PR #69 `1afadd3` and deployed to `qms-bugbash`, partner re-test open; `main` unaffected; `qms-bugbash` closed to the public since 2026-11-28 and to be reopened for the re-test window) and `UATF-02` (`UAT-07` Parts 2–3 Cloud Run restart handoff wording, partner re-test open). See [change-register.md](./change-register.md).
+6. **`NOSHOW-014` Race Branch Observation (`AC-32`):** Across 20 rounds of parallel F-08 return vs. customer rejoin, the "join wins" outcome was observed every round; the "return wins" outcome relies on the `ServiceQueue` row-lock serialization analyzed in `docs/features/sprint-2-f08-no-show-recovery.md` §10.
