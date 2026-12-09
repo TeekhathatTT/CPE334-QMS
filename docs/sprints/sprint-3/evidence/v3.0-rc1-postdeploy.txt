@@ -1,0 +1,110 @@
+# v3.0-rc1 release and post-deploy check (issue #81, hand-off for #84)
+# Date: 2026-12-09 (UTC). Project cpe334-2026-td-qms, region asia-southeast1. Operator: @TeekhathatTT (with Claude Code).
+# No secret is shown: the database URL and the seed password were read from Secret Manager into variables only.
+
+## 1. Cloud SQL migration before the merge (deployment.md §14.1, steps 1-3)
+Candidate d34f1b5 (sprint3-staging). Before: 6 applied, 2 pending (f12_appointment_booking, f13_login_throttle).
+== commit d34f1b5 on 
+== migrate status
+
+8 migrations found in prisma/migrations
+Following migrations have not yet been applied:
+20261202120000_f12_appointment_booking
+20261204120000_f13_login_throttle
+
+To apply migrations in development run prisma migrate dev.
+To apply migrations in production run prisma migrate deploy.
+== migrate deploy
+Prisma schema loaded from prisma\schema.prisma
+
+8 migrations found in prisma/migrations
+
+Applying migration `20261202120000_f12_appointment_booking`
+Applying migration `20261204120000_f13_login_throttle`
+
+The following migration(s) have been applied:
+
+migrations/
+      
+All migrations have been successfully applied.
+== provision counters
+Counter-only provisioning completed: { queuesScanned: 4, countersCreated: 0 }
+== migrate status after
+
+Database schema is up to date!
+The serving revision qms-00008-zft (7db98f2) still returned {"status":"ok","database":"ok","version":"7db98f2"} after the migration.
+
+## 2. Seed password rotation
+The previous qms-seed-password value had been posted in a partner repository comment, so it was rotated before the UAT hand-off.
+- gcloud secrets versions add qms-seed-password (version 2, 20 random characters); `npx tsx prisma/seed.ts` with NODE_ENV=production
+  and the new value through the Cloud SQL Auth Proxy (upsert: password hashes updated, lastQueueNumber kept).
+- Login on production: customer1, customer2, operator1, operator2 with version 2 -> 200; customer1 with version 1 -> 401.
+- gcloud secrets versions disable 1 --secret=qms-seed-password -> version 1 disabled, version 2 enabled.
+
+## 3. Persistence marker before the deploy (served by 7db98f2)
+2026-12-09T06:55:45.964Z marker join 201 77df6f33-a4b1-4e7e-a435-8667550c4602 #19 WAITING
+2026-12-09T06:55:46.052Z marker cancel 200 CANCELLED
+health {"status":"ok","database":"ok","version":"7db98f2"}
+
+## 4. Release
+- PR #95 sprint3-staging -> main, approved by @Khwanklao, merged 2026-12-09T07:37:17Z as c72651446bb4235d671216bb50690a40d2030550
+  (tree identical to sprint3-staging d34f1b5).
+- deploy.yml run 48253546197: success. Cloud Run service qms: latest ready revision qms-00009-tn7, traffic 100%.
+- /api/health: {"status":"ok","database":"ok","version":"c726514"}
+- Tag v3.0-rc1 -> c72651446bb4235d671216bb50690a40d2030550.
+
+## 5. Post-deploy journeys on production (c726514, qms-00009-tn7)
+### 5.1 Sprint 1 continuity, F-07 to F-11 (journeys.mjs, WITH_F11=1)
+PASS J1.1 customer1 joins OPEN queue :: 201 #20 WAITING prio=NORMAL counter=- noShow=0
+PASS J1.2 operator legacy Call Next calls that entry :: 200 #20 CALLED prio=NORMAL counter=- noShow=0
+PASS J1.3 start -> SERVING :: 200 #20 SERVING prio=NORMAL counter=- noShow=0
+PASS J1.4 complete -> COMPLETED :: 200 #20 COMPLETED prio=NORMAL counter=- noShow=0
+PASS J1.5 customer reads COMPLETED with timestamps :: 200 #20 COMPLETED prio=NORMAL counter=- noShow=0
+PASS J2.1 F-07 customer cancels WAITING entry :: 200 #21 CANCELLED prio=NORMAL counter=- noShow=0
+PASS J2.2 cancelled entry is never called (queue empty) :: 204
+PASS J3.1 F-08 mark CALLED as NO_SHOW :: 200 #22 NO_SHOW prio=NORMAL counter=- noShow=1
+PASS J3.2 F-08 recover -> WAITING :: 200 #22 WAITING prio=NORMAL counter=- noShow=1
+PASS J4.1 F-09 Call Next at Counter 1 calls recovered entry :: 200 #22 CALLED prio=NORMAL counter=Counter 1 noShow=1
+PASS J4.2 customer sees counter name :: 200 #22 CALLED prio=NORMAL counter=Counter 1 noShow=1
+PASS J4.3 recovered entry completes :: 200 #22 COMPLETED prio=NORMAL counter=Counter 1 noShow=1
+PASS J5.1 F-10 customer self-elevation rejected 403 :: 403 FORBIDDEN
+PASS J5.2 customer cannot call PATCH priority (403) :: 403
+PASS J5.3 operator sets later entry PRIORITY :: 200 #24 WAITING prio=PRIORITY counter=- noShow=0
+PASS J5.4 NORMAL customer aheadCount = 1 :: aheadCount=1
+PASS J5.5 Call Next serves PRIORITY entry first :: 200 #24 CALLED prio=PRIORITY counter=- noShow=0
+PASS J5.6 priority change on CALLED rejected 409 :: 409 INVALID_STATE_TRANSITION
+PASS J5.7 then the NORMAL entry is called :: 200 #23 CALLED prio=NORMAL counter=- noShow=0
+PASS J6.1 F-11 operator1 report for today :: 200 joined=6 completed=4 cancelled=2 wait.count=4
+PASS J6.2 F-11 customer denied :: 403
+PASS J6.3 F-11 unassigned operator2 denied :: 403
+PASS J6.4 F-11 range over 31 days rejected :: 400 INVALID_ARGUMENT
+PASS END no active entries left; history kept :: operator list total=19 active=0
+
+IDS {"e1":"bf8413f2-1dd0-45b3-8358-3815967a59c6","e2":"6931edce-35c8-4212-8b7d-276df2aa4265","e3":"f24c0885-8da7-4be2-b74c-82c274710e36","a":"edc4d0fc-4f4c-45f6-8198-48b216a48ca6","b":"f27ded65-0ad3-47cb-95cc-78ffb594af77"}
+SUMMARY 24/24 passed
+
+### 5.2 Persistence, F-12 and F-13 (f12f13.mjs)
+PASS J0 pre-deploy marker entry still readable :: 200 #19 CANCELLED
+PASS J7.1 operator1 creates slot :: 201 2026-12-12T02:00:00.000Z
+PASS J7.2 customer sees bookable slot with 2 places :: 200 remaining=2
+PASS J7.3 customer1 books :: 201 BOOKED
+PASS J7.4 second booking in same queue rejected :: 409 DUPLICATE_BOOKING
+PASS J7.5 check-in outside window rejected :: 409 CHECK_IN_WINDOW_CLOSED
+PASS J7.6 other customer cannot cancel (404) :: 404 RESOURCE_NOT_FOUND
+PASS J7.7 customer1 cancels :: 200 CANCELLED
+PASS J7.8 operator closes slot :: 200 CLOSED
+PASS J7.9 booking a closed slot rejected :: 409 SLOT_CLOSED
+PASS J7.10 customer denied operator slots (403) :: 403
+PASS J8 / NFR-09 headers, HSTS, no X-Powered-By :: csp=true hsts=max-age=15552000; includeSubDomains xpb=null
+PASS J8 /api/health NFR-09 headers, HSTS, no X-Powered-By :: csp=true hsts=max-age=15552000; includeSubDomains xpb=null
+PASS J8.throttle 5 x 401 then 429 with Retry-After :: 401,401,401,401,401,429 retry-after=900
+SUMMARY 14/14 passed
+
+### 5.3 Closed-queue guard (#66, BR-08)
+2026-12-09T08:28:39.977Z closed-queue join on prod: 409 QUEUE_NOT_AVAILABLE
+
+### 5.4 Browser check
+Chromium (Playwright) signed in as customer1 on production and opened /customer and /customer/appointments: zero
+Content-Security-Policy violations. The only console error was the expected 401 from the signed-out /api/auth/me probe.
+
+Result: 24/24 + 14/14 checks passed. Test data from these checks ends cancelled (entries, appointment) or closed (slot).
