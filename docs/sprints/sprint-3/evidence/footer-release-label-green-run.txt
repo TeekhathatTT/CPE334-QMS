@@ -1,0 +1,14 @@
+# GREEN: footer release label (issue #81). 2026-12-09T11:10:00Z. Fix: client/src/release.ts RELEASE_LABEL used by LoginPage, CustomerLayout, OperatorLayout.
+$ npx vitest run src/test/final-release-label.test.tsx  (client)
+ ✓ src/test/final-release-label.test.tsx (3 tests) 92ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+$ npx vitest run  (full client suite)
+ Test Files  13 passed (13)
+      Tests  177 passed (177)
+
+$ npx tsc --noEmit -p client/tsconfig.json
+exit 0
+$ npm run build --workspace=client
+✓ built in 1.68s

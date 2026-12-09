@@ -4,6 +4,7 @@ import { ApiError, homePathFor } from '../api/client';
 import { SESSION_EXPIRED_MESSAGE, useAuth } from '../auth/AuthContext';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { Spinner } from '../components/Spinner';
+import { RELEASE_LABEL } from '../release';
 
 export const INVALID_CREDENTIALS_TEXT = 'Invalid email or password.';
 const INVALID_INPUT_TEXT = 'Enter a valid email and password.';
@@ -162,7 +163,7 @@ export function LoginPage() {
         </form>
 
         <footer className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
-          QMS · Release v1.1
+          {RELEASE_LABEL}
         </footer>
       </div>
     </main>

@@ -2,14 +2,14 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.0 |
+| Version | 1.2 |
 | Date | 2026-12-09 |
 | Author | `@Khwanklao` |
 | Reviewer | `@TeekhathatTT` |
 | Partner UAT Team | **FeedbackLoop** (`Worapol360`, `aranedlek`) |
 | Governing Contract | [SRS](../../srs.md) v6.2 (`FR-23`–`FR-32`, `BR-24`–`BR-33`, `AC-56`–`AC-82`, esp. `AC-79`), [Sprint 3 STS](./tests.md) (`HARD-010`), [Sprint 3 UI Spec](./ui-spec.md) (v1.3), [Sprint 3 API Spec](./api-spec.md), [Change & Defect Register](../../change-register.md) |
-| Target Release | `v3.0` Cloud Run Production URL (`<BASE_URL>`) — **#66 (`DEF-66`) is re-tested directly on the deployed `v3.0` production URL only (`qms-bugbash` is not reopened).** |
-| Status | Ready for partner handoff upon `v3.0` deployment (`AC-79` remains open until FeedbackLoop submits sign-off and `#66` is closed) |
+| Target Release | Final release candidate `v3.0-rc1`: https://qms-1036193964355.asia-southeast1.run.app (commit `c726514`, Cloud Run revision `qms-00009-tn7`, deployed 2026-12-09). `v3.0` is planned to differ only in documentation. #66 (`DEF-66`) is re-confirmed directly on this production URL (`qms-bugbash` is not reopened). |
+| Status | Executed: FeedbackLoop ran all 16 cases on `v3.0-rc1` on 2026-12-09, 16/16 PASS, decision **ACCEPTED** (#84); see §9. Register: zero open Major or Critical (§6) |
 
 ---
 
@@ -17,9 +17,9 @@
 
 ### 1.1 Environment Verification (Before Starting)
 1. Confirm with the QMS team that Cloud SQL `qms-pg` is running (`ALWAYS` / `RUNNABLE`).
-2. Open `<BASE_URL>/api/health` in the browser and verify:
+2. Open `https://qms-1036193964355.asia-southeast1.run.app/api/health` in the browser and verify:
    ```json
-   { "status": "ok", "database": "ok", "version": "<COMMIT_SHA>" }
+   { "status": "ok", "database": "ok", "version": "c726514" }
    ```
 3. Record the **Commit SHA** (`version` from `/api/health`) and **Cloud Run revision** provided by the QMS team in your sign-off reply (Part D).
 
@@ -52,7 +52,7 @@ These cases carry forward the Sprint 1 Lab 6 suite (`origin/lab6-staging:docs/la
 - **Covers:** `AC-01`, `AC-06`–`AC-08`, `AC-10`–`AC-12`, `AC-14`, `AC-15`, `AC-24`, `AC-33`, `AC-42`, `AC-43`, `AC-54`, `AC-55`
 - **Preconditions:** General Inquiry Desk has no waiting or active entries; `customer1` has no active ticket in General Inquiry Desk.
 - **Steps:**
-  1. Window A (`customer1`): sign in at `<BASE_URL>/login`, open **Available Queues**, click **Join Queue** on **General Inquiry Desk**, then click **View details**. Record queue number **N**.
+  1. Window A (`customer1`): sign in at `https://qms-1036193964355.asia-southeast1.run.app/login`, open **Available Queues**, click **Join Queue** on **General Inquiry Desk**, then click **View details**. Record queue number **N**.
   2. Window B (`operator1`): sign in, click **Manage queue** on **General Inquiry Desk**. Confirm header links **Analytics** and **Slots**, summary counts (`Waiting · Active · No-show · Completed`), **Counters (2)** (`Counter 1`, `Counter 2`), and **Set Priority** on waiting row **N**.
   3. Window B: click **Call Next** on **Counter 1** (note **Mark no-show** appears on the `CALLED` card). Wait up to 15 s in Window A.
   4. Window B: click **Start Service** on entry **N**. Wait up to 15 s in Window A.
@@ -85,7 +85,7 @@ These cases carry forward the Sprint 1 Lab 6 suite (`origin/lab6-staging:docs/la
      (async () => { const csrf = decodeURIComponent((document.cookie.match(/(?:^|;\s*)qms_csrf=([^;]+)/) || [,''])[1]); const r = await fetch('/api/queues/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/entries', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrf } }); console.log(r.status, await r.json()); })();
      ```
   3. Reload **My Active Tickets**.
-  4. *(F-12 check)* Navigate to `<BASE_URL>/customer/queues/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/book`.
+  4. *(F-12 check)* Navigate to `https://qms-1036193964355.asia-southeast1.run.app/customer/queues/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/book`.
 - **Expected Results:**
   - Step 1: `"Specialized Consultation"` is not listed on **Available Queues**.
   - Step 2: Console prints `409` with `error.code === "QUEUE_NOT_AVAILABLE"` and a `requestId` (no stack trace or SQL).
@@ -110,10 +110,10 @@ These cases carry forward the Sprint 1 Lab 6 suite (`origin/lab6-staging:docs/la
 ### `UAT-05` — Customer cannot access operator screens or another customer's ticket (`BR-07`)
 - **Covers:** `AC-03`, `AC-05`, `AC-10`
 - **Steps:**
-  1. Window A (`customer1`): open **My Active Tickets → View details** on any ticket and copy the URL `<BASE_URL>/customer/entries/<id>`.
-  2. Window A (`customer1`): visit `<BASE_URL>/operator` and `<BASE_URL>/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`.
-  3. Window B (`customer2`): paste `<BASE_URL>/customer/entries/<id>` copied in Step 1.
-  4. Window B: **Logout**, sign in as `operator1`, and visit `<BASE_URL>/customer`.
+  1. Window A (`customer1`): open **My Active Tickets → View details** on any ticket and copy the URL `https://qms-1036193964355.asia-southeast1.run.app/customer/entries/<id>`.
+  2. Window A (`customer1`): visit `https://qms-1036193964355.asia-southeast1.run.app/operator` and `https://qms-1036193964355.asia-southeast1.run.app/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`.
+  3. Window B (`customer2`): paste `https://qms-1036193964355.asia-southeast1.run.app/customer/entries/<id>` copied in Step 1.
+  4. Window B: **Logout**, sign in as `operator1`, and visit `https://qms-1036193964355.asia-southeast1.run.app/customer`.
 - **Expected Results:**
   - Step 2: `customer1` is redirected to `/customer` (no operator buttons or queue data).
   - Step 3: `customer2` sees `"We couldn't find that queue entry."` (zero data leakage).
@@ -123,7 +123,7 @@ These cases carry forward the Sprint 1 Lab 6 suite (`origin/lab6-staging:docs/la
 - **Covers:** `AC-04`, `AC-05`
 - **Steps:**
   1. Sign in as `operator2` and inspect `/operator`.
-  2. Navigate directly to `<BASE_URL>/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`.
+  2. Navigate directly to `https://qms-1036193964355.asia-southeast1.run.app/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`.
 - **Expected Results:**
   - Step 1 shows `"You have no assigned service queues."` with no **Manage queue** link.
   - Step 2 shows `"You do not have permission to manage this queue."` with no counters, entries, or actions.
@@ -146,11 +146,11 @@ These cases carry forward the Sprint 1 Lab 6 suite (`origin/lab6-staging:docs/la
 ### `UAT-08` — Auth parity, logout, `F-13` login throttling & HTTP security headers (`FR-01`, `FR-31`, `NFR-09`, `NFR-10`)
 - **Covers:** `AC-01`–`AC-03`, `AC-73`, `AC-75`
 - **Steps:**
-  1. Signed out, visit `<BASE_URL>/customer` → verify redirect to `/login`. Submit with both fields empty.
+  1. Signed out, visit `https://qms-1036193964355.asia-southeast1.run.app/customer` → verify redirect to `/login`. Submit with both fields empty.
   2. Attempt **1** wrong password (`wrong-password-uat`) for `customer1`, then **1** wrong password for `nobody-uat@example.invalid`.
-  3. Sign in as `customer1` with the valid password, click **Logout**, then revisit `<BASE_URL>/customer`.
+  3. Sign in as `customer1` with the valid password, click **Logout**, then revisit `https://qms-1036193964355.asia-southeast1.run.app/customer`.
   4. **F-13 Login throttling (use throwaway email only — do not lock out seeded accounts):** Submit 6 consecutive wrong-password logins for `throttle-uat@example.invalid`.
-  5. **F-13 Security headers:** Open DevTools Network tab on `GET <BASE_URL>/api/health` and inspect response headers.
+  5. **F-13 Security headers:** Open DevTools Network tab on `GET https://qms-1036193964355.asia-southeast1.run.app/api/health` and inspect response headers.
 - **Expected Results:**
   - Step 1: `"Email is required."` and `"Password is required."`
   - Step 2: Both attempts show identical `"Invalid email or password."` (no account enumeration).
@@ -199,7 +199,7 @@ These cases carry forward the Sprint 1 Lab 6 suite (`origin/lab6-staging:docs/la
 ### `UAT-F11-03` — Forbidden role & unassigned operator access
 - **Dimension:** Forbidden role / ownership (`AC-60`)
 - **Steps:**
-  1. As `customer1`, navigate to `<BASE_URL>/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/analytics`, then run in DevTools Console:
+  1. As `customer1`, navigate to `https://qms-1036193964355.asia-southeast1.run.app/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/analytics`, then run in DevTools Console:
      ```js
      (async () => { const r = await fetch('/api/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/analytics?from=2026-12-01&to=2026-12-07', { credentials: 'same-origin' }); console.log(r.status, await r.json()); })();
      ```
@@ -268,15 +268,15 @@ These cases carry forward the Sprint 1 Lab 6 suite (`origin/lab6-staging:docs/la
 - **Dimension:** Forbidden role / ownership (`AC-63`, `AC-68`, `AC-69`)
 - **Preconditions:** `customer1` has 1 active `BOOKED` appointment (copy its UUID via the snippet in Step 4a below).
 - **Steps:**
-  1. **Customer on operator slots (`customer1`):** Navigate to `<BASE_URL>/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/slots`, then run in DevTools Console:
+  1. **Customer on operator slots (`customer1`):** Navigate to `https://qms-1036193964355.asia-southeast1.run.app/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/slots`, then run in DevTools Console:
      ```js
      (async () => { const csrf = decodeURIComponent((document.cookie.match(/(?:^|;\s*)qms_csrf=([^;]+)/) || [,''])[1]); const g = await fetch('/api/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/slots?date=2026-12-20', { credentials: 'same-origin' }); console.log('GET slots:', g.status, await g.json()); const p = await fetch('/api/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/slots', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ startsAt: '2026-12-20T03:00:00.000Z', durationMinutes: 30, capacity: 2 }) }); console.log('POST slots:', p.status, await p.json()); })();
      ```
-  2. **Unassigned operator (`operator2`):** Navigate to `<BASE_URL>/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/slots` and run in DevTools Console:
+  2. **Unassigned operator (`operator2`):** Navigate to `https://qms-1036193964355.asia-southeast1.run.app/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/slots` and run in DevTools Console:
      ```js
      (async () => { const r = await fetch('/api/operator/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/slots?date=2026-12-20', { credentials: 'same-origin' }); console.log(r.status, await r.json()); })();
      ```
-  3. **Operator on customer booking (`operator1`):** Navigate to `<BASE_URL>/customer/appointments` and `<BASE_URL>/customer/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/book`.
+  3. **Operator on customer booking (`operator1`):** Navigate to `https://qms-1036193964355.asia-southeast1.run.app/customer/appointments` and `https://qms-1036193964355.asia-southeast1.run.app/customer/queues/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/book`.
   4. **Cross-customer ownership (`customer2` targeting `customer1`'s appointment):**
      - (a) In Window A (`customer1`), print `customer1`'s `BOOKED` appointment ID:
        ```js
@@ -314,7 +314,7 @@ FeedbackLoop can copy and paste this template directly as a reply on our Final U
 
 - **Tester:** <Name / GitHub handle(s)>
 - **Date:** <YYYY-MM-DD (Asia/Bangkok)>
-- **Version:** Commit SHA `<COMMIT_SHA>` · Cloud Run revision `<REVISION_NAME>` (verified via `GET /api/health`)
+- **Version:** Commit SHA `c726514` · Cloud Run revision `qms-00009-tn7` (verified via `GET /api/health`)
 - **Browser(s) & Viewport(s):** <e.g., Chrome 131 on 1280 px & 360 px>
 
 ### Case Results
@@ -358,9 +358,10 @@ Allowed `Triage` values: `accepted defect` | `duplicate` | `not-defect` | `enhan
 | ID | Severity | Triage | Affected behavior | Fix version | Re-test result | Open blockers |
 |---|---|---|---|---|---|---|
 | `UATF-01` | Minor (Ops Incident) | `not-defect` | `GET /api/health` returned `database: unavailable` and login returned `500` during initial Lab 6 test because Cloud SQL `qms-pg` had been stopped to save credit | Ops action 2026-11-25 (`qms-pg` set to `ALWAYS`; documented in [deployment.md](../../labs/lab-05/deployment.md) §9.6, §13.4) | **PASS** (re-tested 2026-11-26 on `e304cd9`) | None |
-| `UATF-02` | Minor | `accepted defect` | Lab 6 `UAT-07` Parts 2–3 assumed local Docker/server restart instead of Cloud Run (`BLOCKED` during Lab 6) | Final UAT Pack (`docs/sprints/sprint-3/final-uat.md`, `v3.0` Cloud Run persistence steps) | *Pending partner re-test (`UAT-07`)* | None (persistence independently verified in C-05 & RC1; awaiting FeedbackLoop sign-off) |
-| `DEF-66` (#66) | Major | `accepted defect` | `CLOSED` queue (`Specialized Consultation`) accepted direct join requests instead of `409 QUEUE_NOT_AVAILABLE` (`BR-08`) on `sprint1-staging` / `qms-bugbash` (`main` never affected) | `9a717e2` / PR #69 (`1afadd3`) on `sprint1-staging`; verified intact on `v3.0` (`main`) | *Pending partner re-test (`UAT-03` directly on deployed `v3.0` production URL)* | **Blocks `AC-79` (`HARD-010`)** until FeedbackLoop confirms `PASS` on `v3.0` and closes `#66` |
-| `<NEW-ID if any>` | `<Critical / Major / Minor>` | `<accepted defect / duplicate / not-defect / enhancement>` | `<Observed behavior & case ID>` | `<Commit SHA / Revision>` | `<PASS / FAIL / Pending>` | `<None / Blocker description>` |
+| `UATF-02` | Minor | `accepted defect` | Lab 6 `UAT-07` Parts 2–3 assumed local Docker/server restart instead of Cloud Run (`BLOCKED` during Lab 6) | Final UAT Pack (`docs/sprints/sprint-3/final-uat.md`, `v3.0` Cloud Run persistence steps) | **PASS**: `UAT-07` Part 1 and Part 2 passed on `v3.0-rc1` (2026-12-09, FeedbackLoop); entry 30 stayed `WAITING` across the Cloud Run restart `qms-00009-tn7` → `qms-00010-s92` | None |
+| `DEF-66` (#66) | Major | `accepted defect` | `CLOSED` queue (`Specialized Consultation`) accepted direct join requests instead of `409 QUEUE_NOT_AVAILABLE` (`BR-08`) on `sprint1-staging` / `qms-bugbash` | `9a717e2` / PR #69 (`1afadd3`) on `sprint1-staging`; the guard is present on `v3.0-rc1` (`c726514`): production returned `409 QUEUE_NOT_AVAILABLE` in the post-deploy check | **PASS**: closed by @Worapol360 on 2026-11-28 after the bug-bash re-test; re-confirmed by FeedbackLoop with `UAT-03` on `v3.0-rc1` (2026-12-09): direct join `409 QUEUE_NOT_AVAILABLE` | None |
+| — | — | — | No new defect was reported in the final UAT (16/16 PASS, decision ACCEPTED) | — | — | None |
+| `QMS-F01` | Minor | `accepted defect` | Team-found, not reported by the partner: the login page and the customer and operator footers showed "QMS · Release v1.1" on `v3.0-rc1` (visible in the partner's UAT screenshots) | PR #98: shared `RELEASE_LABEL` = "QMS · Release v3.0" (RED 0/3 → GREEN 3/3, client 177/177); ships in `v3.0` | Pending: verify on the `v3.0` deploy | None (text only) |
 
 ---
 
@@ -370,7 +371,7 @@ Record here if **FeedbackLoop** asks the QMS team to re-test their final release
 
 | Date | Partner Repo / Version | Scope Checked | Findings / Issues Filed | Our Decision |
 |---|---|---|---|---|
-| *TBD* | `<partner-repo / commit SHA / URL>` | `<Lab 6 defect re-tests + final sprint features>` | `<None / issue links>` | `<Pending / ACCEPTED / ACCEPTED WITH MINOR NOTES / REJECTED>` |
+| 2026-12-09 | — | Not requested: FeedbackLoop has not asked the QMS team to re-test their final build as of 2026-12-09 | — | — |
 
 ---
 
@@ -379,3 +380,49 @@ Record here if **FeedbackLoop** asks the QMS team to re-test their final release
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
 | 1.0 | 2026-12-09 | `@Khwanklao` | `@TeekhathatTT` | Initial Final Independent UAT Re-test Package for `AC-79` (`HARD-010`, Final Handout Part D): updates Lab 6 `UAT-01`–`UAT-08` for Sprint 2/3 & Cloud Run (`UATF-02`), scopes `#66` (`DEF-66`) re-test to the deployed `v3.0` production URL, adds F-11 and F-12 UAT cases across all four dimensions with DevTools `fetch(...)` one-liners, and adds the FeedbackLoop sign-off template, Final Defect Register, and reciprocal re-test table. |
+| 1.1 | 2026-12-09 | `@TeekhathatTT` | `@Khwanklao` | Fills the build after the `v3.0-rc1` deploy (#81): `<BASE_URL>` (18 places), `<COMMIT_SHA>` and `<REVISION_NAME>` now name https://qms-1036193964355.asia-southeast1.run.app, `c726514` and `qms-00009-tn7`. Target Release was: "`v3.0` Cloud Run Production URL (`<BASE_URL>`) — **#66 (`DEF-66`) is re-tested directly on the deployed `v3.0` production URL only (`qms-bugbash` is not reopened).**". Status was: "Ready for partner handoff upon `v3.0` deployment (`AC-79` remains open until FeedbackLoop submits sign-off and `#66` is closed)". `DEF-66` row: #66 was already closed on 2026-11-28 after FeedbackLoop's PASS on `qms-bugbash`, so the row no longer blocks `AC-79`. It was: "| `DEF-66` (#66) | Major | `accepted defect` | `CLOSED` queue (`Specialized Consultation`) accepted direct join requests instead of `409 QUEUE_NOT_AVAILABLE` (`BR-08`) on `sprint1-staging` / `qms-bugbash` (`main` never affected) | `9a717e2` / PR #69 (`1afadd3`) on `sprint1-staging`; verified intact on `v3.0` (`main`) | *Pending partner re-test (`UAT-03` directly on deployed `v3.0` production URL)* | **Blocks `AC-79` (`HARD-010`)** until FeedbackLoop confirms `PASS` on `v3.0` and closes `#66` |" |
+| 1.2 | 2026-12-09 | `@TeekhathatTT` | `@Khwanklao` | Adds §9 with FeedbackLoop's results (16/16 PASS, decision ACCEPTED) and the coverage notes. Fills the register: `UATF-02` and `DEF-66` re-test results were "*Pending partner re-test (`UAT-07`)*" and "*Pending partner re-test (`UAT-03` directly on deployed `v3.0` production URL)*"; the new-defect placeholder row and the Part F "*TBD*" row are replaced. Previous rows: `| `UATF-02` | Minor | `accepted defect` | Lab 6 `UAT-07` Parts 2–3 assumed local Docker/server restart instead of Cloud Run (`BLOCKED` during Lab 6) | Final UAT Pack (`docs/sprints/sprint-3/final-uat.md`, `v3.0` Cloud Run persistence steps) | *Pending partner re-test (`UAT-07`)* | None (persistence independently verified in C-05 & RC1; awaiting FeedbackLoop sign-off) |` / `| `DEF-66` (#66) | Major | `accepted defect` | `CLOSED` queue (`Specialized Consultation`) accepted direct join requests instead of `409 QUEUE_NOT_AVAILABLE` (`BR-08`) on `sprint1-staging` / `qms-bugbash` | `9a717e2` / PR #69 (`1afadd3`) on `sprint1-staging`; the guard is present on `v3.0-rc1` (`c726514`): production returned `409 QUEUE_NOT_AVAILABLE` in the post-deploy check | **PASS**: re-tested by FeedbackLoop on `qms-bugbash` (`85653bf`) and #66 closed by @Worapol360 on 2026-11-28; re-confirmation on `v3.0-rc1` via `UAT-03` pending | None |` / `| `<NEW-ID if any>` | `<Critical / Major / Minor>` | `<accepted defect / duplicate / not-defect / enhancement>` | `<Observed behavior & case ID>` | `<Commit SHA / Revision>` | `<PASS / FAIL / Pending>` | `<None / Blocker description>` |` / `| *TBD* | `<partner-repo / commit SHA / URL>` | `<Lab 6 defect re-tests + final sprint features>` | `<None / issue links>` | `<Pending / ACCEPTED / ACCEPTED WITH MINOR NOTES / REJECTED>` |` Adds register row `QMS-F01` (stale footer release label, team-found, PR #98). Header: Version was "1.0" (not bumped in 1.1) and Status was "Handed off to FeedbackLoop on `v3.0-rc1` (`AC-79` remains open until FeedbackLoop posts results and a decision on #84 and the register below shows zero open Major or Critical defects)". §9 sits after §8. |
+
+## 9. Execution Results (FeedbackLoop, 2026-12-09)
+
+| Field | Value |
+|---|---|
+| Testers | FeedbackLoop (`@Worapol360`; team members `Worapol360`, `aranedlek`) |
+| Date | 2026-12-09 |
+| Build | `v3.0-rc1`, commit `c726514`, Cloud Run revision `qms-00009-tn7`; restarted to `qms-00010-s92` (same image) for `UAT-07` Part 2 |
+| Recorded on | Issue #84: hand-off, restart notice, results for Part A and `UAT-F11-01`/`02`, then results for the remaining six cases and the decision |
+| Evidence | 53 screenshots sent by FeedbackLoop (42 in the first set, including the `/api/health` check, and 11 in the second), kept by the team for the final PDF (#86); not committed because they are partner files |
+| **Decision** | **ACCEPTED** (recorded by `@Worapol360` on #84) |
+
+| Case | Result | Partner's recorded observation |
+|---|---|---|
+| UAT-01 | PASS | Queue 25: `Waiting` → `Called` → `In service` → `Completed` |
+| UAT-02 | PASS | Duplicate join refused on queue 26; one active ticket; cleaned up |
+| UAT-03 | PASS | Closed queue hidden; direct join `409 QUEUE_NOT_AVAILABLE`; booking page unavailable (`DEF-66`) |
+| UAT-04 | PASS | FIFO for queues 27 and 28; empty-queue Call Next `409` with the no-waiting message |
+| UAT-05 | PASS | Role and ticket ownership guards on customer and operator routes |
+| UAT-06 | PASS | Unassigned `operator2` blocked with the permission message |
+| UAT-07 | PASS | History kept across reload and re-login; entry 30 `Waiting` kept across the Cloud Run restart (`UATF-02`) |
+| UAT-08 | PASS | Validation, login error parity, signed-out redirect, `429` on `throttle-uat@example.invalid`, security headers on `/api/health` |
+| UAT-F11-01 | PASS | 7-day, single-day and empty-range reports; 360 px layout |
+| UAT-F11-02 | PASS | Reversed range, over-31-day range; `403` for the unassigned operator |
+| UAT-F11-03 | PASS | Summary figures match the daily rows (Asia/Bangkok); `—` for days with no activity |
+| UAT-F11-04 | PASS | Report data unchanged after a page reload |
+| UAT-F12-01 | PASS | Operator created a slot for 2026-12-10; customer booked it; remaining capacity updated; booking under My appointments as `Booked` |
+| UAT-F12-02 | PASS | Second booking in the same queue blocked ("You already have an appointment for this queue."); a date without slots shows "No times are available on this date." |
+| UAT-F12-03 | PASS | Customer cancelled; booking under Past and cancelled; operator slot shows `0 of 4 booked` with the cancelled entry |
+| UAT-F12-04 | PASS | `operator2` blocked from the slots page; slot creation enforces ≥ 60 minutes ahead, 15–120 minute duration and 1–20 capacity |
+
+### 9.1 Coverage notes (scope executed vs. the written steps)
+All 16 case IDs were executed and passed, but for six cases the partner's recorded steps differ from the steps written in §3–§4. This is recorded here, not hidden; nothing below was reported as a failure.
+
+| Case | Written steps not shown in the partner's record | Covered elsewhere (team verification, not partner acceptance) |
+|---|---|---|
+| UAT-F11-03 | Customer `403` and signed-out `401` on the analytics API (the partner checked summary vs. daily rows instead; the unassigned-operator `403` is in UAT-F11-02) | ANALYTICS tests in `tests.md` §5.1; post-deploy J6.2 (customer `403`) and J6.3 (`operator2` `403`) |
+| UAT-F11-04 | Logout and sign-in again before re-reading the report | ANALYTICS tests in `tests.md` §5.1 |
+| UAT-F12-02 | Duplicate slot, full slot, closed-slot race, check-in outside the window (slot bounds are in UAT-F12-04) | APPT tests in `tests.md` §5.2; post-deploy J7.5 (`CHECK_IN_WINDOW_CLOSED`) and J7.9 (`SLOT_CLOSED`) |
+| UAT-F12-03 | Customer on operator slots (`403`), operator on customer pages, cross-customer cancel/check-in (`404`) (the partner tested a cancellation instead) | APPT tests in `tests.md` §5.2; post-deploy J7.6 (cross-customer `404`) and J7.10 (customer `403`) |
+| UAT-F12-04 | Slot and booking still shown after reload and logout/login (the partner tested `operator2` and slot validation instead) | APPT tests in `tests.md` §5.2; post-deploy J0 (persistence across the deploy) |
+| UAT-F12-01 | Rebook after cancel, close slot with an existing booking | APPT tests in `tests.md` §5.2; post-deploy J7.7–J7.8 |
+
+Post-deploy checks: [evidence/v3.0-rc1-postdeploy.txt](./evidence/v3.0-rc1-postdeploy.txt).
