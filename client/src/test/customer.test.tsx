@@ -66,12 +66,15 @@ describe('Available Queues', () => {
   });
 
   it('shows a loading state, then a neutral empty state', async () => {
-    let resolve!: (response: Response) => void;
-    mockCustomer({ 'GET /api/queues': () => new Promise<Response>((r) => (resolve = r)) });
+    // The gate exists before render, so release() is defined even if the loading text appears
+    // before fetch is called (the old per-call resolve was sometimes still unset on slow CI runners).
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    mockCustomer({ 'GET /api/queues': () => gate.then(() => queuesResponse([])) });
     renderApp('/customer');
 
     expect(await screen.findByText('Loading queues...')).toBeInTheDocument();
-    await act(async () => resolve(queuesResponse([])));
+    await act(async () => release());
     expect(await screen.findByText('No queues are open right now.')).toBeInTheDocument();
   });
 
