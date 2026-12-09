@@ -10,6 +10,8 @@
 | 1.5 | 2026-12-04 | @Khwanklao | HARD-001, HARD-002, HARD-004, HARD-005 and HARD-006 executed (issue #82): results in §5.5. |
 | 1.6 | 2026-12-05 | @Khwanklao | HARD-003, HARD-007 and HARD-008 executed (issue #83): results in §5.6. |
 | 1.7 | 2026-12-09 | @TeekhathatTT | HARD-010 executed by FeedbackLoop (issue #84): results in §5.7. |
+| 1.8 | 2026-12-09 | @TeekhathatTT | PERF-S3-002 executed: results in §5.8. |
+| 1.9 | 2026-12-09 | @TeekhathatTT | HARD-009 run on the final release-candidate commit (issue #81): results in §5.9. |
 
 ## 1. Conventions
 
@@ -285,6 +287,54 @@ Disclosures:
 |---|---|
 | HARD-010 | passed (2026-12-09): FeedbackLoop ran the final UAT pack on `v3.0-rc1` (`c726514`, `qms-00009-tn7`, restarted to `qms-00010-s92` for UAT-07): 16/16 PASS, decision **ACCEPTED**, recorded on #84. #66 was closed on 2026-11-28 after the partner re-test and re-confirmed by UAT-03. Defect register: zero open Major or Critical. Details and coverage notes: [final-uat.md §6, §9](./final-uat.md) |
 
+### 5.8 Execution results (PERF-S3-002, F-12 performance, before the release #81)
+
+Script `server/tests/nfr/perf-s3-002-appointments.ts` (`npm run test:perf:f12 --workspace=server`), added in `a140180`. Same method as PERF-001 and PERF-S3-001: the real Express app on a local port, sequential HTTP requests with real cookies and CSRF, 100 timed requests per operation (reads also have 5 untimed warm-ups). Dataset: 1,000 appointments in the OPEN queue (800 `BOOKED` and 100 `CANCELLED` on 50 slots tomorrow; 100 `BOOKED` on 10 slots starting 5–14 minutes after setup, one check-in each). Every response is checked.
+
+| Operation | Kind | p50 ms | p95 ms | Target p95 | Result |
+|---|---|---|---|---|---|
+| `GET /api/me/appointments` (100 rows) | read | 11.6 | 15.1 | ≤ 500 ms | PASS |
+| `GET /api/queues/:id/slots?date` (50 slots) | read | 8.9 | 10.5 | ≤ 500 ms | PASS |
+| `GET /api/operator/queues/:id/appointments?date` (900+ rows) | read | 51.3 | 69.5 | ≤ 500 ms | PASS |
+| `POST /api/slots/:slotId/appointments` (book) | mutation | 13.1 | 17.8 | ≤ 1,000 ms | PASS |
+| `POST /api/me/appointments/:id/cancel` | mutation | 10.6 | 15.3 | ≤ 1,000 ms | PASS |
+| `POST /api/me/appointments/:id/check-in` | mutation | 14.7 | 18.9 | ≤ 1,000 ms | PASS |
+
+| ID | Result |
+|---|---|
+| PERF-S3-002 | passed (`a140180`, 2026-12-09, local Docker PostgreSQL 16); raw output [evidence/perf-s3-002.txt](./evidence/perf-s3-002.txt). The "planned" rows in §5.2 and §5.3 are kept as written; this row supersedes them. |
+
+Disclosures:
+- The script was written after F-12 was built; it is a measurement, not a TDD step.
+- The numbers are from one local machine (host line in the evidence file), like the other `PERF-*` results. AC-78 asks for all `PERF-*` scripts on the release candidate; that full run is recorded separately for #81/#85.
+
+### 5.9 Execution results (HARD-009, final release-candidate run, issue #81)
+
+Commit `14a6fac` (`origin/sprint3-staging` after PR #100; the code that `v3.0` will ship). Local Docker PostgreSQL 16 (`qms_test_db`), 2026-12-09. Raw output: [evidence/v3.0-final-run.txt](./evidence/v3.0-final-run.txt).
+
+| Step | Result |
+|---|---|
+| Build (server + client) | pass |
+| Server (Vitest) | 397/397 (27 files) |
+| Client (Vitest + RTL) | 177/177 (13 files) |
+| E2E, Chromium + Firefox + WebKit | 114/114, 0 flaky, 0 skipped |
+| `PERF-001` | 11/11 operations PASS (worst read p95 42.4 ms, worst mutation p95 76.7 ms) |
+| `PERF-S2-001` (F-07) | 5/5 PASS |
+| `PERF-S2-002` (F-08) | 4/4 PASS |
+| `PERF-S2-003` (F-09) | 5/5 PASS |
+| `PERF-S2-004` (F-10) | 4/4 PASS |
+| `PERF-S3-001` (F-11) | 1/1 PASS (p95 20.4 ms) |
+| `PERF-S3-002` (F-12) | 6/6 PASS (worst read p95 62.8 ms, worst mutation p95 15.6 ms) |
+
+| ID | Result |
+|---|---|
+| HARD-009 | passed on `14a6fac` (all suites and all 7 `PERF-*` scripts, zero failures or skips). The `v3.0` tag is set after the release PR (#81); any later commit before the tag is docs-only, and the release record will show that the code tree matches `14a6fac`. |
+
+Disclosures:
+- The server log shows one `[Unhandled Error] PrismaClientKnownRequestError` under `queue-registration.test.ts`. That test forces the entry insert to fail on purpose to check the rollback; it passes, and the same log line is in earlier runs (`rc1-regression-run.txt`, `f12-green-run.txt`).
+- The run rewrites the older evidence files (E2E screenshots, `perf-*.txt` in earlier sprints); those were restored, and only the combined log is added here.
+- Local machine paths in the log are replaced with `<repo>`.
+
 ## 6. Revision history
 
 | Version | Date | Section | Previous text | Change |
@@ -297,3 +347,5 @@ Disclosures:
 | 1.5 | 2026-12-04 | §5.5, header | — | Adds §5.5 with the issue #82 F-13 security headers and login throttling results (HARD-001, HARD-002, HARD-004, HARD-005, HARD-006). |
 | 1.6 | 2026-12-05 | §5.6, header | — | Adds §5.6 with the issue #83 F-13 access log, axe accessibility scan, and three-browser E2E results (HARD-003, HARD-007, HARD-008) and disclosures. |
 | 1.7 | 2026-12-09 | §5.7, header | — | Adds §5.7 with the HARD-010 result (issue #84). |
+| 1.8 | 2026-12-09 | §5.8, header | — | Adds §5.8 with the PERF-S3-002 result. The "planned" PERF-S3-002 rows in §5.2 and §5.3 are kept. |
+| 1.9 | 2026-12-09 | §5.9, header | — | Adds §5.9 with the HARD-009 final release-candidate run on `14a6fac`. |
