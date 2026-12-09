@@ -20,6 +20,7 @@
 | 6.0 | 2026-11-28 | @TeekhathatTT (review: @Khwanklao, pending) | Sprint 3 contracts v1.0 (issue #44) for F-11 Operational analytics, F-12 Advance appointment booking and F-13 Product hardening and launch readiness. Adds §1.5, FR-23–FR-32, BR-24–BR-33, NFR-09–NFR-13, AC-56–AC-82 (§10.4–§10.6), error codes `SLOT_FULL`, `SLOT_CLOSED`, `DUPLICATE_SLOT`, `DUPLICATE_BOOKING`, `BOOKING_WINDOW_CLOSED`, `CHECK_IN_WINDOW_CLOSED` and `RATE_LIMITED`, and new rows in §3, §7 and §9. BR-21 gets a rev. 6.0 note: the system, not the customer, sets `PRIORITY` on appointment check-in. The old text is kept in §11 Revision history. |
 | 6.1 | 2026-11-28 | @Khwanklao (review: @TeekhathatTT) | Deliverable 2 baseline sync to Release Candidate `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, PR #75): records approval/release statuses for Sprint 2 (`v2.0`, `096ab1f`, `qms-00007-vf8`) and Sprint 3 F-11 (`v2.1-rc1`, `7db98f2`, `qms-00008-zft`), adds `AC-45` to `FR-16` in §4 (matching rev. 4.5 / §10.1), and links `change-register.md` in §9. No requirement semantics changed; F-12 (`AC-63`–`AC-72`) and F-13 (`AC-73`–`AC-82`) remain approved contract-only scope due 13 Dec. Also records that the rev. 6.0 contracts were approved by `@Khwanklao` in PR #73 (`fba2e2f`). The 6.0 row above is kept as written ("review: @Khwanklao, pending"). Replaced text is quoted in the appendix at the end of this document. |
 | 6.2 | 2026-12-03 | @TeekhathatTT (review: @Khwanklao) | F-12 implementation alignment (issues #78, #79; PR #88 review): adds a rev. 6.2 note to BR-29 that defines when an appointment stops counting for the per-queue duplicate rule, matching feature SDS F-12 v1.1 D-7. No other requirement changes; the BR-29 text itself is kept as written. |
+| 6.3 | 2026-12-09 | @Khwanklao (review: @TeekhathatTT) | Final Part C sync to Release Candidate `v3.0-rc1` (`c726514`, Cloud Run revision `qms-00009-tn7` / restarted `qms-00010-s92`, PR #95) and final release-candidate code commit `14a6fac` (`sprint3-staging` PR #96–#101 `849efd5`; issue #85): updates §1.5, §9, §10.5, and §10.6 release/verification status notes for `F-01`–`F-13`, records approved changes (`CR-51` / Lab 7 `BR-06`, F-08 rev. 4.5 `AC-45`, F-09 rev. 4.1–4.3, F-10 rev. 5.1, F-12 rev. 6.2 `BR-29` note, `DEF-66` closed & re-confirmed, `QMS-F01` footer label fix in PR #98), records `PERF-S3-002` PASS (PR #100) and `AC-78` / `HARD-009` PASS on `14a6fac` (PR #101: 397/397 server, 177/177 client, 114/114 3-browser E2E, 7/7 `PERF-*` [36/36 ops]), and records FeedbackLoop independent UAT `ACCEPTED` (16/16 PASS, #84). Explicitly notes remaining post-release items `AC-80` (`pending: verified on the v3.0 deploy (#81)`) and `AC-82` (`pending: clean checkout on v3.0 (#80)`). No requirement semantics changed for `FR-01`–`FR-32`, `BR-01`–`BR-33`, `NFR-01`–`NFR-13`, or `AC-01`–`AC-82`. Replaced §1.5 lines are quoted verbatim in the rev. 6.3 appendix. |
 
 ## 1. Purpose and Scope
 
@@ -117,7 +118,7 @@ Feature design: [features/sprint-2-f10-priority-queue-policy.md](./features/spri
 
 ### 1.5 Sprint 3 additions (rev. 6.0)
 
-**F-11 Operational analytics (issue #44; implemented, verified, and deployed in `v2.1-rc1` / `7db98f2` / `qms-00008-zft` — rev. 6.1 sync; original rev. 6.0 text: "to be implemented test-first for the 29 November checkpoint after this contract is approved").** It adds:
+**F-11 Operational analytics (issue #44; released in `v2.1-rc1` `7db98f2` / `qms-00008-zft`, carried and partner-accepted in `v3.0-rc1` `c726514` / `qms-00009-tn7`, `UAT-F11-01`–`04` PASS — rev. 6.3 sync).** It adds:
 - A read-only operator report for one assigned queue over an inclusive date range (`GET /api/operator/queues/{queueId}/analytics?from=YYYY-MM-DD&to=YYYY-MM-DD`). Dates are interpreted in `Asia/Bangkok` (UTC+07:00) and the range is at most 31 days.
 - Metrics computed from the lifecycle timestamps the system already keeps (BR-11, FR-13):
   - **volumes** by current status of the entries that joined in the range
@@ -128,12 +129,12 @@ Feature design: [features/sprint-2-f10-priority-queue-policy.md](./features/spri
 
 There is no schema change. Customers and operators who are not assigned to the queue are denied.
 
-**F-12 Advance appointment booking (contract only at the checkpoint; implementation due 13 December).** It adds:
+**F-12 Advance appointment booking (issues #44, #78, #79, #81; implemented, verified locally in PR #88/#89/#100 including `PERF-S3-002` 6/6 PASS, deployed and partner-accepted in `v3.0-rc1` `c726514` / `qms-00009-tn7`, `UAT-F12-01`–`04` & post-deploy J7.1–J7.10 PASS — rev. 6.3 sync).** It adds:
 - Appointment slots per queue (start, end, capacity), created and closed by an assigned operator.
 - Customer booking of a slot inside a booking window (at least 60 minutes and at most 14 days ahead), owner-only cancellation before the slot starts, and owner-only check-in (from 15 minutes before to 15 minutes after the slot start). Check-in creates a `WAITING` queue entry with system-assigned `PRIORITY`.
 - Capacity and double-booking prevention enforced in PostgreSQL transactions with row locks and a partial unique index.
 
-**F-13 Product hardening and launch readiness (contract only at the checkpoint; implementation due 13 December).** It adds:
+**F-13 Product hardening and launch readiness (issues #44, #80–#84; implemented and verified for `AC-73`–`AC-79` and `AC-81` on `v3.0-rc1` `c726514` and final RC `14a6fac` PR #101, FeedbackLoop UAT `ACCEPTED` 16/16 PASS with `#66` closed and zero open Major/Critical defects; `AC-80` is `pending: verified on the v3.0 deploy (#81)` and `AC-82` is `pending: clean checkout on v3.0 (#80)` — rev. 6.3 sync).** It adds:
 - HTTP security headers (NFR-09).
 - Login throttling with `429 RATE_LIMITED` (FR-31, NFR-10).
 - An accessibility scan of the core screens (NFR-11).
@@ -355,9 +356,10 @@ The primary documentation set is:
 - [features/sprint-2-f10-priority-queue-policy.md](./features/sprint-2-f10-priority-queue-policy.md) (rev. 5.0)
 - [features/sprint-3-f11-operational-analytics.md](./features/sprint-3-f11-operational-analytics.md), [features/sprint-3-f12-appointment-booking.md](./features/sprint-3-f12-appointment-booking.md), [features/sprint-3-f13-product-hardening.md](./features/sprint-3-f13-product-hardening.md) (rev. 6.0)
 - [sprints/sprint-3/api-spec.md](./sprints/sprint-3/api-spec.md), [sprints/sprint-3/ui-spec.md](./sprints/sprint-3/ui-spec.md), [sprints/sprint-3/tests.md](./sprints/sprint-3/tests.md) (rev. 6.0; `tests.md` is the canonical Sprint 3 STS)
+- [sprints/sprint-3/completion.md](./sprints/sprint-3/completion.md), [sprints/sprint-3/final-uat.md](./sprints/sprint-3/final-uat.md), [labs/lab-05/deployment.md](./labs/lab-05/deployment.md) (rev. 6.3; Sprint 3 AC completion log, FeedbackLoop Final UAT sign-off & defect register, and production deployment/operations runbook)
 - [change-register.md](./change-register.md) (rev. 6.1; Lab 5–7 change/defect register and approved baseline revisions through `v2.1-rc1`)
 
-*Rev. 2.0 note:* the paragraph above describes the Sprint 1 documentation branch and is kept as written. From rev. 2.0 this SRS is also the contract for Sprint 2 feature F-07. *Rev. 6.1 note (2026-11-28):* Sprint 1 (`sprint1-accepted`, `e304cd9`), Lab 7 BR-06 (`1f34952`), Sprint 2 F-07–F-10 (`v2.0`, `096ab1f`), and Sprint 3 F-11 (`v2.1-rc1`, `7db98f2`, Cloud Run revision `qms-00008-zft`) are implemented, tested, and deployed; F-12 and F-13 remain contract-only until 13 December 2026.
+*Rev. 2.0 note:* the paragraph above describes the Sprint 1 documentation branch and is kept as written. From rev. 2.0 this SRS is also the contract for Sprint 2 feature F-07. *Rev. 6.1 note (2026-11-28):* Sprint 1 (`sprint1-accepted`, `e304cd9`), Lab 7 BR-06 (`1f34952`), Sprint 2 F-07–F-10 (`v2.0`, `096ab1f`), and Sprint 3 F-11 (`v2.1-rc1`, `7db98f2`, Cloud Run revision `qms-00008-zft`) are implemented, tested, and deployed; F-12 and F-13 remain contract-only until 13 December 2026. *Rev. 6.3 note (2026-12-09):* All product features `F-01`–`F-12` and hardening controls `F-13` (`AC-73`–`AC-79`, `AC-81`) are implemented, tested, and verified on Release Candidate `v3.0-rc1` (`c726514`, Cloud Run revision `qms-00009-tn7`, restarted to `qms-00010-s92` for `UAT-07` Part 2) and final release-candidate code commit `14a6fac` (`sprint3-staging` after PR #96–#100; PR #101 `849efd5` records `HARD-009` / `AC-78` PASS: build PASS, 397/397 server, 177/177 client, 114/114 3-browser E2E with 0 flaky/0 skipped, and 7/7 `PERF-*` [36/36 ops PASS], including `PERF-S3-002`), incorporating all approved contract revisions (`CR-51` / Lab 7 `BR-06`, F-08 rev. 4.5 `AC-45`, F-09 rev. 4.1–4.3, F-10 rev. 5.1, F-12 rev. 6.2 `BR-29` note, WCAG 2.5.3 accessible-name revisions in Sprint 2/3 UI specs). Partner team **FeedbackLoop** executed independent UAT on `v3.0-rc1` (`final-uat.md`, Issue #84): **16/16 PASS**, decision **ACCEPTED**, `#66` (`DEF-66`) closed & re-confirmed via `UAT-03`, `UATF-02` closed via `UAT-07`, and zero open Major or Critical defects. Team-found Minor defect `QMS-F01` (stale footer release label) was fixed in PR #98 (`692aee3`, `client/src/release.ts`, client 177/177) and PR #99 (`a754b1e`) stabilized a flaky client loading test on `sprint3-staging`. Any commit after `14a6fac` before the `v3.0` tag is docs-only, and the `v3.0` release record will verify that the code tree on `main` matches `14a6fac`. Only post-release/tag checks remain pending: `AC-80` (`pending: verified on the v3.0 deploy (#81)` — already verified on `v3.0-rc1` `c726514`), `AC-82` (`pending: clean checkout on v3.0 (#80)` — already rehearsed on `b8c5c5b`), and live visual confirmation of `QMS-F01` on the deployed `v3.0` build.
 
 ## 10. Acceptance criteria (Sprint 2, F-07)
 
@@ -442,7 +444,7 @@ The F-11 criteria continue the SRS numbering after AC-55. The canonical STS is [
 
 ### 10.5 Acceptance criteria (Sprint 3, F-12, rev. 6.0)
 
-Contract only at the 29 November checkpoint. The implementation is due 13 December. STS: [sprints/sprint-3/tests.md §3](./sprints/sprint-3/tests.md#3-f-12-advance-appointment-booking).
+Contract only at the 29 November checkpoint. The implementation is due 13 December. STS: [sprints/sprint-3/tests.md §3](./sprints/sprint-3/tests.md#3-f-12-advance-appointment-booking). *Rev. 6.3 note (2026-12-09):* `AC-63`–`AC-72` and `PERF-S3-002` are implemented and verified (issues #78, #79, #81; PR #88, #89, #100, #101) across unit, API+DB, client, 3-browser E2E, axe a11y, and local NFR-04 benchmarks (`6/6` ops PASS on `14a6fac`), deployed on `v3.0-rc1` (`c726514`, `qms-00009-tn7`, J7.1–J7.10 PASS), and partner-accepted (`UAT-F12-01`–`04` PASS).
 
 | AC | Requirement / rule | Acceptance criterion |
 |---|---|---|
@@ -459,7 +461,7 @@ Contract only at the 29 November checkpoint. The implementation is due 13 Decemb
 
 ### 10.6 Acceptance criteria (Sprint 3, F-13, rev. 6.0)
 
-Contract only at the 29 November checkpoint. The implementation and verification are due 13 December. STS: [sprints/sprint-3/tests.md §4](./sprints/sprint-3/tests.md#4-f-13-product-hardening-and-launch-readiness).
+Contract only at the 29 November checkpoint. The implementation and verification are due 13 December. STS: [sprints/sprint-3/tests.md §4](./sprints/sprint-3/tests.md#4-f-13-product-hardening-and-launch-readiness). *Rev. 6.3 note (2026-12-09):* `AC-73`–`AC-79` and `AC-81` are implemented and verified (`v3.0-rc1` `c726514` and final RC `14a6fac` PR #101, issues #80–#84); `AC-80` is `pending: verified on the v3.0 deploy (#81)` and `AC-82` is `pending: clean checkout on v3.0 (#80)`.
 
 | AC | Requirement / rule | Acceptance criterion |
 |---|---|---|
@@ -512,6 +514,7 @@ Contract only at the 29 November checkpoint. The implementation and verification
 | 6.0 | 2026-11-28 | §6, §7, §9, §10.4–§10.6 | §6 had NFR-01–NFR-08 only. | Adds NFR-09–NFR-13 (F-13) with a rev. 6.0 note, the §7 error rows for F-11, F-12 and F-13, the Sprint 3 document links, and AC-56–AC-82. NFR-01–NFR-08 text and targets are unchanged. |
 | 6.1 | 2026-11-28 | Document control, §1.5, §4 (`FR-16`), §9 | `FR-16` omitted `AC-45` / `BR-06` cross-queue cap text added in rev. 4.5; §1.5 listed F-11 as pending implementation; §9 omitted `change-register.md`. | Synced to Release Candidate `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`, issue #50): aligned `FR-16` with rev. 4.5 (`AC-45`), recorded F-11 accepted deployment status and `v2.0`/`v2.1-rc1` release tags, and linked `change-register.md`. F-12 (`AC-63`–`AC-72`) and F-13 (`AC-73`–`AC-82`) stay contract-only. |
 | 6.2 | 2026-12-03 | §5 BR-29 | BR-29 said only "A customer may hold at most one active appointment per queue (`409 DUPLICATE_BOOKING`)", with active meaning `BOOKED` and `CHECKED_IN` (as for capacity). That text is kept. | Adds a rev. 6.2 note: `MISSED` appointments and `CHECKED_IN` appointments whose slot has ended no longer count for the per-queue rule. Reason: otherwise one check-in or one missed booking would block that queue for the customer forever, because the system never changes those rows (BR-32). Approved by @Khwanklao in the PR #88 review. |
+| 6.3 | 2026-12-09 | Document control, §1.5, §9, §10.5, §10.6 | §1.5 listed F-12 and F-13 as "contract only at the checkpoint; implementation due 13 December" and F-11 at `v2.1-rc1` only; §9 did not link `completion.md`, `final-uat.md`, or `deployment.md` and ended at the rev. 6.1 note. | Final Part C sync to `v3.0-rc1` (`c726514`, `qms-00009-tn7` / `qms-00010-s92`) and final RC `14a6fac` (`sprint3-staging` PR #96–#101 `849efd5`; issue #85): updates release/verification status notes for `F-01`–`F-13`, records `PERF-S3-002` PASS (PR #100), `AC-78` / `HARD-009` PASS on `14a6fac` (PR #101: 397 server, 177 client, 114 3-browser E2E, 7/7 `PERF-*`), FeedbackLoop UAT `ACCEPTED` (16/16 PASS, `#66` & `UATF-02` closed, zero open Major/Critical), and `QMS-F01` (PR #98), and records post-release items `AC-80` (`pending: verified on the v3.0 deploy (#81)`) and `AC-82` (`pending: clean checkout on v3.0 (#80)`). Zero requirement semantics changed. Replaced §1.5 lines are quoted verbatim in the rev. 6.3 appendix below. |
 
 ## Appendix: text replaced in rev. 6.1
 
@@ -533,5 +536,27 @@ These are the exact lines that the rev. 6.1 update (issue #50, PR #77, 2026-11-2
 
 ```text
 *Rev. 2.0 note:* the paragraph above describes the Sprint 1 documentation branch and is kept as written. From rev. 2.0 this SRS is also the contract for Sprint 2 feature F-07.
+```
+
+## Appendix: text replaced in rev. 6.3 (issue #85, 2026-12-09)
+
+These are the exact lines that the rev. 6.3 Final Part C sync (issue #85, 2026-12-09) replaced. They are kept as written, as the contract-history rule requires. The source is commit `692aee3`.
+
+**Replaced passage 1 (§1.5 F-11 heading)**
+
+```text
+**F-11 Operational analytics (issue #44; implemented, verified, and deployed in `v2.1-rc1` / `7db98f2` / `qms-00008-zft` — rev. 6.1 sync; original rev. 6.0 text: "to be implemented test-first for the 29 November checkpoint after this contract is approved").** It adds:
+```
+
+**Replaced passage 2 (§1.5 F-12 heading)**
+
+```text
+**F-12 Advance appointment booking (contract only at the checkpoint; implementation due 13 December).** It adds:
+```
+
+**Replaced passage 3 (§1.5 F-13 heading)**
+
+```text
+**F-13 Product hardening and launch readiness (contract only at the checkpoint; implementation due 13 December).** It adds:
 ```
 

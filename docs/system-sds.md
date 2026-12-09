@@ -1,8 +1,8 @@
 # System-Level Software Design Specification
 
-> **Version:** 1.4 | **Last Updated:** 2026-11-28 | **Release Candidate:** `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`) | **Sprint 1 Baseline:** `sprint1-accepted` (`e304cd9`, `qms-00005-5kz`) | **Change Refs:** Issue #51 (Lab 7 BR-06), Issues #40–#44 (Sprint 2 & 3), Issue #50 (Deliverable 2 sync)
+> **Version:** 1.5 | **Last Updated:** 2026-12-09 | **Release Candidate:** `v3.0-rc1` (`c726514`, Cloud Run revision `qms-00009-tn7` / restarted `qms-00010-s92`, PR #95) · final release-candidate code commit `14a6fac` (`sprint3-staging` PR #96–#101 `849efd5`; final `v3.0` deploy/tag pending Issue #81) | **Prior Releases:** `v2.1-rc1` (`7db98f2`, `qms-00008-zft`) · `v2.0` (`096ab1f`, `qms-00007-vf8`) · Lab 7 BR-06 (`1f34952`, `qms-00006-6bj`) · `sprint1-accepted` (`e304cd9`, `qms-00005-5kz`) | **Change Refs:** Issue #51 (Lab 7 BR-06), Issues #40–#44 (Sprint 2 & 3), Issue #50 (Deliverable 2 sync), Issues #78–#85 (Sprint 3 F-12, F-13, UAT & Final Part C docs)
 
-This specification describes the Sprint 1 baseline design and all approved post-baseline updates through `v2.1-rc1` (`7db98f2`). Implementation decisions recorded in §§10–12 document verified Sprint 1 behaviors; §§13–15.2 record Sprint 2 (F-07–F-10) and Sprint 3 (F-11 released; F-12 & F-13 approved contracts) design changes.
+This specification describes the Sprint 1 baseline design and all approved post-baseline updates through `v3.0-rc1` (`c726514`) and final release-candidate code commit `14a6fac` (`sprint3-staging` `849efd5`). Implementation decisions recorded in §§10–12 document verified Sprint 1 behaviors; §§13–15.2 record Sprint 2 (`F-07`–`F-10`) and the `v2.1-rc1` Sprint 3 snapshot; §15.3 records the final implemented architecture and operations design verified from the codebase (`F-11`, `F-12`, `F-13`, 8 Prisma migrations, security/access controls, frontend/release design, and GCP operations).
 
 ## 1. Architecture Overview
 
@@ -37,7 +37,7 @@ Authorization and ownership checks are server-side. UI control visibility is not
 
 | Action / endpoint | Anonymous | CUSTOMER | OPERATOR | Authorization / expected result |
 |---|---|---|---|---|
-| `POST /api/auth/login` | May submit credentials | May submit credentials | May submit credentials | Valid credentials establish a session; invalid credentials receive `401 UNAUTHORIZED` without disclosing account state. |
+| `POST /api/auth/login` | May submit credentials | May submit credentials | May submit credentials | Valid credentials establish a session; invalid credentials receive `401 UNAUTHORIZED` without disclosing account state. F-13 (FR-31, NFR-10): after 5 failures per email or 20 per IP within 15 minutes, returns `429 RATE_LIMITED` with `Retry-After` (no `Set-Cookie`). |
 | `POST /api/auth/logout` | `401 UNAUTHORIZED` | May revoke own session | May revoke own session | Successful logout returns `204 No Content` with no body. |
 | `GET /api/auth/me` | `401 UNAUTHORIZED` | May read own authenticated identity | May read own authenticated identity | Returns current session user's ID, email, and role. |
 | Access any protected endpoint without a valid session | `401 UNAUTHORIZED` | — | — | Authentication is required before protected business operations. |
@@ -58,7 +58,15 @@ Authorization and ownership checks are server-side. UI control visibility is not
 | `POST /api/operator/counters/{counterId}/call-next` (Sprint 2, F-09 + F-10) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May call next in an assigned queue for an `OPEN` counter | Unassigned or mismatched `assignedOperatorId` returns `403 FORBIDDEN`; missing counter `404`; closed counter `409 COUNTER_CLOSED`; empty queue `409 NO_WAITING_ENTRIES`. Uses priority-aware FIFO (F-10). |
 | `PATCH /api/operator/queue-entries/{entryId}/priority` (Sprint 2, F-10) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May update `priority` (`NORMAL` ↔ `PRIORITY`) on a `WAITING` entry in an assigned queue | CSRF required; invalid body/UUID `400 INVALID_ARGUMENT`; unknown entry `404`; unassigned `403`; non-`WAITING` `409 INVALID_STATE_TRANSITION`. Queue availability is not checked. |
 | `GET /api/operator/queues/{queueId}/analytics` (Sprint 3, F-11) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May read analytics for an assigned queue (`?from=YYYY-MM-DD&to=YYYY-MM-DD`, 1–31 days, `Asia/Bangkok`) | Safe read (no CSRF); malformed UUID or range `400 INVALID_ARGUMENT`; unknown queue `404 RESOURCE_NOT_FOUND`; unassigned `403 FORBIDDEN`. Zero writes. |
-| Appointment slot & booking endpoints (Sprint 3, F-12 — planned) | `401 UNAUTHORIZED` | List bookable slots, book, list/cancel/check-in own appointments (`404` cross-owner) | Create/list/close slots and list appointments for assigned queues (`403` unassigned) | Approved contract v1.0 (`sprints/sprint-3/api-spec.md` §3); not yet implemented (due 13 Dec). |
+| `POST /api/operator/queues/{queueId}/slots` (Sprint 3, F-12) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May create an appointment slot in an assigned queue (`201`) | CSRF required; strict Zod body (`startsAt` ≥ 60 min ahead, `durationMinutes` 15–120, `capacity` 1–20); unknown queue `404`; unassigned `403`; duplicate `(serviceQueueId, startsAt)` `409 DUPLICATE_SLOT`. |
+| `GET /api/operator/queues/{queueId}/slots?date=` (Sprint 3, F-12) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May list all slots for a Bangkok calendar date in an assigned queue (`200`, with `bookedCount`) | Safe read; strict `?date=YYYY-MM-DD`; unknown queue `404`; unassigned `403`. |
+| `PATCH /api/operator/slots/{slotId}` (Sprint 3, F-12) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May close a slot (`{"status":"CLOSED"}`, idempotent `200`) in an assigned queue | CSRF required; unknown slot `404`; unassigned `403`; reopening (`"OPEN"`) returns `409 INVALID_STATE_TRANSITION`. Existing bookings remain valid. |
+| `GET /api/operator/queues/{queueId}/appointments?date=` (Sprint 3, F-12) | `401 UNAUTHORIZED` | `403 FORBIDDEN` | May list appointments for a Bangkok calendar date in an assigned queue (`200`, includes `customerId`) | Safe read; strict `?date=YYYY-MM-DD`; unknown queue `404`; unassigned `403`. |
+| `GET /api/queues/{queueId}/slots?date=` (Sprint 3, F-12) | `401 UNAUTHORIZED` | May list bookable (`OPEN`, in-window, not-full) slots of an `OPEN` queue (`200`, `remainingCapacity`) | `403 FORBIDDEN` | Safe read; strict `?date=YYYY-MM-DD`; unknown queue `404`; `CLOSED` queue `409 QUEUE_NOT_AVAILABLE`. |
+| `POST /api/slots/{slotId}/appointments` (Sprint 3, F-12) | `401 UNAUTHORIZED` | May book one place in a bookable slot (`201 BOOKED`) | `403 FORBIDDEN` | CSRF + empty body required (rejects arrays/fields `400`); unknown slot `404`; `409` on `QUEUE_NOT_AVAILABLE`, `SLOT_CLOSED`, `BOOKING_WINDOW_CLOSED`, `DUPLICATE_BOOKING`, `SLOT_FULL`. |
+| `GET /api/me/appointments` (Sprint 3, F-12) | `401 UNAUTHORIZED` | May list own appointments (`200`, newest `startsAt` first, derived `effectiveStatus`) | `403 FORBIDDEN` | Results are strictly scoped to the authenticated customer. |
+| `POST /api/me/appointments/{appointmentId}/cancel` (Sprint 3, F-12) | `401 UNAUTHORIZED` | May cancel own `BOOKED` appointment before `startsAt` (`200 CANCELLED`) | `403 FORBIDDEN` | CSRF + empty body required; cross-owner or missing returns `404 RESOURCE_NOT_FOUND`; non-`BOOKED` `409 INVALID_STATE_TRANSITION`; at/after `startsAt` `409 BOOKING_WINDOW_CLOSED`. |
+| `POST /api/me/appointments/{appointmentId}/check-in` (Sprint 3, F-12) | `401 UNAUTHORIZED` | May check in own `BOOKED` appointment inside `[startsAt−15m, startsAt+15m]` (`201 { appointment, entry }`) | `403 FORBIDDEN` | CSRF + empty body required; cross-owner/missing `404`; non-`BOOKED` `409 INVALID_STATE_TRANSITION`; outside window `409 CHECK_IN_WINDOW_CLOSED`; applies join rules (`QUEUE_NOT_AVAILABLE`, `DUPLICATE_ACTIVE_ENTRY`, `MAX_ACTIVE_ENTRIES_REACHED`); system sets `priority = PRIORITY`. |
 
 ### 2.1 Authorization rules
 
@@ -239,8 +247,8 @@ HTTP status represents the protocol-level result; `code` is a stable machine-rea
 | 401 | `UNAUTHORIZED` | Missing, invalid, or expired session; invalid credentials |
 | 403 | `FORBIDDEN` | Authenticated user has the wrong role or lacks queue assignment |
 | 404 | `RESOURCE_NOT_FOUND` | Unknown resource; also used for customer cross-owner lookup |
-| 409 | `QUEUE_NOT_AVAILABLE`, `DUPLICATE_ACTIVE_ENTRY`, `MAX_ACTIVE_ENTRIES_REACHED`, `INVALID_STATE_TRANSITION`, `CONCURRENT_MODIFICATION`, `RECOVERY_LIMIT_REACHED` (F-08), `COUNTER_CLOSED` (F-09), `NO_WAITING_ENTRIES` (F-09), plus planned F-12 codes (`SLOT_FULL`, `SLOT_CLOSED`, `DUPLICATE_SLOT`, `DUPLICATE_BOOKING`, `BOOKING_WINDOW_CLOSED`, `CHECK_IN_WINDOW_CLOSED`) | Closed/ineligible queue, same-queue duplicate active join, cross-queue 2-active-entry cap (`BR-06`), invalid transition, concurrent modification, recovery limit, closed/empty counter, or planned appointment booking/check-in conflicts |
-| 429 | `RATE_LIMITED` (planned, Sprint 3 F-13) | Login throttling exceeded (with `Retry-After` header) |
+| 409 | `QUEUE_NOT_AVAILABLE`, `DUPLICATE_ACTIVE_ENTRY`, `MAX_ACTIVE_ENTRIES_REACHED`, `INVALID_STATE_TRANSITION`, `CONCURRENT_MODIFICATION`, `RECOVERY_LIMIT_REACHED` (F-08), `COUNTER_CLOSED` (F-09), `NO_WAITING_ENTRIES` (F-09), `SLOT_FULL` (F-12), `SLOT_CLOSED` (F-12), `DUPLICATE_SLOT` (F-12), `DUPLICATE_BOOKING` (F-12), `BOOKING_WINDOW_CLOSED` (F-12), `CHECK_IN_WINDOW_CLOSED` (F-12) | Closed/ineligible queue, same-queue duplicate active join, cross-queue 2-active-entry cap (`BR-06`), invalid transition, concurrent modification, recovery limit, closed/empty counter, or appointment slot/booking/check-in conflicts |
+| 429 | `RATE_LIMITED` (Sprint 3, F-13) | Login throttling exceeded (5 failures/email or 20/IP per 15 min, with `Retry-After` header) |
 | 500 | `INTERNAL_ERROR` | Unexpected server failure; safe generic message only |
 
 The contract does not use `422 Unprocessable Content`.
@@ -303,6 +311,8 @@ The explicit Sprint 1 pass widths remain 360 px and 1280 px from NFR-06 and the 
 ## 7. Environment and Configuration
 
 *Rev. 1.4 note (2026-11-28):* The Sprint 1 documentation-only baseline paragraph below is preserved for historical traceability. As of `v2.1-rc1` (`7db98f2`, `qms-00008-zft`), the Express/Prisma/React stack, all 6 Prisma migrations, local `.env.example`, and Cloud Run / Cloud SQL runtime configuration (`PORT`, `NODE_ENV`, `DATABASE_URL`, `TEST_DATABASE_URL`, `SESSION_SECRET`, `CORS_ORIGIN`, `COMMIT_SHA`, `APP_VERSION`, `SEED_PASSWORD`) are implemented and verified in [docs/labs/lab-05/deployment.md](./labs/lab-05/deployment.md) §§3–13.
+
+*Rev. 1.5 note (2026-12-09):* As of `v3.0-rc1` (`c726514`, `qms-00009-tn7` / `qms-00010-s92`) and final release-candidate code commit `14a6fac` (`sprint3-staging` `849efd5`), all **8** Prisma migrations are implemented and applied to Cloud SQL `qms-pg`. No new runtime environment variables were added for F-11, F-12, or F-13; see [docs/labs/lab-05/deployment.md](./labs/lab-05/deployment.md) §§13–14 for the final migrate-before-deploy, backup, rollback, and restore runbook.
 
 This repository has no application source, package manifest, runtime configuration, environment-variable references, setup scripts, or database migrations. Therefore, no environment-variable names, defaults, or setup commands are currently implemented or verified. The following is a **proposed minimum configuration contract for a future implementation**, not a claim about an existing stack. Names must be confirmed against the selected backend before implementation.
 
@@ -435,6 +445,8 @@ Contract v1.1 (2026-11-28, issue #43), approved, implemented (PR #70 `5709401`),
 
 ### 15.2 Sprint 3 design changes (F-11 released `v2.1-rc1`; F-12 & F-13 approved contracts v1.0, rev. 2026-11-28)
 
+*Rev. 1.5 note (2026-12-09):* This subsection preserves the `v2.1-rc1` design snapshot verbatim. F-12 and F-13 are now implemented and deployed in `v3.0-rc1` (`c726514`, `qms-00009-tn7` / `qms-00010-s92`); see **§15.3** below for the verified final implemented architecture and operations design.
+
 - **F-11 Operational analytics** (**released and deployed in `v2.1-rc1`**, `7db98f2`, `qms-00008-zft`, PR #74/#75; [feature SDS](./features/sprint-3-f11-operational-analytics.md)):
   - Adds the read-only route `GET /api/operator/queues/{queueId}/analytics`, protected by the existing `validateUuidParam` → `requireAuth` → `requireRole(OPERATOR)` → `requireQueueAssignment` chain.
   - Adds a pure `analyticsPolicy.ts` for range parsing, Bangkok day bucketing and statistics, and `analyticsService.ts`, which runs one indexed `SELECT` on `QueueEntry_fifo_idx`.
@@ -451,6 +463,85 @@ Contract v1.1 (2026-11-28, issue #43), approved, implemented (PR #70 `5709401`),
   - axe and three-browser E2E.
   - Rollback and backup procedures in `deployment.md`.
 
+### 15.3 Final Implemented Architecture and Operations Design (`v3.0-rc1` / final RC `14a6fac`, rev. 1.5, 2026-12-09)
+
+This subsection documents the verified final architecture as implemented in `v3.0-rc1` (`c726514`, Cloud Run revision `qms-00009-tn7` / restarted `qms-00010-s92`) and final release-candidate code commit `14a6fac` (`sprint3-staging` PR #96–#101 `849efd5`), cross-checked directly against `server/prisma/`, `server/src/`, `client/src/`, `docs/sprints/sprint-3/evidence/v3.0-final-run.txt`, and `docs/labs/lab-05/deployment.md` §§13–14.
+
+#### 15.3.1 Final Data Design (All 8 Additive Prisma Migrations)
+
+Every schema change from Sprint 1 through `v3.0-rc1` is strictly additive so older revisions remain safe during migrate-before-deploy and rollback. All **8 migrations** in `server/prisma/migrations/` are applied on Cloud SQL `qms-pg` (`v3.0-rc1-postdeploy.txt` §1):
+
+| # | Migration directory | Sprint / Feature | Key database objects added |
+|---|---|---|---|
+| 1 | `20261111000000_init` | Sprint 1 (`F-01`–`F-05`) | `User`, `ServiceQueue`, `OperatorAssignment`, `QueueEntry`; `QueueEntry_fifo_idx`, `QueueEntry_active_customer_queue_uidx`, `QueueEntry_customer_joinedAt_idx`, positive/non-negative `CHECK`s |
+| 2 | `20261112090500_auth_sessions` | Sprint 1 (`F-02`, #3) | `Session` (`tokenHash` unique, `csrfToken`, `expiresAt`, indexes on `userId` & `expiresAt`) |
+| 3 | `20261127090000_f07_queue_entry_cancelled` | Sprint 2 (`F-07`, `v2.0`) | `QueueStatus.CANCELLED`, `QueueEntry.cancelledAt` |
+| 4 | `20261127120000_f08_queue_entry_no_show` | Sprint 2 (`F-08`, `v2.0`) | `QueueStatus.NO_SHOW`, `QueueEntry.noShowAt`, `recoveredAt`, `noShowCount` (`CHECK 0..2`) |
+| 5 | `20261127150000_f09_multi_counter_support` | Sprint 2 (`F-09`, `v2.0`) | `CounterStatus`, `Counter`, `QueueEntry.counterId` with composite FK `("counterId", "serviceQueueId") -> Counter("id", "serviceQueueId") ON DELETE RESTRICT ON UPDATE RESTRICT` |
+| 6 | `20261128163000_f10_priority_queue_policy` | Sprint 2 (`F-10`, `v2.0`) | `QueuePriority` (`NORMAL`, `PRIORITY`), `QueueEntry.priority`, partial expression index `QueueEntry_waiting_priority_fifo_idx` |
+| 7 | `20261202120000_f12_appointment_booking` | Sprint 3 (`F-12`, #78, `v3.0-rc1`) | Enums `SlotStatus` (`OPEN`, `CLOSED`), `AppointmentStatus` (`BOOKED`, `CANCELLED`, `CHECKED_IN`); tables `AppointmentSlot` and `Appointment`; `CHECK` constraints and partial unique index (detailed below) |
+| 8 | `20261204120000_f13_login_throttle` | Sprint 3 (`F-13`, #82, `v3.0-rc1`) | Table `LoginThrottle` (`key VARCHAR(320) PRIMARY KEY`, `windowStart TIMESTAMPTZ NOT NULL`, `failures INTEGER NOT NULL CHECK ("failures" >= 0)`) |
+
+*(Note: `F-11` Operational analytics adds no schema migration; it executes one indexed `SELECT` over `QueueEntry_fifo_idx`.)*
+
+**F-12 Appointment Booking schema & concurrency (`server/prisma/schema.prisma`, `server/src/services/appointmentService.ts`):**
+- **`AppointmentSlot`:** `id` (UUID PK), `serviceQueueId` (FK → `ServiceQueue` `ON DELETE RESTRICT`), `startsAt` / `endsAt` (`TIMESTAMPTZ`), `capacity` (`INTEGER`), `status` (`SlotStatus`, default `OPEN`), `createdById` (FK → `User` `ON DELETE RESTRICT`), `createdAt`, `updatedAt`.
+  - Unique & index: `AppointmentSlot_serviceQueueId_startsAt_key` (`UNIQUE (serviceQueueId, startsAt)`), `AppointmentSlot_serviceQueueId_startsAt_idx` (`(serviceQueueId, startsAt)`).
+  - Constraints: `AppointmentSlot_capacity_check` (`CHECK ("capacity" BETWEEN 1 AND 20)`), `AppointmentSlot_time_check` (`CHECK ("endsAt" > "startsAt")`).
+- **`Appointment`:** `id` (UUID PK), `slotId` (FK → `AppointmentSlot` `ON DELETE RESTRICT`), `customerId` (FK → `User` `ON DELETE RESTRICT`), `status` (`AppointmentStatus`, default `BOOKED`), `bookedAt`, `cancelledAt?`, `checkedInAt?`, `queueEntryId?` (`UNIQUE` `Appointment_queueEntryId_key`, FK → `QueueEntry` `ON DELETE RESTRICT`).
+  - Indexes & constraints: partial unique index `Appointment_active_customer_slot_uidx` on `("slotId", "customerId") WHERE "status" IN ('BOOKED', 'CHECKED_IN')`; `Appointment_customer_bookedAt_idx` (`("customerId", "bookedAt" DESC)`); `Appointment_slotId_idx` (`("slotId")`); `Appointment_checked_in_link_check` (`CHECK (("status" = 'CHECKED_IN') = ("queueEntryId" IS NOT NULL AND "checkedInAt" IS NOT NULL))`).
+- **Concurrency & locking:** Every write path follows the global acyclic lock order `User (FOR NO KEY UPDATE) → ServiceQueue (FOR UPDATE) → AppointmentSlot (FOR UPDATE OF s) → Appointment (FOR UPDATE OF a) → QueueEntry`.
+  - `bookSlot` locks `User`, then locks `AppointmentSlot` `FOR UPDATE OF s` reading `clock_timestamp()`, checks queue `OPEN`, slot `OPEN`, booking window (`[startsAt − 14d, startsAt − 60m]`), per-queue active duplicate rule (per SRS rev. 6.2 / F-12 D-7: `CANCELLED`, `MISSED` past `startsAt + 15m`, and `CHECKED_IN` after `endsAt` do not block new bookings), and slot capacity (`BOOKED` + `CHECKED_IN`), backed by `Appointment_active_customer_slot_uidx`.
+  - `checkInAppointment` locks `User` → `ServiceQueue` → `Appointment`, validates `BOOKED` and `[startsAt − 15m, startsAt + 15m]`, and delegates to `queueService.createEntryUnderLocks(tx, customerId, queue, QueuePriority.PRIORITY)` so `BR-05`, `BR-06`, `BR-08`, and monotonic `queueNumber` allocation execute atomically with system-assigned `PRIORITY` before marking the appointment `CHECKED_IN` with `checkedInAt` and `queueEntryId`.
+  - `MISSED` is derived on read (`appointmentPolicy.effectiveStatus`) with no background job.
+
+#### 15.3.2 Final Access Control, Security, and Logging Design
+
+- **Middleware pipeline (`server/src/app.ts`):** `app.disable('x-powered-by')` → `app.set('trust proxy', 1)` → `createSecurityHeadersMiddleware` → optional opt-in `cors` (with `exposedHeaders: ['Retry-After']`) → `express.json()` → `cookieParser()` → `requestIdMiddleware` → `requestLogger` → `/api/health` (mounted before `loadSession` so health checks work even when DB sessions cannot load) → `loadSession` → `/api` routers (`auth`, `queues`, `me`, `operator`, `slots`) → `mountClient` (when `NODE_ENV=production`) → `404 RESOURCE_NOT_FOUND` catch-all → `errorHandler`.
+- **RBAC & ownership enforcement:**
+  - **F-11 analytics (`server/src/routes/operator.ts`):** `validateUuidParam('queueId')` → `requireAuth` → `requireRole(OPERATOR)` → `requireQueueAssignment`; strict `from`/`to` Zod query schema (rejects unknown query params `400`).
+  - **F-12 slots & appointments (`operator.ts`, `queues.ts`, `slots.ts`, `me.ts`):** operator slot routes enforce `requireAuth` → `requireCsrf` (mutations) → `requireRole(OPERATOR)` → strict Zod schema → `requireQueueAssignment` (or slot-to-queue assignment lookup in `closeSlot`); customer booking/cancel/check-in routes enforce `requireAuth` → `requireRole(CUSTOMER)` → `requireCsrf` → `requireEmptyBody` (rejects non-empty objects and JSON arrays `[]` with `400`); cross-owner lookups/mutations return `404 RESOURCE_NOT_FOUND` (`AD-07`).
+- **HTTP security headers (`server/src/middleware/securityHeaders.ts`, NFR-09 / AC-73):** Emitted on every response (HTML, API, `401`, `404`, `5xx`):
+  - `Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'`
+  - `X-Content-Type-Options: nosniff`
+  - `Referrer-Policy: no-referrer`
+  - `X-Frame-Options: DENY`
+  - `Strict-Transport-Security: max-age=15552000; includeSubDomains` (emitted only when `NODE_ENV=production`)
+  - `X-Powered-By` disabled. `client/vite.config.ts` `preview.headers` mirrors the same non-HSTS headers so Playwright tests run against the real production Vite bundle without weakening CSP.
+- **Persistent login throttling (`server/src/services/loginThrottleService.ts`, `server/src/routes/auth.ts`, FR-31 / NFR-10 / AC-75):**
+  - Stored in PostgreSQL `LoginThrottle` so counters hold across restarts and horizontal Cloud Run instances.
+  - Keys: `email:<normalizedEmail>` (limit 5 failures / 15-minute fixed window) and `ip:<normalizedIp>` (limit 20 failures / 15-minute window; `req.ip` with `trust proxy = 1` and `::ffff:` prefix stripped).
+  - Concurrency-safe reservation: before running `bcrypt`, `reserveLoginAttempt` opens a short transaction, acquires deterministic transaction-scoped advisory locks (`pg_advisory_xact_lock` on `emailKey` then `ipKey`), locks matching rows `FOR UPDATE`, rejects with `429 RATE_LIMITED` + `Retry-After` (seconds) if either limit is active, and otherwise increments both counters before releasing locks so `bcrypt` runs outside the transaction.
+  - Unknown emails execute a dummy `bcrypt` comparison for timing and response parity (`401` → `429`). On valid login, a single transaction re-acquires `lockThrottleKeys`, deletes any presented session, clears `emailKey` (`clearEmailThrottle`), decrements/deletes the reserved IP slot (`releaseIpAttempt`), and inserts the new `Session`.
+- **CSRF & structured JSON access logging (`server/src/middleware/csrf.ts`, `requestLogger.ts`, BR-33 / AC-74):**
+  - Cookie-authenticated non-GET routes verify `X-CSRF-Token` against `Session.csrfToken` in constant time (`qms_csrf` cookie re-issued on `GET /api/auth/me`).
+  - `requestLogger` emits one JSON line per finished response (`res.on('finish')`, suppressed when `NODE_ENV=test`) with an explicit allow-list only: `timestamp`, `requestId`, `method`, `path` (query string stripped from `req.originalUrl`), integer `status`, and numeric `durationMs`. Request bodies, query strings, cookies, CSRF tokens, `Authorization` headers, and passwords are never serialized.
+
+#### 15.3.3 Final Frontend and Release Design
+
+- **Client routes (`client/src/App.tsx`):**
+  - Public: `/login` (`LoginPage` — maps `429 RATE_LIMITED` `Retry-After` to rounded-up minutes in `role="alert"` while keeping submit enabled).
+  - Customer (`ProtectedRoute allowedRoles={['CUSTOMER']}`, `CustomerLayout`): `/customer` (`CustomerHomePage`), `/customer/entries/:id` (`EntryDetailPage`), `/customer/queues/:id/book` (`CustomerBookPage`), `/customer/appointments` (`CustomerAppointmentsPage`).
+  - Operator (`ProtectedRoute allowedRoles={['OPERATOR']}`, `OperatorLayout`): `/operator` (`OperatorHomePage`), `/operator/queues/:id` (`OperatorQueueDetailPage`), `/operator/queues/:id/analytics` (`OperatorAnalyticsPage`), `/operator/queues/:id/slots` (`OperatorSlotsPage`).
+- **Centralized release label (`client/src/release.ts`, PR #98 `f2496a5`):** `RELEASE_LABEL = 'QMS · Release v3.0'` is shared by `LoginPage`, `CustomerLayout`, and `OperatorLayout` (resolving team-found Minor defect `QMS-F01` where `v3.0-rc1` displayed `QMS · Release v1.1`; verified by `final-release-label.test.tsx` 3/3 and full client 177/177, pending visual verification on final `v3.0` deploy).
+- **Accessibility & cross-browser baseline (NFR-11 / NFR-12):**
+  - Authenticated layout footers darkened to `text-slate-600` (contrast 6.78:1 on `bg-slate-100`, > 4.5:1 AA); operator action buttons aligned to WCAG 2.1 A SC 2.5.3 accessible names (`"Mark no-show for queue number N"`, `"Set Priority for queue number N"`, `"Set Normal for queue number N"`, `"Return to queue for queue number N"`).
+  - Explicit `tabIndex={0}` on client `<Link>` elements enables full keyboard Tab traversal on WebKit; `@axe-core/playwright` (`HARD-007`) reports **0 serious / 0 critical** violations across all 9 screens × 2 viewports (`360x800`, `1280x800`) × 3 browsers; `npm run test:e2e:all-browsers` (`HARD-008` / `HARD-009` on `14a6fac`, `v3.0-final-run.txt`) passes **114/114** (Chromium 38/38, Firefox 38/38, WebKit 38/38, **0 flaky, 0 skipped**) alongside **397/397** server tests, **177/177** client tests, and **7/7** `PERF-*` scripts (**36/36** operations PASS).
+
+#### 15.3.4 Final Deployment and Operations Design
+
+Authoritative procedures and rehearsal logs are in [docs/labs/lab-05/deployment.md](./labs/lab-05/deployment.md) §§13–14 and [ops-rehearsal-2026-12-04.txt](./sprints/sprint-3/evidence/ops-rehearsal-2026-12-04.txt):
+
+- **Production topology (GCP `cpe334-2026-td-qms`, `asia-southeast1`):**
+  - **Cloud Run service `qms`:** single container serving API + `client/dist` SPA on one origin (`min-instances=0`, `max-instances=3`, 1 CPU, 512 MiB, port `3000`, `NODE_ENV=production`), running as least-privilege `qms-run` (`roles/cloudsql.client` + `roles/secretmanager.secretAccessor` on `qms-database-url` and `qms-session-secret` only).
+  - **Cloud SQL `qms-pg`:** PostgreSQL 16 (`db-f1-micro`, zonal, 10 GB SSD, no public authorized networks), `activationPolicy: ALWAYS` during UAT/grading, automated daily backups enabled at `03:00` UTC with `retainedBackups: 7` (7-day retention verified via `gcloud sql backups list`).
+  - **Artifact Registry `qms` & CI/CD:** `.github/workflows/deploy.yml` authenticates via keyless Workload Identity Federation (`qms-github`, restricted to `refs/heads/main`), builds `linux/amd64` with `COMMIT_SHA`, tags with full commit SHA, deploys by immutable `sha256` digest, and verifies `GET /api/health` and `GET /`.
+  - **Secret Manager:** `qms-database-url`, `qms-session-secret`, and operator-only `qms-seed-password` (rotated to version 2 before `v3.0-rc1` UAT handoff; version 1 disabled).
+- **Migrate-before-deploy (`deployment.md` §14.1):** Because the production image omits the `prisma` CLI, additive migrations run through Cloud SQL Auth Proxy v2 (`npm run migrate` → `npm run provision:counters` → `npx prisma migrate status`) **before** merging the release PR to `main`. Verified on `v3.0-rc1` (`c726514`, `qms-00009-tn7`, `v3.0-rc1-postdeploy.txt`: 8/8 migrations applied while `qms-00008-zft` stayed healthy, then 24/24 + 14/14 post-deploy checks PASS).
+- **Rehearsed rollback and restore (`deployment.md` §§14.2–14.6, `AC-81`):**
+  - **Stateless traffic rollback:** `gcloud run services update-traffic qms --to-revisions=<previous>=100` shifted 100% traffic (`qms-00008-zft` → `qms-00007-vf8`) and `/api/health` reported the previous SHA in **8.7 s** (target ≤ 10 min); roll forward via `--to-latest` took **7.3 s**; marker entry #18 remained readable on both revisions with zero data loss.
+  - **Backup restore rehearsal:** Restored the `2026-12-04T03:00:00Z` automated backup onto temporary instance `qms-pg-restore` (create 3 min 41 s, restore 6 min 17 s), confirmed identical schema and row counts via Auth Proxy (`migrations: 6, users: 4, queues: 4, counters: 8, queueEntriesBeforeBackup: 18`), then deleted `qms-pg-restore`.
+
 ## 16. Revision History
 
 | Version | Date | Ref | Summary of Changes |
@@ -460,6 +551,7 @@ Contract v1.1 (2026-11-28, issue #43), approved, implemented (PR #70 `5709401`),
 | 1.2 | 2026-11-28 | Issue #43 (Sprint 2 F-10 Contract v1.1) | Added `QueueEntry.priority` to §3.4 and added §15.1 documenting F-10 priority queue policy changes (`QueuePriority`, partial expression index, `PATCH /api/operator/queue-entries/{entryId}/priority`, body-before-DB join validation, `WAITING`-only operator list priority sort, concurrency, and known limitations). |
 | 1.3 | 2026-11-28 | Issue #44 (Sprint 3 contracts v1.0) | Added §15.2: Sprint 3 design changes for F-11 (read-only analytics route, no schema change), F-12 (planned appointment tables and the extended lock order) and F-13 (security headers, login throttle table, access log). No earlier section changed. |
 | 1.4 | 2026-11-28 | Issue #50 (`v2.1-rc1` sync) | Synced document header, §2 Role & Permission Matrix (added F-10 priority, F-11 analytics, F-08 rev. 4.5 `BR-06` check, F-12 planned summary), §5.3 error codes (Sprint 2 + Sprint 3), §7 deployment cross-reference, and §§13–15.2 release statuses to Release Candidate `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`). The replaced text (including the earlier "Contract v1, pending review" status lines of §13–§15.1) is quoted verbatim in the appendix at the end. |
+| 1.5 | 2026-12-09 | Issues #78–#85 (`v3.0-rc1` / Final Part C sync) | Updated header and intro to `v3.0-rc1` (`c726514`, `qms-00009-tn7` / `qms-00010-s92`) and final release-candidate code commit `14a6fac` (`sprint3-staging` PR #96–#101 `849efd5`; final `v3.0` deploy/tag pending Issue #81); expanded §2 Role & Permission Matrix with all 9 implemented F-12 endpoints and F-13 `429 RATE_LIMITED` login throttling; removed "planned" qualifiers from implemented F-12/F-13 error codes in §5.3; added rev. 1.5 notes to §7 and §15.2; added §15.3 documenting the verified final data design (all 8 Prisma migrations, F-12 schema/constraints/locks, F-13 `LoginThrottle`), access control & security design (NFR-09 headers, atomic login throttling, CSRF, BR-33 JSON access logger), frontend & release design (`App.tsx` routes, `client/src/release.ts`, WCAG 2.1 AA / 3-browser E2E & `14a6fac` `HARD-009` counts), and GCP deployment & operations design (Cloud Run, Cloud SQL 7-day backups, migrate-before-deploy, `8.7 s` rehearsed rollback & restore). Replaced v1.4 passages are quoted verbatim in the new v1.5 appendix below. |
 
 ## Appendix: text replaced in v1.4
 
@@ -570,5 +662,36 @@ Contract v1.1 (2026-11-28, issue #43), pending final re-review by `@TeekhathatTT
 
 ```text
 - **F-11 Operational analytics** ([feature SDS](./features/sprint-3-f11-operational-analytics.md)):
+```
+
+## Appendix: text replaced in v1.5 (issue #85, 2026-12-09)
+
+These are the exact lines that the v1.5 Final Part C sync (issue #85, 2026-12-09) replaced. They are kept as written, as the contract-history rule requires. The source is commit `692aee3`.
+
+**Replaced passage 1 (header and intro)**
+
+```text
+> **Version:** 1.4 | **Last Updated:** 2026-11-28 | **Release Candidate:** `v2.1-rc1` (`7db98f2`, Cloud Run revision `qms-00008-zft`) | **Sprint 1 Baseline:** `sprint1-accepted` (`e304cd9`, `qms-00005-5kz`) | **Change Refs:** Issue #51 (Lab 7 BR-06), Issues #40–#44 (Sprint 2 & 3), Issue #50 (Deliverable 2 sync)
+
+This specification describes the Sprint 1 baseline design and all approved post-baseline updates through `v2.1-rc1` (`7db98f2`). Implementation decisions recorded in §§10–12 document verified Sprint 1 behaviors; §§13–15.2 record Sprint 2 (F-07–F-10) and Sprint 3 (F-11 released; F-12 & F-13 approved contracts) design changes.
+```
+
+**Replaced passage 2 (§2 `POST /api/auth/login` row)**
+
+```text
+| `POST /api/auth/login` | May submit credentials | May submit credentials | May submit credentials | Valid credentials establish a session; invalid credentials receive `401 UNAUTHORIZED` without disclosing account state. |
+```
+
+**Replaced passage 3 (§2 F-12 planned summary row)**
+
+```text
+| Appointment slot & booking endpoints (Sprint 3, F-12 — planned) | `401 UNAUTHORIZED` | List bookable slots, book, list/cancel/check-in own appointments (`404` cross-owner) | Create/list/close slots and list appointments for assigned queues (`403` unassigned) | Approved contract v1.0 (`sprints/sprint-3/api-spec.md` §3); not yet implemented (due 13 Dec). |
+```
+
+**Replaced passage 4 (§5.3 `409` and `429` error rows)**
+
+```text
+| 409 | `QUEUE_NOT_AVAILABLE`, `DUPLICATE_ACTIVE_ENTRY`, `MAX_ACTIVE_ENTRIES_REACHED`, `INVALID_STATE_TRANSITION`, `CONCURRENT_MODIFICATION`, `RECOVERY_LIMIT_REACHED` (F-08), `COUNTER_CLOSED` (F-09), `NO_WAITING_ENTRIES` (F-09), plus planned F-12 codes (`SLOT_FULL`, `SLOT_CLOSED`, `DUPLICATE_SLOT`, `DUPLICATE_BOOKING`, `BOOKING_WINDOW_CLOSED`, `CHECK_IN_WINDOW_CLOSED`) | Closed/ineligible queue, same-queue duplicate active join, cross-queue 2-active-entry cap (`BR-06`), invalid transition, concurrent modification, recovery limit, closed/empty counter, or planned appointment booking/check-in conflicts |
+| 429 | `RATE_LIMITED` (planned, Sprint 3 F-13) | Login throttling exceeded (with `Retry-After` header) |
 ```
 
