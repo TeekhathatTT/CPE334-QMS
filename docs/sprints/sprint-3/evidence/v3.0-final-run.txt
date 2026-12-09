@@ -1,0 +1,646 @@
+# Final release-candidate run (AC-78 / HARD-009, issues #81 #85)
+# commit: 14a6fac (origin/sprint3-staging, merge of PR #100)
+# date: 2026-12-09T13:06Z; local Docker PostgreSQL 16 (qms_test_db); E2E Chromium, Firefox, WebKit
+
+===== install / generate / migrate test DB =====
+
+up to date in 1s
+NPM_INSTALL_EXIT=0
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+
+
+No pending migrations to apply.
+MIGRATE_EXIT=0
+
+===== build =====
+
+> qms-root@1.0.0 build
+> npm run build --workspaces
+
+
+> qms-server@1.0.0 build
+> tsc
+
+
+> qms-client@1.0.0 build
+> tsc && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 67 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.55 kB │ gzip:  0.36 kB
+dist/assets/index-DAXQAltl.css   18.77 kB │ gzip:  4.04 kB
+dist/assets/index-BSJg92ly.js   256.01 kB │ gzip: 74.43 kB
+✓ built in 2.00s
+BUILD_EXIT=0
+
+===== server =====
+
+> qms-root@1.0.0 test:server
+> npm run test --workspace=server
+
+
+> qms-server@1.0.0 test
+> vitest run
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 <repo>/server
+
+ ✓ tests/f12-appointment-booking.test.ts (57 tests) 24781ms
+   ✓ APPT-002 operator creates a slot (AC-63) > returns 201 with the slot and persists it as OPEN 558ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > duration 14 -> 400 INVALID_ARGUMENT and no row 386ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > duration 121 -> 400 INVALID_ARGUMENT and no row 402ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > capacity 0 -> 400 INVALID_ARGUMENT and no row 405ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > capacity 21 -> 400 INVALID_ARGUMENT and no row 397ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > non-integer capacity -> 400 INVALID_ARGUMENT and no row 416ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > startsAt in 59 minutes -> 400 INVALID_ARGUMENT and no row 407ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > startsAt not ISO 8601 -> 400 INVALID_ARGUMENT and no row 384ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > missing capacity -> 400 INVALID_ARGUMENT and no row 383ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > extra field -> 400 INVALID_ARGUMENT and no row 399ms
+   ✓ APPT-003 slot validation (AC-63, BR-27) > the same startsAt in the same queue -> 409 DUPLICATE_SLOT 407ms
+   ✓ APPT-004 slot access (AC-63) > no session -> 401 373ms
+   ✓ APPT-004 slot access (AC-63) > customer -> 403 383ms
+   ✓ APPT-004 slot access (AC-63) > unassigned operator -> 403 375ms
+   ✓ APPT-004 slot access (AC-63) > unknown queue -> 404; malformed queueId -> 400 367ms
+   ✓ APPT-004 slot access (AC-63) > missing CSRF token -> 403 and no row 377ms
+   ✓ APPT-004 slot access (AC-63) > operator reads: customer 403, unassigned operator 403, anonymous 401 392ms
+   ✓ APPT-004 slot access (AC-63) > no rows were written by rejected requests 383ms
+   ✓ APPT-005 close a slot (AC-64) > closes with 200, is idempotent, and refuses a reopen 417ms
+   ✓ APPT-005 close a slot (AC-64) > access: unassigned operator 403, customer 403, unknown slot 404, bad body 400, malformed id 400 405ms
+   ✓ APPT-005 close a slot (AC-64) > a closed slot takes no new booking (409 SLOT_CLOSED) but existing bookings can still cancel 433ms
+   ✓ APPT-005 close a slot (AC-64) > an existing booking on a closed slot can still check in 400ms
+   ✓ APPT-005 close a slot (AC-64) > operator lists all slots of the date with bookedCount, and the appointments with customerId 400ms
+   ✓ APPT-006 customer slot list (AC-65) > lists only OPEN, in-window, not-full slots ordered by startsAt, with remainingCapacity only 397ms
+   ✓ APPT-006 customer slot list (AC-65) > omits slots outside the booking window (in 30 minutes, in 15 days) 389ms
+   ✓ APPT-006 customer slot list (AC-65) > errors: CLOSED queue 409, unknown queue 404, bad or missing date 400, operator 403, anonymous 401 401ms
+   ✓ APPT-007 book a slot (AC-66) > returns 201 BOOKED, persists the row and decrements remainingCapacity 396ms
+   ✓ APPT-007 book a slot (AC-66) > a customer may hold one active appointment in each of two different queues 413ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > full slot -> 409 SLOT_FULL 386ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > closed slot -> 409 SLOT_CLOSED 374ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > slot starting in 59 minutes -> 409 BOOKING_WINDOW_CLOSED 388ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > slot starting in 14 days + 1 minute -> 409 BOOKING_WINDOW_CLOSED 411ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > second active appointment in the same queue -> 409 DUPLICATE_BOOKING 428ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > CLOSED queue -> 409 QUEUE_NOT_AVAILABLE 378ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > unknown slot 404, malformed id 400, operator 403, anonymous 401, non-empty body 400 407ms
+   ✓ APPT-008 booking rejections leave the rows unchanged (AC-66) > a JSON array body is not an empty body -> 400 on book, cancel and check-in, no row changed (PR #88 review) 397ms
+   ✓ APPT-009 / APPT-010 booking concurrency (AC-67, NFR-03) > 15 rounds: 6 customers in parallel on capacity 4 -> exactly 4 x 201 and 2 x SLOT_FULL 1617ms
+   ✓ APPT-009 / APPT-010 booking concurrency (AC-67, NFR-03) > 15 rounds: one customer books two slots of one queue in parallel -> 1 x 201 and 1 x DUPLICATE_BOOKING 734ms
+   ✓ APPT-011 cancel (AC-68) > cancels before the start, frees the place, and allows a new booking in the queue 456ms
+   ✓ APPT-011 cancel (AC-68) > cancel twice -> 409 INVALID_STATE_TRANSITION 404ms
+   ✓ APPT-011 cancel (AC-68) > at or after the start -> 409 BOOKING_WINDOW_CLOSED and the row is unchanged 383ms
+   ✓ APPT-011 cancel (AC-68) > another customer's appointment -> 404; unknown 404; malformed 400; operator 403 392ms
+   ✓ APPT-011 cancel (AC-68) > customers list only their own appointments, newest startsAt first 397ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > inside the window: 201, WAITING PRIORITY entry with the next number, appointment CHECKED_IN and linked 415ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > 16 minutes before the start -> 409 CHECK_IN_WINDOW_CLOSED, no entry 390ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > 16 minutes after the start -> 409 CHECK_IN_WINDOW_CLOSED, no entry 375ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > a second check-in -> 409 INVALID_STATE_TRANSITION and still one entry 393ms
+   ✓ APPT-012 / APPT-013 check-in (AC-69) > another customer's appointment -> 404 and nothing changes; operator 403 380ms
+   ✓ APPT-014 cross-feature (AC-69; F-07, F-10, F-11) > the checked-in PRIORITY entry is called before an older NORMAL entry and appears in analytics 427ms
+   ✓ APPT-014 cross-feature (AC-69; F-07, F-10, F-11) > cancelling the queue entry through F-07 does not change the appointment 417ms
+   ✓ APPT-015 MISSED is derived (AC-70) > lists MISSED after +15 minutes, keeps BOOKED stored, and rejects check-in and cancel 396ms
+   ✓ APPT-016 check-in applies the join rules (AC-71) > an active entry in the same queue -> 409 DUPLICATE_ACTIVE_ENTRY 408ms
+   ✓ APPT-016 check-in applies the join rules (AC-71) > two active entries in other queues -> 409 MAX_ACTIVE_ENTRIES_REACHED 446ms
+   ✓ APPT-016 check-in applies the join rules (AC-71) > the queue was closed after booking -> 409 QUEUE_NOT_AVAILABLE 391ms
+   ✓ APPT-017 check-in racing a join (AC-67, AC-71) > 15 rounds: exactly one active entry for the customer, zero deadlocks 755ms
+   ✓ APPT-020 migration objects (AC-66, AC-67) > creates the partial unique index, CHECKs and FKs, and keeps the existing QueueEntry index 381ms
+   ✓ APPT-020 migration objects (AC-66, AC-67) > the database itself rejects capacity 21, CHECKED_IN without a link and a second active row per slot 406ms
+stderr | tests/queue-registration.test.ts > Issue #4: Service Queue Creation & Queue Number Generation > 2. Normal Queue Registration (POST /api/queues/:queueId/entries) > rolls back lastQueueNumber atomically when entry creation fails inside the transaction (NUMBER-002)
+[Unhandled Error] PrismaClientKnownRequestError: 
+Invalid `tx.queueEntry.create()` invocation in
+<repo>\server\src\services\queueService.ts:201:24
+
+  198   data: { lastQueueNumber: nextNumber },
+  199 });
+  200 
+→ 201 return tx.queueEntry.create(
+Unique constraint failed on the fields: (`serviceQueueId`,`queueNumber`)
+    at $n.handleRequestError (<repo>\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (<repo>\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (<repo>\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at l (<repo>\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at Proxy._transactionWithCallback (<repo>\node_modules\@prisma\client\runtime\library.js:130:8000)
+    at Module.joinQueue (<repo>\server\src\services\queueService.ts:252:19)
+    at <repo>\server\src\routes\queues.ts:69:21 {
+  code: 'P2002',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'QueueEntry',
+    target: [ 'serviceQueueId', 'queueNumber' ]
+  }
+}
+
+ ✓ tests/queue-registration.test.ts (32 tests) 6053ms
+ ✓ tests/f10-priority-queue.test.ts (12 tests) 6478ms
+   ✓ F-10: priority queue policy > PRIO-002 (AC-46): join defaults to NORMAL and every QueueEntry payload includes additive priority 413ms
+   ✓ F-10: priority queue policy > PRIO-003 (AC-47): counter and legacy Call Next serve PRIORITY before NORMAL with FIFO tie-breaking and preserve pure FIFO for all-NORMAL 620ms
+   ✓ F-10: priority queue policy > PRIO-004 (AC-47): GET operator entries applies priority rank ONLY to WAITING entries and aheadCount reflects priority order 672ms
+   ✓ F-10: priority queue policy > PRIO-006 (AC-49): rejects priority update on non-WAITING entries (CALLED, SERVING, COMPLETED, CANCELLED, NO_SHOW) with 409 INVALID_STATE_TRANSITION 364ms
+   ✓ F-10: priority queue policy > PRIO-010 (AC-51): parallel multi-counter Call Next across C1 and C2 claims distinct PRIORITY entries ahead of NORMAL (15 rounds) 1461ms
+   ✓ F-10: priority queue policy > PRIO-011 (AC-51): parallel PATCH /priority vs Call Next (all 3 SKIP LOCKED outcomes) and vs F-07 cancel (15 rounds each) 1206ms
+   ✓ F-10: priority queue policy > PRIO-012 (AC-52): F-08 recovery preserves PRIORITY and NORMAL; F-07 cancel retains PRIORITY in history and skips Call Next 423ms
+ ✓ tests/integration-sprint1.test.ts (9 tests) 5066ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 1. Authorization matrix over every protected endpoint (NFR-02, RBAC-001..005, AUTH-005) > rejects every invalid identity with 401 UNAUTHORIZED on every protected endpoint, with no DB change 857ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 1. Authorization matrix over every protected endpoint (NFR-02, RBAC-001..005, AUTH-005) > enforces role and assignment rules with the exact status/code per endpoint (customer, other customer, assigned and unassigned operator) 602ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 1. Authorization matrix over every protected endpoint (NFR-02, RBAC-001..005, AUTH-005) > allows the assigned operator to perform each mutation that the matrix rejected for everyone else 428ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 2. CSRF matrix on every mutation (SEC-002): missing, wrong, and another session's token > rejects each bad token with 403 FORBIDDEN before any mutation (counter, rows and statuses unchanged) 759ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 3. Cross-role business flow driven only through the API (FLOW-009/FLOW-010 at API level) > join -> duplicate/closed rejections -> FIFO call -> full lifecycle -> rejoin -> empty call-next, with consistent customer views 435ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 4. Mixed concurrency with SQL invariants (NFR-03, CONCURRENCY-001..004 extensions) > joins racing call-next from two assigned operators: contiguous numbers, no double claim, invariants hold 702ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 4. Mixed concurrency with SQL invariants (NFR-03, CONCURRENCY-001..004 extensions) > parallel duplicate joins from several customers at once: exactly one 201 each, counter equals customers 463ms
+   ✓ Issue #7: Sprint 1 integration, authorization and consistency (real API + PostgreSQL) > 4. Mixed concurrency with SQL invariants (NFR-03, CONCURRENCY-001..004 extensions) > start/complete storm across several entries from two operators: each transition happens once, invariants hold 590ms
+ ✓ tests/operator-workflow.test.ts (18 tests) 7321ms
+   ✓ Issue #6: Operator Queue Management Workflow > 1. Operator Assigned Queues (GET /api/operator/queues) > returns only service queues assigned to the authenticated operator 477ms
+   ✓ Issue #6: Operator Queue Management Workflow > 1. Operator Assigned Queues (GET /api/operator/queues) > includes CLOSED queues if assigned to the operator 389ms
+   ✓ Issue #6: Operator Queue Management Workflow > 1. Operator Assigned Queues (GET /api/operator/queues) > rejects CUSTOMER role with 403 FORBIDDEN and anonymous with 401 UNAUTHORIZED 381ms
+   ✓ Issue #6: Operator Queue Management Workflow > 2. FIFO Operator Queue Entries Listing (GET /api/operator/queues/:queueId/entries, QUEUE-007) > returns queue entries in deterministic FIFO order: joinedAt ASC, id ASC (QUEUE-007) 387ms
+   ✓ Issue #6: Operator Queue Management Workflow > 2. FIFO Operator Queue Entries Listing (GET /api/operator/queues/:queueId/entries, QUEUE-007) > returns 404 RESOURCE_NOT_FOUND for a non-existent queue and 400 INVALID_ARGUMENT for malformed UUID 384ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-001 & FLOW-002: selects oldest WAITING entry in FIFO order, transitions to CALLED, and sets calledAt 416ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-003: returns 204 No Content with empty body when queue has no WAITING entries 397ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-004, FLOW-006, FLOW-010: full operator lifecycle WAITING -> CALLED -> SERVING -> COMPLETED 419ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > FLOW-005 & FLOW-007: rejects invalid and out-of-order lifecycle transitions with 409 INVALID_STATE_TRANSITION 442ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > returns 404 RESOURCE_NOT_FOUND for unknown entryId and 400 INVALID_ARGUMENT for malformed entryId on start and complete 385ms
+   ✓ Issue #6: Operator Queue Management Workflow > 3. Call Next Queue & Lifecycle Transitions (FLOW-001 to FLOW-007, FLOW-010) > returns 404 RESOURCE_NOT_FOUND for unknown queueId and 400 INVALID_ARGUMENT for malformed queueId on call-next without mutating database state 386ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-001: customer cannot call next (403 FORBIDDEN, no state mutation) 399ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-002: customer cannot start service (403 FORBIDDEN, no state mutation) 370ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-003: customer cannot complete service (403 FORBIDDEN, no state mutation) 372ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > RBAC-004: operator cannot view entries, call-next, start, or complete on an unassigned queue (403 FORBIDDEN) 408ms
+   ✓ Issue #6: Operator Queue Management Workflow > 4. Authorization, RBAC & CSRF Enforcement (RBAC-001 to RBAC-004, SEC-002) > SEC-002: rejects operator mutations without a valid X-CSRF-Token with 403 FORBIDDEN 388ms
+   ✓ Issue #6: Operator Queue Management Workflow > 5. Concurrency Safety (CONCURRENCY-003, CONCURRENCY-004) > CONCURRENCY-003: concurrent call-next requests claim distinct WAITING entries without duplicates 436ms
+   ✓ Issue #6: Operator Queue Management Workflow > 5. Concurrency Safety (CONCURRENCY-003, CONCURRENCY-004) > CONCURRENCY-004: concurrent start and complete requests on the same entry succeed once and return 409 for stale requests 461ms
+ ✓ tests/f09-multi-counter.test.ts (12 tests) 7038ms
+   ✓ F-09: multi-counter support > COUNTER-002 (AC-35): assigned operator lists queue counters in deterministic name ASC, id ASC order 474ms
+   ✓ F-09: multi-counter support > COUNTER-003 (AC-36): assigned operator toggles counter status OPEN <-> CLOSED (including CLOSED parent queue) and invalid payloads return 400 467ms
+   ✓ F-09: multi-counter support > COUNTER-004 (AC-37): GET queue counters enforces auth, OPERATOR role, queue assignment, and UUID validation 392ms
+   ✓ F-09: multi-counter support > COUNTER-005 (AC-37): PATCH status and POST counter call-next enforce auth, CSRF, role, assignment, assignedOperatorId, and UUID validation 609ms
+   ✓ F-09: multi-counter support > COUNTER-006 (AC-38): counter-scoped Call Next claims FIFO entries and exposes counterId/counterName across operator and customer reads 441ms
+   ✓ F-09: multi-counter support > COUNTER-007 (AC-39): closed counter rejects Call Next with 409 COUNTER_CLOSED while in-flight entries at that counter can still start, complete, or mark no-show 481ms
+   ✓ F-09: multi-counter support > COUNTER-008 (AC-38, AC-39): empty queue returns 409 NO_WAITING_ENTRIES; CLOSED parent queue still allows counter Call Next 411ms
+   ✓ F-09: multi-counter support > COUNTER-009 (AC-39): legacy queue-level Call Next remains backward compatible, sets counterId = NULL, and returns 204 when empty 441ms
+   ✓ F-09: multi-counter support > COUNTER-010 (AC-40): parallel multi-counter Call Next across C1 and C2 (15 rounds each): zero double-claims and zero lost updates 1371ms
+   ✓ F-09: multi-counter support > COUNTER-011 (AC-40): parallel Call Next vs Close Counter on the same counter (15 rounds): serializes cleanly with zero deadlocks 861ms
+   ✓ F-09: multi-counter support > COUNTER-012 (AC-41): F-08 recovery clears counterId and F-07 CANCELLED / NO_SHOW entries are skipped by counter Call Next 449ms
+   ✓ F-09: multi-counter support > COUNTER-013 (AC-41, AC-44): DB enforces unique (serviceQueueId, name), composite FK (ON DELETE/UPDATE RESTRICT, MATCH SIMPLE NULL), and idempotent provision -> seed 620ms
+stdout | tests/f08-no-show-recovery.test.ts > F-08: no-show handling and recovery > NOSHOW-012 (AC-32): no-show vs Start on the same CALLED entry, 10 rounds: exactly one wins
+NOSHOW-012 outcomes: no-show won 8, start won 2
+
+stdout | tests/f08-no-show-recovery.test.ts > F-08: no-show handling and recovery > NOSHOW-014 (AC-32): a return and a rejoin by the same customer in parallel, 10 rounds: never two active entries
+NOSHOW-014 outcomes: return won 0, join won 10
+
+stdout | tests/f08-no-show-recovery.test.ts > F-08: no-show handling and recovery > NOSHOW-022 (AC-45): a return and a join of a third queue in parallel, 10 rounds: never 3 active entries
+NOSHOW-022 outcomes: return won 0, join won 10
+
+ ✓ tests/f08-no-show-recovery.test.ts (18 tests) 11604ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-002 (AC-25): the assigned operator marks a CALLED entry NO_SHOW; UTC noShowAt, count 1, persisted 563ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-002 (AC-25): marking no-show also works when the queue is CLOSED 467ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-003 (AC-26): marking no-show is rejected for WAITING, SERVING, COMPLETED, CANCELLED and NO_SHOW 908ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-020 (AC-26): Start and Complete reject a NO_SHOW entry 494ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-004 (AC-27): no-show is restricted to the assigned operator; every other caller is rejected 499ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-005 (AC-27): recover is restricted to the assigned operator; every other caller is rejected 538ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-006 (AC-28): a returned entry is WAITING at its original FIFO position and is called before later joiners 647ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-006 (AC-28): a return also works when the queue is CLOSED 437ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-007 (AC-29): a second no-show is final (RECOVERY_LIMIT_REACHED); other states are invalid for a return 900ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-008 (AC-29): the database keeps noShowCount between 0 and 2; the active-entry index is unchanged 420ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-009 (AC-30): a customer may rejoin while NO_SHOW; the old entry can then no longer be returned 453ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-010 (AC-30): a NO_SHOW entry cannot be cancelled; after a return it can (F-07) 442ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-011 (AC-31): Call Next skips NO_SHOW, the operator list shows it, and aheadCount ignores it 551ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-012 (AC-32): no-show vs Start on the same CALLED entry, 10 rounds: exactly one wins 797ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-013 (AC-32): two parallel returns of one NO_SHOW entry, 10 rounds: exactly one 200 945ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-014 (AC-32): a return and a rejoin by the same customer in parallel, 10 rounds: never two active entries 933ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-021 (AC-45): a return is rejected at the BR-06 cap and allowed once a slot is free 512ms
+   ✓ F-08: no-show handling and recovery > NOSHOW-022 (AC-45): a return and a join of a third queue in parallel, 10 rounds: never 3 active entries 1077ms
+stdout | tests/f07-customer-cancellation.test.ts > F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-014 (AC-23): cancel vs Call Next on the same entry; exactly one transition is applied (15 rounds)
+[CANCEL-014] cancel won 14, call-next won 1 of 15 rounds
+
+ ✓ tests/f07-customer-cancellation.test.ts (15 tests) 7305ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-002 (AC-17): the owner cancels a WAITING entry; CANCELLED + UTC cancelledAt, persisted, row kept 511ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-003 (AC-18): cancelling a CALLED, SERVING, COMPLETED or CANCELLED entry is 409 INVALID_STATE_TRANSITION and changes nothing 502ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-004 (AC-19): a non-owner customer gets the same 404 as an unknown id, and the entry is unchanged 439ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-005 (AC-19): an operator (assigned or not) gets 403 FORBIDDEN, and the entry is unchanged 408ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-006 (AC-19): no session or a logged-out session gets 401, and the entry is unchanged 409ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-007 (AC-19): a missing or wrong CSRF token gets 403 FORBIDDEN, and the entry is unchanged 404ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-008 (AC-19): malformed ids are 400 INVALID_ARGUMENT; an unknown UUIDv4 is 404 RESOURCE_NOT_FOUND 406ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-009 (AC-20): an entry in a queue that is now CLOSED can still be cancelled 407ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-010 (AC-21): after cancelling, the customer rejoins the same queue with a new, larger number 423ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-011 (AC-21): the active-entry guard still holds, and the partial unique index definition is unchanged 436ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-012 (AC-22): a cancelled entry is skipped by Call Next, hidden from the operator list, and FIFO is kept 550ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-013 (AC-22): Call Next on a queue whose only entry was cancelled returns 204 and changes nothing 401ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-014 (AC-23): cancel vs Call Next on the same entry; exactly one transition is applied (15 rounds) 854ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-015 (AC-17): own-entry reads still return the cancelled entry and its history 433ms
+   ✓ F-07: customer cancellation (POST /api/me/queue-entries/:entryId/cancel) > CANCEL-020 (AC-23): two parallel cancels of one entry give exactly one 200 and one 409 (10 rounds) 685ms
+ ✓ tests/f11-analytics.test.ts (8 tests) 4539ms
+   ✓ F-11: operational analytics API > ANALYTICS-002 (AC-56): DS-11 report matches the expected volumes, statistics and daily rows exactly 325ms
+   ✓ F-11: operational analytics API > ANALYTICS-004 (AC-57): each row contributes only to the buckets its timestamps allow; X1–X3 never count 2459ms
+   ✓ F-11: operational analytics API > ANALYTICS-009 (AC-56, AC-57): a live F-05 lifecycle today adds exactly one wait and one service sample 380ms
+ ✓ tests/foundation.test.ts (16 tests) 277ms
+ ✓ tests/auth.test.ts (18 tests) 1570ms
+ ✓ tests/f13-access-log.test.ts (4 tests) 547ms
+ ✓ tests/f13-login-throttle.test.ts (7 tests) 4158ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > 5 failures -> 6th attempt with correct password returns 429 + Retry-After + no cookie; after window expiry login succeeds and resets counter 622ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > fewer than 5 failures (3) followed by a valid login succeeds and resets the email counter to 0 647ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > unknown email follows the exact same 5 x 401 -> 6th 429 RATE_LIMITED sequence with Retry-After 415ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > IP limit triggers at the 21st failure across distinct emails (4 failures x 5 emails -> all 401, 21st -> 429) 1407ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > throttle state survives an application restart (new Express app instance against the same PostgreSQL DB) 367ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004 & HARD-005 concurrency: parallel failed login bursts cannot bypass limits > HARD-005: 25 concurrent wrong-password logins from one IP across 7 distinct emails (<=4 each) yield at most 20 x 401 and the rest 429 RATE_LIMITED (zero 500s) 395ms
+ ✓ tests/seed.test.ts (7 tests) 579ms
+ ✓ tests/rbac-middleware.test.ts (9 tests) 2426ms
+ ✓ tests/csrf.test.ts (6 tests) 748ms
+stdout | tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > NODE_ENV=development also omits Strict-Transport-Security
+{"timestamp":"2026-12-09T13:08:43.222Z","requestId":"e75f6d89-b430-41a1-b82a-53c29983aff4","method":"GET","path":"/api/health","status":200,"durationMs":1}
+
+stdout | tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Production (NODE_ENV=production): exact NFR-09 headers INCLUDING HSTS > all four routes include Strict-Transport-Security: max-age=15552000; includeSubDomains
+{"timestamp":"2026-12-09T13:08:43.231Z","requestId":"42332b3c-fc34-4029-b4fa-4b9459b1abf2","method":"GET","path":"/","status":200,"durationMs":3}
+
+stdout | tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Production (NODE_ENV=production): exact NFR-09 headers INCLUDING HSTS > all four routes include Strict-Transport-Security: max-age=15552000; includeSubDomains
+{"timestamp":"2026-12-09T13:08:43.236Z","requestId":"e8cb5ad5-8318-414a-a7bc-edc10eb863c9","method":"GET","path":"/api/health","status":200,"durationMs":1}
+
+stdout | tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Production (NODE_ENV=production): exact NFR-09 headers INCLUDING HSTS > all four routes include Strict-Transport-Security: max-age=15552000; includeSubDomains
+{"timestamp":"2026-12-09T13:08:43.301Z","requestId":"d21ebbc1-b066-4b65-a3ed-98c6061d4d7c","method":"POST","path":"/api/auth/login","status":401,"durationMs":61}
+
+stdout | tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Production (NODE_ENV=production): exact NFR-09 headers INCLUDING HSTS > all four routes include Strict-Transport-Security: max-age=15552000; includeSubDomains
+{"timestamp":"2026-12-09T13:08:43.306Z","requestId":"07e63009-eb0d-48db-9441-5cdce8ece50d","method":"GET","path":"/api/does-not-exist","status":404,"durationMs":1}
+
+ ✓ tests/f13-security-headers.test.ts (6 tests) 342ms
+ ✓ tests/join-csrf.test.ts (6 tests) 1329ms
+ ✓ tests/health.test.ts (7 tests) 86ms
+ ✓ tests/f11-analytics-rule.test.ts (10 tests) 7ms
+ ✓ tests/static-client.test.ts (10 tests) 110ms
+ ✓ tests/f12-appointment-rule.test.ts (25 tests) 7ms
+ ✓ tests/f10-priority-rule.test.ts (23 tests) 6ms
+ ✓ tests/config.test.ts (9 tests) 5ms
+ ✓ tests/f09-counter-rule.test.ts (22 tests) 5ms
+ ✓ tests/f08-no-show-rule.test.ts (25 tests) 6ms
+ ✓ tests/f07-cancel-rule.test.ts (6 tests) 4ms
+
+ Test Files  27 passed (27)
+      Tests  397 passed (397)
+   Start at  20:06:59
+   Duration  109.60s (transform 542ms, setup 0ms, collect 9.92s, tests 92.40s, environment 5ms, prepare 2.95s)
+
+SERVER_EXIT=0
+
+===== client =====
+
+> qms-root@1.0.0 test:client
+> npm run test --workspace=client
+
+
+> qms-client@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 <repo>/client
+
+ ✓ src/test/integration-guards.test.tsx (6 tests) 549ms
+ ✓ src/test/entryDetail.test.tsx (17 tests) 1031ms
+ ✓ src/test/f11-analytics.test.tsx (10 tests) 1088ms
+   ✓ F-11 ANALYTICS-010: operator analytics page > is linked from the operator queue workspace 365ms
+ ✓ src/test/f10-priorityQueue.test.tsx (11 tests) 1461ms
+ ✓ src/test/operator.test.tsx (13 tests) 1607ms
+   ✓ Operator Dashboard (/operator) > displays assigned OPEN and CLOSED queues and navigates to queue management screen 377ms
+   ✓ Operator Queue Management (/operator/queues/:id) > executes Call Next, Start Service, and Complete Service lifecycle end-to-end with CSRF and UI refresh 312ms
+ ✓ src/test/f08-noShow.test.tsx (15 tests) 1650ms
+   ✓ F-08 NOSHOW-015: operator no-show controls > shows Mark no-show only for CALLED entries, and a No-show section with Return only while noShowCount is 1 307ms
+ ✓ src/test/f07-leaveQueue.test.tsx (14 tests) 1946ms
+ ✓ src/test/f09-multiCounter.test.tsx (20 tests) 2167ms
+   ✓ F-09 COUNTER-014: operator Counters panel, ownership states, fallback, and strict entry badges > renders Counters panel with Open/Closed badges, disabled controls for other-operator counters, and strict CALLED/SERVING-only entry badges 394ms
+ ✓ src/test/customer.test.tsx (27 tests) 2911ms
+ ✓ src/test/f12-booking.test.tsx (23 tests) 3247ms
+   ✓ APPT-018 operator: slots > creates a slot with the Bangkok start time converted to UTC 690ms
+   ✓ APPT-018 operator: slots > validates the form in the browser and maps 409 DUPLICATE_SLOT 393ms
+ ✓ src/test/final-release-label.test.tsx (3 tests) 82ms
+ ✓ src/test/auth.test.tsx (15 tests) 3533ms
+   ✓ LoginPage > shows the generic failure message in an alert and not the session-expired banner 746ms
+   ✓ LoginPage > disables the submit button and shows "Signing in..." while the request is in flight 766ms
+   ✓ LoginPage > sends a signed-in customer to their home page 719ms
+   ✓ LoginPage > sends a signed-in operator to their home page 706ms
+ ✓ src/test/f13-loginThrottle.test.tsx (3 tests) 2126ms
+   ✓ F-13 HARD-006: LoginPage 429 RATE_LIMITED handling (AC-75, ui-spec §4) > Retry-After: 61 (2) shows the rounded-up minutes in role="alert" and keeps submit enabled 758ms
+   ✓ F-13 HARD-006: LoginPage 429 RATE_LIMITED handling (AC-75, ui-spec §4) > Retry-After: 840 (14) shows the rounded-up minutes in role="alert" and keeps submit enabled 713ms
+   ✓ F-13 HARD-006: LoginPage 429 RATE_LIMITED handling (AC-75, ui-spec §4) > Retry-After: 900 (15) shows the rounded-up minutes in role="alert" and keeps submit enabled 654ms
+
+ Test Files  13 passed (13)
+      Tests  177 passed (177)
+   Start at  20:08:50
+   Duration  10.73s (transform 1.22s, setup 11.29s, collect 11.79s, tests 23.40s, environment 27.61s, prepare 2.89s)
+
+CLIENT_EXIT=0
+
+===== e2e (all browsers) =====
+
+> qms-root@1.0.0 test:e2e:all-browsers
+> playwright test --config e2e/playwright.config.ts --reporter=list
+
+
+Running 114 tests using 1 worker
+
+  ✓    1 [chromium] › e2e\tests\authorization.spec.ts:38:7 › Authorization in the browser › S6: a customer cannot reach operator screens, and an operator cannot reach customer screens (1.9s)
+  ✓    2 [chromium] › e2e\tests\authorization.spec.ts:70:7 › Authorization in the browser › S7: protected routes send anonymous visitors to /login; a session invalidated mid-use shows the session-expired banner (1.4s)
+  ✓    3 [chromium] › e2e\tests\authorization.spec.ts:115:7 › Authorization in the browser › S8: customer 2 opening customer 1's entry URL sees the not-found state and none of customer 1's data (673ms)
+  ✓    4 [chromium] › e2e\tests\customer-flow.spec.ts:17:7 › Customer workflow › S1 / FLOW-009: customer logs in, sees available queues, joins, gets a number, and views own WAITING entry (860ms)
+  ✓    5 [chromium] › e2e\tests\customer-flow.spec.ts:59:7 › Customer workflow › S2: joining the same queue again shows the duplicate error and creates no second entry (666ms)
+  ✓    6 [chromium] › e2e\tests\customer-flow.spec.ts:84:7 › Customer workflow › S5: customer detail page shows each operator change through real 10 s polling, without a reload (31.0s)
+  ✓    7 [chromium] › e2e\tests\f07-cancellation.spec.ts:41:7 › F-07 customer cancellation › CANCEL-017: customer joins, cancels with confirmation, sees Cancelled after reload, and rejoins with a new number (1.3s)
+  ✓    8 [chromium] › e2e\tests\f07-cancellation.spec.ts:94:7 › F-07 customer cancellation › CANCEL-018: after the operator calls the entry, Leave queue is gone and an API cancel is rejected with 409 (834ms)
+  ✓    9 [chromium] › e2e\tests\f07-cancellation.spec.ts:120:7 › F-07 customer cancellation › CANCEL-019: cancel with the keyboard only; no horizontal overflow at 360 px and 1280 px with the confirmation open (1.1s)
+  ✓   10 [chromium] › e2e\tests\f08-no-show.spec.ts:44:7 › F-08 no-show handling and recovery › NOSHOW-017: operator marks no-show, returns the entry to its place, then a second no-show is final (1.5s)
+  ✓   11 [chromium] › e2e\tests\f08-no-show.spec.ts:111:7 › F-08 no-show handling and recovery › NOSHOW-018: the customer sees No-show, then Waiting after the operator returns the entry (870ms)
+  ✓   12 [chromium] › e2e\tests\f08-no-show.spec.ts:141:7 › F-08 no-show handling and recovery › NOSHOW-019: both actions with the keyboard only; no horizontal overflow at 360 px and 1280 px (1.4s)
+  ✓   13 [chromium] › e2e\tests\f09-multi-counter.spec.ts:70:7 › F-09 multi-counter support › COUNTER-016: multi-counter Call Next, counter close, in-flight finish, and customer destination view (1.9s)
+  ✓   14 [chromium] › e2e\tests\f09-multi-counter.spec.ts:136:7 › F-09 multi-counter support › COUNTER-017: operator 409 error feedback and F-08 recovery re-call at Counter 2 (1.8s)
+  ✓   15 [chromium] › e2e\tests\f09-multi-counter.spec.ts:189:7 › F-09 multi-counter support › COUNTER-018: keyboard-only counter toggle and Call Next; zero horizontal overflow at 360 px and 1280 px (2.2s)
+  ✓   16 [chromium] › e2e\tests\f09-multi-counter.spec.ts:263:7 › F-09 multi-counter support › COUNTER-019: zero-usable-counter legacy fallback (204 neutral empty message and Sprint 1 customer prompt) (1.3s)
+  ✓   17 [chromium] › e2e\tests\f10-priority-queue.spec.ts:46:7 › F-10 priority queue policy › PRIO-016: operator promotes entry, persists across reload, calls next ahead of NORMAL, and customer views reflect priority (2.0s)
+  ✓   18 [chromium] › e2e\tests\f10-priority-queue.spec.ts:112:7 › F-10 priority queue policy › PRIO-017: F-08 recovery preserves PRIORITY, non-WAITING has no priority toggle, and stale 409 refreshes (1.2s)
+  ✓   19 [chromium] › e2e\tests\f10-priority-queue.spec.ts:165:7 › F-10 priority queue policy › PRIO-018: keyboard-only priority toggle and zero horizontal overflow at 360 px and 1280 px (1.3s)
+  ✓   20 [chromium] › e2e\tests\f11-analytics.spec.ts:29:7 › F-11 operational analytics › ANALYTICS-012: operator opens analytics from the queue, sees today’s completed journey, keyboard and 360/1280 layouts (1.2s)
+  ✓   21 [chromium] › e2e\tests\f12-booking.spec.ts:39:7 › F-12 appointment booking › APPT-019: operator creates a slot, customer books and checks in, operator calls the PRIORITY entry first, a closed slot is rejected; 1280 and 360 px (2.8s)
+  ✓   22 [chromium] › e2e\tests\f13-a11y.spec.ts:171:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Login page (/login) has zero serious/critical axe violations at 360x800 and 1280x800 (878ms)
+  ✓   23 [chromium] › e2e\tests\f13-a11y.spec.ts:179:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer queue list (/customer) has zero serious/critical axe violations at 360x800 and 1280x800 (1.1s)
+  ✓   24 [chromium] › e2e\tests\f13-a11y.spec.ts:188:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer entry detail (/customer/entries/:id) has zero serious/critical axe violations at 360x800 and 1280x800 (1.1s)
+  ✓   25 [chromium] › e2e\tests\f13-a11y.spec.ts:198:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer book an appointment (/customer/queues/:id/book) has zero serious/critical axe violations at 360x800 and 1280x800 (1.2s)
+  ✓   26 [chromium] › e2e\tests\f13-a11y.spec.ts:211:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer appointments (/customer/appointments) has zero serious/critical axe violations at 360x800 and 1280x800 (1.2s)
+  ✓   27 [chromium] › e2e\tests\f13-a11y.spec.ts:221:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator home (/operator) has zero serious/critical axe violations at 360x800 and 1280x800 (1.1s)
+  ✓   28 [chromium] › e2e\tests\f13-a11y.spec.ts:230:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator queue workspace (/operator/queues/:id) has zero serious/critical axe violations at 360x800 and 1280x800 (1.4s)
+  ✓   29 [chromium] › e2e\tests\f13-a11y.spec.ts:240:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator analytics (/operator/queues/:id/analytics) has zero serious/critical axe violations at 360x800 and 1280x800 (1.4s)
+  ✓   30 [chromium] › e2e\tests\f13-a11y.spec.ts:258:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator slots (/operator/queues/:id/slots) has zero serious/critical axe violations at 360x800 and 1280x800 (1.2s)
+  ✓   31 [chromium] › e2e\tests\f13-csp.spec.ts:78:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › customer journey: GET / carries Content-Security-Policy and logs zero CSP violations (687ms)
+  ✓   32 [chromium] › e2e\tests\f13-csp.spec.ts:109:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › operator journey: GET / carries Content-Security-Policy and logs zero CSP violations (787ms)
+  ✓   33 [chromium] › e2e\tests\keyboard.spec.ts:79:7 › Keyboard-only operation › customer: sign in, switch tabs, join, open details and go back using only the keyboard (1.2s)
+  ✓   34 [chromium] › e2e\tests\keyboard.spec.ts:134:7 › Keyboard-only operation › operator: sign in, open the queue, call, start and complete using only the keyboard (1.2s)
+  ✓   35 [chromium] › e2e\tests\operator-flow.spec.ts:33:7 › Operator workflow › S3: operator sees only assigned queues and the FIFO waiting list; an unassigned operator sees none (1.4s)
+  ✓   36 [chromium] › e2e\tests\operator-flow.spec.ts:73:7 › Operator workflow › S4 / FLOW-010: Call Next -> CALLED, Start -> SERVING, Complete -> COMPLETED, with the UI updating after each step (1.2s)
+  ✓   37 [chromium] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 at 360 x 800: login, customer and operator screens have no horizontal overflow and usable primary actions (2.3s)
+  ✓   38 [chromium] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 at 1280 x 800: login, customer and operator screens have no horizontal overflow and usable primary actions (2.3s)
+  ✓   39 [firefox] › e2e\tests\authorization.spec.ts:38:7 › Authorization in the browser › S6: a customer cannot reach operator screens, and an operator cannot reach customer screens (4.0s)
+  ✓   40 [firefox] › e2e\tests\authorization.spec.ts:70:7 › Authorization in the browser › S7: protected routes send anonymous visitors to /login; a session invalidated mid-use shows the session-expired banner (3.3s)
+  ✓   41 [firefox] › e2e\tests\authorization.spec.ts:115:7 › Authorization in the browser › S8: customer 2 opening customer 1's entry URL sees the not-found state and none of customer 1's data (870ms)
+  ✓   42 [firefox] › e2e\tests\customer-flow.spec.ts:17:7 › Customer workflow › S1 / FLOW-009: customer logs in, sees available queues, joins, gets a number, and views own WAITING entry (998ms)
+  ✓   43 [firefox] › e2e\tests\customer-flow.spec.ts:59:7 › Customer workflow › S2: joining the same queue again shows the duplicate error and creates no second entry (941ms)
+  ✓   44 [firefox] › e2e\tests\customer-flow.spec.ts:84:7 › Customer workflow › S5: customer detail page shows each operator change through real 10 s polling, without a reload (32.6s)
+  ✓   45 [firefox] › e2e\tests\f07-cancellation.spec.ts:41:7 › F-07 customer cancellation › CANCEL-017: customer joins, cancels with confirmation, sees Cancelled after reload, and rejoins with a new number (1.4s)
+  ✓   46 [firefox] › e2e\tests\f07-cancellation.spec.ts:94:7 › F-07 customer cancellation › CANCEL-018: after the operator calls the entry, Leave queue is gone and an API cancel is rejected with 409 (1.5s)
+  ✓   47 [firefox] › e2e\tests\f07-cancellation.spec.ts:120:7 › F-07 customer cancellation › CANCEL-019: cancel with the keyboard only; no horizontal overflow at 360 px and 1280 px with the confirmation open (1.5s)
+  ✓   48 [firefox] › e2e\tests\f08-no-show.spec.ts:44:7 › F-08 no-show handling and recovery › NOSHOW-017: operator marks no-show, returns the entry to its place, then a second no-show is final (1.9s)
+  ✓   49 [firefox] › e2e\tests\f08-no-show.spec.ts:111:7 › F-08 no-show handling and recovery › NOSHOW-018: the customer sees No-show, then Waiting after the operator returns the entry (1.1s)
+  ✓   50 [firefox] › e2e\tests\f08-no-show.spec.ts:141:7 › F-08 no-show handling and recovery › NOSHOW-019: both actions with the keyboard only; no horizontal overflow at 360 px and 1280 px (2.0s)
+  ✓   51 [firefox] › e2e\tests\f09-multi-counter.spec.ts:70:7 › F-09 multi-counter support › COUNTER-016: multi-counter Call Next, counter close, in-flight finish, and customer destination view (2.4s)
+  ✓   52 [firefox] › e2e\tests\f09-multi-counter.spec.ts:136:7 › F-09 multi-counter support › COUNTER-017: operator 409 error feedback and F-08 recovery re-call at Counter 2 (2.3s)
+  ✓   53 [firefox] › e2e\tests\f09-multi-counter.spec.ts:189:7 › F-09 multi-counter support › COUNTER-018: keyboard-only counter toggle and Call Next; zero horizontal overflow at 360 px and 1280 px (5.9s)
+  ✓   54 [firefox] › e2e\tests\f09-multi-counter.spec.ts:263:7 › F-09 multi-counter support › COUNTER-019: zero-usable-counter legacy fallback (204 neutral empty message and Sprint 1 customer prompt) (1.8s)
+  ✓   55 [firefox] › e2e\tests\f10-priority-queue.spec.ts:46:7 › F-10 priority queue policy › PRIO-016: operator promotes entry, persists across reload, calls next ahead of NORMAL, and customer views reflect priority (2.8s)
+  ✓   56 [firefox] › e2e\tests\f10-priority-queue.spec.ts:112:7 › F-10 priority queue policy › PRIO-017: F-08 recovery preserves PRIORITY, non-WAITING has no priority toggle, and stale 409 refreshes (1.7s)
+  ✓   57 [firefox] › e2e\tests\f10-priority-queue.spec.ts:165:7 › F-10 priority queue policy › PRIO-018: keyboard-only priority toggle and zero horizontal overflow at 360 px and 1280 px (1.9s)
+  ✓   58 [firefox] › e2e\tests\f11-analytics.spec.ts:29:7 › F-11 operational analytics › ANALYTICS-012: operator opens analytics from the queue, sees today’s completed journey, keyboard and 360/1280 layouts (1.4s)
+  ✓   59 [firefox] › e2e\tests\f12-booking.spec.ts:39:7 › F-12 appointment booking › APPT-019: operator creates a slot, customer books and checks in, operator calls the PRIORITY entry first, a closed slot is rejected; 1280 and 360 px (4.7s)
+  ✓   60 [firefox] › e2e\tests\f13-a11y.spec.ts:171:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Login page (/login) has zero serious/critical axe violations at 360x800 and 1280x800 (1.4s)
+  ✓   61 [firefox] › e2e\tests\f13-a11y.spec.ts:179:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer queue list (/customer) has zero serious/critical axe violations at 360x800 and 1280x800 (1.9s)
+  ✓   62 [firefox] › e2e\tests\f13-a11y.spec.ts:188:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer entry detail (/customer/entries/:id) has zero serious/critical axe violations at 360x800 and 1280x800 (2.0s)
+  ✓   63 [firefox] › e2e\tests\f13-a11y.spec.ts:198:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer book an appointment (/customer/queues/:id/book) has zero serious/critical axe violations at 360x800 and 1280x800 (2.1s)
+  ✓   64 [firefox] › e2e\tests\f13-a11y.spec.ts:211:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer appointments (/customer/appointments) has zero serious/critical axe violations at 360x800 and 1280x800 (2.0s)
+  ✓   65 [firefox] › e2e\tests\f13-a11y.spec.ts:221:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator home (/operator) has zero serious/critical axe violations at 360x800 and 1280x800 (1.7s)
+  ✓   66 [firefox] › e2e\tests\f13-a11y.spec.ts:230:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator queue workspace (/operator/queues/:id) has zero serious/critical axe violations at 360x800 and 1280x800 (2.2s)
+  ✓   67 [firefox] › e2e\tests\f13-a11y.spec.ts:240:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator analytics (/operator/queues/:id/analytics) has zero serious/critical axe violations at 360x800 and 1280x800 (2.6s)
+  ✓   68 [firefox] › e2e\tests\f13-a11y.spec.ts:258:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator slots (/operator/queues/:id/slots) has zero serious/critical axe violations at 360x800 and 1280x800 (3.5s)
+  ✓   69 [firefox] › e2e\tests\f13-csp.spec.ts:78:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › customer journey: GET / carries Content-Security-Policy and logs zero CSP violations (957ms)
+  ✓   70 [firefox] › e2e\tests\f13-csp.spec.ts:109:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › operator journey: GET / carries Content-Security-Policy and logs zero CSP violations (978ms)
+  ✓   71 [firefox] › e2e\tests\keyboard.spec.ts:79:7 › Keyboard-only operation › customer: sign in, switch tabs, join, open details and go back using only the keyboard (2.8s)
+  ✓   72 [firefox] › e2e\tests\keyboard.spec.ts:134:7 › Keyboard-only operation › operator: sign in, open the queue, call, start and complete using only the keyboard (1.7s)
+  ✓   73 [firefox] › e2e\tests\operator-flow.spec.ts:33:7 › Operator workflow › S3: operator sees only assigned queues and the FIFO waiting list; an unassigned operator sees none (1.8s)
+  ✓   74 [firefox] › e2e\tests\operator-flow.spec.ts:73:7 › Operator workflow › S4 / FLOW-010: Call Next -> CALLED, Start -> SERVING, Complete -> COMPLETED, with the UI updating after each step (1.2s)
+  ✓   75 [firefox] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 at 360 x 800: login, customer and operator screens have no horizontal overflow and usable primary actions (2.7s)
+  ✓   76 [firefox] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 at 1280 x 800: login, customer and operator screens have no horizontal overflow and usable primary actions (2.6s)
+  ✓   77 [webkit] › e2e\tests\authorization.spec.ts:38:7 › Authorization in the browser › S6: a customer cannot reach operator screens, and an operator cannot reach customer screens (4.1s)
+  ✓   78 [webkit] › e2e\tests\authorization.spec.ts:70:7 › Authorization in the browser › S7: protected routes send anonymous visitors to /login; a session invalidated mid-use shows the session-expired banner (3.8s)
+  ✓   79 [webkit] › e2e\tests\authorization.spec.ts:115:7 › Authorization in the browser › S8: customer 2 opening customer 1's entry URL sees the not-found state and none of customer 1's data (1.2s)
+  ✓   80 [webkit] › e2e\tests\customer-flow.spec.ts:17:7 › Customer workflow › S1 / FLOW-009: customer logs in, sees available queues, joins, gets a number, and views own WAITING entry (1.5s)
+  ✓   81 [webkit] › e2e\tests\customer-flow.spec.ts:59:7 › Customer workflow › S2: joining the same queue again shows the duplicate error and creates no second entry (1.5s)
+  ✓   82 [webkit] › e2e\tests\customer-flow.spec.ts:84:7 › Customer workflow › S5: customer detail page shows each operator change through real 10 s polling, without a reload (31.5s)
+  ✓   83 [webkit] › e2e\tests\f07-cancellation.spec.ts:41:7 › F-07 customer cancellation › CANCEL-017: customer joins, cancels with confirmation, sees Cancelled after reload, and rejoins with a new number (3.0s)
+  ✓   84 [webkit] › e2e\tests\f07-cancellation.spec.ts:94:7 › F-07 customer cancellation › CANCEL-018: after the operator calls the entry, Leave queue is gone and an API cancel is rejected with 409 (1.5s)
+  ✓   85 [webkit] › e2e\tests\f07-cancellation.spec.ts:120:7 › F-07 customer cancellation › CANCEL-019: cancel with the keyboard only; no horizontal overflow at 360 px and 1280 px with the confirmation open (2.5s)
+  ✓   86 [webkit] › e2e\tests\f08-no-show.spec.ts:44:7 › F-08 no-show handling and recovery › NOSHOW-017: operator marks no-show, returns the entry to its place, then a second no-show is final (3.0s)
+  ✓   87 [webkit] › e2e\tests\f08-no-show.spec.ts:111:7 › F-08 no-show handling and recovery › NOSHOW-018: the customer sees No-show, then Waiting after the operator returns the entry (1.6s)
+  ✓   88 [webkit] › e2e\tests\f08-no-show.spec.ts:141:7 › F-08 no-show handling and recovery › NOSHOW-019: both actions with the keyboard only; no horizontal overflow at 360 px and 1280 px (2.9s)
+  ✓   89 [webkit] › e2e\tests\f09-multi-counter.spec.ts:70:7 › F-09 multi-counter support › COUNTER-016: multi-counter Call Next, counter close, in-flight finish, and customer destination view (4.2s)
+  ✓   90 [webkit] › e2e\tests\f09-multi-counter.spec.ts:136:7 › F-09 multi-counter support › COUNTER-017: operator 409 error feedback and F-08 recovery re-call at Counter 2 (4.1s)
+  ✓   91 [webkit] › e2e\tests\f09-multi-counter.spec.ts:189:7 › F-09 multi-counter support › COUNTER-018: keyboard-only counter toggle and Call Next; zero horizontal overflow at 360 px and 1280 px (4.8s)
+  ✓   92 [webkit] › e2e\tests\f09-multi-counter.spec.ts:263:7 › F-09 multi-counter support › COUNTER-019: zero-usable-counter legacy fallback (204 neutral empty message and Sprint 1 customer prompt) (3.1s)
+  ✓   93 [webkit] › e2e\tests\f10-priority-queue.spec.ts:46:7 › F-10 priority queue policy › PRIO-016: operator promotes entry, persists across reload, calls next ahead of NORMAL, and customer views reflect priority (5.1s)
+  ✓   94 [webkit] › e2e\tests\f10-priority-queue.spec.ts:112:7 › F-10 priority queue policy › PRIO-017: F-08 recovery preserves PRIORITY, non-WAITING has no priority toggle, and stale 409 refreshes (2.8s)
+  ✓   95 [webkit] › e2e\tests\f10-priority-queue.spec.ts:165:7 › F-10 priority queue policy › PRIO-018: keyboard-only priority toggle and zero horizontal overflow at 360 px and 1280 px (2.9s)
+  ✓   96 [webkit] › e2e\tests\f11-analytics.spec.ts:29:7 › F-11 operational analytics › ANALYTICS-012: operator opens analytics from the queue, sees today’s completed journey, keyboard and 360/1280 layouts (1.9s)
+  ✓   97 [webkit] › e2e\tests\f12-booking.spec.ts:39:7 › F-12 appointment booking › APPT-019: operator creates a slot, customer books and checks in, operator calls the PRIORITY entry first, a closed slot is rejected; 1280 and 360 px (10.3s)
+  ✓   98 [webkit] › e2e\tests\f13-a11y.spec.ts:171:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Login page (/login) has zero serious/critical axe violations at 360x800 and 1280x800 (1.4s)
+  ✓   99 [webkit] › e2e\tests\f13-a11y.spec.ts:179:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer queue list (/customer) has zero serious/critical axe violations at 360x800 and 1280x800 (1.9s)
+  ✓  100 [webkit] › e2e\tests\f13-a11y.spec.ts:188:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer entry detail (/customer/entries/:id) has zero serious/critical axe violations at 360x800 and 1280x800 (2.1s)
+  ✓  101 [webkit] › e2e\tests\f13-a11y.spec.ts:198:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer book an appointment (/customer/queues/:id/book) has zero serious/critical axe violations at 360x800 and 1280x800 (2.1s)
+  ✓  102 [webkit] › e2e\tests\f13-a11y.spec.ts:211:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Customer appointments (/customer/appointments) has zero serious/critical axe violations at 360x800 and 1280x800 (2.0s)
+  ✓  103 [webkit] › e2e\tests\f13-a11y.spec.ts:221:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator home (/operator) has zero serious/critical axe violations at 360x800 and 1280x800 (1.8s)
+  ✓  104 [webkit] › e2e\tests\f13-a11y.spec.ts:230:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator queue workspace (/operator/queues/:id) has zero serious/critical axe violations at 360x800 and 1280x800 (2.4s)
+  ✓  105 [webkit] › e2e\tests\f13-a11y.spec.ts:240:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator analytics (/operator/queues/:id/analytics) has zero serious/critical axe violations at 360x800 and 1280x800 (2.3s)
+  ✓  106 [webkit] › e2e\tests\f13-a11y.spec.ts:258:7 › F-13 HARD-007: WCAG 2.1 AA axe accessibility scan at 360x800 and 1280x800 (AC-76, NFR-11) › Operator slots (/operator/queues/:id/slots) has zero serious/critical axe violations at 360x800 and 1280x800 (2.1s)
+  ✓  107 [webkit] › e2e\tests\f13-csp.spec.ts:78:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › customer journey: GET / carries Content-Security-Policy and logs zero CSP violations (1.9s)
+  ✓  108 [webkit] › e2e\tests\f13-csp.spec.ts:109:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › operator journey: GET / carries Content-Security-Policy and logs zero CSP violations (2.2s)
+  ✓  109 [webkit] › e2e\tests\keyboard.spec.ts:79:7 › Keyboard-only operation › customer: sign in, switch tabs, join, open details and go back using only the keyboard (3.1s)
+  ✓  110 [webkit] › e2e\tests\keyboard.spec.ts:134:7 › Keyboard-only operation › operator: sign in, open the queue, call, start and complete using only the keyboard (2.8s)
+  ✓  111 [webkit] › e2e\tests\operator-flow.spec.ts:33:7 › Operator workflow › S3: operator sees only assigned queues and the FIFO waiting list; an unassigned operator sees none (2.9s)
+  ✓  112 [webkit] › e2e\tests\operator-flow.spec.ts:73:7 › Operator workflow › S4 / FLOW-010: Call Next -> CALLED, Start -> SERVING, Complete -> COMPLETED, with the UI updating after each step (2.4s)
+  ✓  113 [webkit] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 at 360 x 800: login, customer and operator screens have no horizontal overflow and usable primary actions (5.6s)
+  ✓  114 [webkit] › e2e\tests\responsive.spec.ts:46:7 › S9 / UI-001 at 1280 x 800: login, customer and operator screens have no horizontal overflow and usable primary actions (5.8s)
+
+  114 passed (6.0m)
+E2E_EXIT=0
+
+===== perf: test:perf =====
+
+> qms-server@1.0.0 test:perf
+> tsx tests/nfr/perf-001.ts
+
+PERF-001 / NFR-04 run: 2026-12-09T13:15:18.050Z
+Command: npm run test:perf --workspace=server   (tsx tests/nfr/perf-001.ts)
+Host: Windows_NT 10.0.26300, 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz x12, 16 GiB RAM, Node v22.20.0
+Database: PostgreSQL 16.15 on x86_64-pc-linux-musl, test database "qms_test_db" on 127.0.0.1:5433
+Method: real Express app on a local ephemeral port, sequential HTTP requests (Node fetch, real cookies + CSRF),
+        5 untimed warm-ups then 100 timed requests per operation, client-side wall time incl. body.
+Dataset: 1000 queue entries before timing (1000 WAITING in the OPEN queue), 1105 after.
+Targets: read p95 <= 500 ms, mutation p95 <= 1000 ms.
+
+Operation                                                  kind         n   p50 ms   p95 ms   max ms target  result
+POST /api/auth/login                                       mutation   100     70.8     76.7     83.5   1000  PASS
+GET /api/auth/me                                           read       100      2.3      2.9      3.4    500  PASS
+GET /api/queues                                            read       100      3.0      3.8      5.2    500  PASS
+GET /api/me/queue-entries                                  read       100      3.2      3.8      4.4    500  PASS
+GET /api/me/queue-entries/:id (aheadCount over 1,000)      read       100      4.8      6.2      7.2    500  PASS
+GET /api/operator/queues                                   read       100      3.5      4.8      6.1    500  PASS
+GET /api/operator/queues/:id/entries (>= 1,000 rows)       read       100     27.5     42.4     65.7    500  PASS
+POST /api/queues/:id/entries (join)                        mutation   100      9.7     11.4     13.7   1000  PASS
+POST /api/operator/queues/:id/call-next                    mutation   100      8.3      9.9     12.4   1000  PASS
+POST /api/operator/queue-entries/:id/start                 mutation   100      7.5      9.2     10.3   1000  PASS
+POST /api/operator/queue-entries/:id/complete              mutation   100      7.4      9.3     10.1   1000  PASS
+
+Overall: PASSED
+
+Written: <repo>\docs\sprints\sprint-1\evidence\perf-001.txt
+PERF_EXIT[test:perf]=0
+
+===== perf: test:perf:f07 =====
+
+> qms-server@1.0.0 test:perf:f07
+> tsx tests/nfr/perf-s2-001-cancel.ts
+
+PERF-S2-001 / NFR-04 run (F-07): 2026-12-09T13:15:33.500Z
+Command: npm run test:perf:f07 --workspace=server   (tsx tests/nfr/perf-s2-001-cancel.ts)
+Host: Windows_NT 10.0.26300, 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz x12, 16 GiB RAM, Node v22.20.0
+Database: PostgreSQL 16.15 on x86_64-pc-linux-musl, test database "qms_test_db" on 127.0.0.1:5433
+Method: same as PERF-001. Real Express app on a local ephemeral port, sequential HTTP requests (Node fetch,
+        real cookies + CSRF), 5 untimed warm-ups then 100 timed requests per operation, client-side wall time incl. body.
+Dataset: 1000 queue entries before timing (1000 WAITING in the OPEN queue); 105 cancelled during the run
+         (every 9th entry, numbers 1..937); 1105 entries after. No CANCELLED entry was ever called.
+Targets: read p95 <= 500 ms, mutation p95 <= 1000 ms.
+
+Operation                                                  kind         n   p50 ms   p95 ms   max ms target  result
+POST /api/me/queue-entries/:id/cancel                      mutation   100      7.3      9.0     14.2   1000  PASS
+GET /api/operator/queues/:id/entries (CANCELLED filtered)  read       100     25.3     30.9     44.8    500  PASS
+GET /api/me/queue-entries/:id (105 CANCELLED ahead)        read       100      4.6      5.3      6.4    500  PASS
+POST /api/queues/:id/entries (rejoin after cancel)         mutation   100      9.4     11.8     15.8   1000  PASS
+POST /api/operator/queues/:id/call-next (CANCELLED ahead)  mutation   100      8.3     13.2     15.8   1000  PASS
+
+Overall: PASSED
+
+Written: <repo>\docs\sprints\sprint-2\evidence\perf-s2-001.txt
+PERF_EXIT[test:perf:f07]=0
+
+===== perf: test:perf:f08 =====
+
+> qms-server@1.0.0 test:perf:f08
+> tsx tests/nfr/perf-s2-002-no-show.ts
+
+PERF-S2-002 / NFR-04 run (F-08): 2026-12-09T13:15:42.236Z
+Command: npm run test:perf:f08 --workspace=server   (tsx tests/nfr/perf-s2-002-no-show.ts)
+Host: Windows_NT 10.0.26300, 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz x12, 16 GiB RAM, Node v22.20.0
+Database: PostgreSQL 16.15 on x86_64-pc-linux-musl, test database "qms_test_db" on 127.0.0.1:5433
+Method: same as PERF-001. Real Express app on a local ephemeral port, sequential HTTP requests (Node fetch,
+        real cookies + CSRF), 5 untimed warm-ups then 100 timed requests per operation, client-side wall time incl. body.
+Dataset: 1000 queue entries before timing (1000 WAITING in the OPEN queue). Setup (untimed): 105 Call Next.
+         105 entries marked NO_SHOW, then the same 105 returned to the queue; 1000 WAITING at the end.
+Targets: read p95 <= 500 ms, mutation p95 <= 1000 ms.
+
+Operation                                                  kind         n   p50 ms   p95 ms   max ms target  result
+POST /api/operator/queue-entries/:id/no-show               mutation   100      7.8      9.2     10.8   1000  PASS
+GET /api/operator/queues/:id/entries (105 NO_SHOW included) read       100     27.9     31.8     52.5    500  PASS
+GET /api/me/queue-entries/:id (105 NO_SHOW ahead)          read       100      4.6      5.5      6.5    500  PASS
+POST /api/operator/queue-entries/:id/recover               mutation   100     11.2     12.7     15.5   1000  PASS
+
+Overall: PASSED
+
+Written: <repo>\docs\sprints\sprint-2\evidence\perf-s2-002.txt
+PERF_EXIT[test:perf:f08]=0
+
+===== perf: test:perf:f09 =====
+
+> qms-server@1.0.0 test:perf:f09
+> tsx tests/nfr/perf-s2-003-multi-counter.ts
+
+PERF-S2-003 / NFR-04 run (F-09): 2026-12-09T13:15:50.212Z
+Command: npm run test:perf:f09 --workspace=server   (tsx tests/nfr/perf-s2-003-multi-counter.ts)
+Host: Windows_NT 10.0.26300, 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz x12, 16 GiB RAM, Node v22.20.0
+Database: PostgreSQL 16.15 on x86_64-pc-linux-musl, test database "qms_test_db" on 127.0.0.1:5433
+Method: same as PERF-001. Real Express app on a local ephemeral port, sequential HTTP requests (Node fetch,
+        real cookies + CSRF), 5 untimed warm-ups (6 for Step 2 even toggle count) then 100 timed requests per operation.
+Dataset: 1000 queue entries before timing (1000 WAITING in the OPEN queue, 2 OPEN counters).
+         Step 2 ran 106 alternating toggles ending OPEN (verified before Step 3); Step 3 claimed 105 distinct entries.
+Targets: read p95 <= 500 ms, mutation p95 <= 1000 ms.
+
+Operation                                                  kind         n   p50 ms   p95 ms   max ms target  result
+GET /api/operator/queues/:id/counters                      read       100      4.5      6.4      9.6    500  PASS
+PATCH /api/operator/counters/:id/status                    mutation   100      7.0      8.1      9.3   1000  PASS
+POST /api/operator/counters/:id/call-next                  mutation   100      8.9     11.0     15.7   1000  PASS
+GET /api/operator/queues/:id/entries (with counter join)   read       100     28.8     33.6     49.5    500  PASS
+GET /api/me/queue-entries/:id (called with counterName)    read       100      3.7      4.3      4.6    500  PASS
+
+Overall: PASSED
+
+Written: <repo>\docs\sprints\sprint-2\evidence\perf-s2-003.txt
+PERF_EXIT[test:perf:f09]=0
+
+===== perf: test:perf:f10 =====
+
+> qms-server@1.0.0 test:perf:f10
+> tsx tests/nfr/perf-s2-004-priority.ts
+
+PERF-S2-004 / NFR-04 run (F-10): 2026-12-09T13:15:57.999Z
+Command: npm run test:perf:f10 --workspace=server   (tsx tests/nfr/perf-s2-004-priority.ts)
+Host: Windows_NT 10.0.26300, 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz x12, 16 GiB RAM, Node v22.20.0
+Database: PostgreSQL 16.15 on x86_64-pc-linux-musl, test database "qms_test_db" on 127.0.0.1:5433
+Method: same as PERF-001. Real Express app on a local ephemeral port, sequential HTTP requests (Node fetch,
+        real cookies + CSRF), 5 untimed warm-ups (6 for Step 1 even toggle count) then 100 timed requests per operation.
+Dataset: 1000 WAITING entries in the OPEN queue (800 earlier NORMAL + 200 later PRIORITY, 2 OPEN counters).
+         Step 1 ran 106 alternating toggles ending NORMAL; Step 2 claimed 105 distinct PRIORITY entries ahead of NORMAL.
+Targets: read p95 <= 500 ms, mutation p95 <= 1000 ms.
+
+Operation                                                kind         n   p50 ms   p95 ms   max ms target  result
+PATCH /api/operator/queue-entries/:id/priority           mutation   100      8.2     10.5     11.7   1000  PASS
+POST /api/operator/counters/:id/call-next (priority)     mutation   100      8.7      9.9     17.6   1000  PASS
+GET /api/operator/queues/:id/entries (priority sort)     read       100     28.9     39.5     62.5    500  PASS
+GET /api/me/queue-entries/:id (priority aheadCount)      read       100      4.6      5.3      6.6    500  PASS
+
+Overall: PASSED
+
+Written: <repo>\docs\sprints\sprint-2\evidence\perf-s2-004.txt
+PERF_EXIT[test:perf:f10]=0
+
+===== perf: test:perf:f11 =====
+
+> qms-server@1.0.0 test:perf:f11
+> tsx tests/nfr/perf-s3-001-analytics.ts
+
+PERF-S3-001 / NFR-04 run (F-11): 2026-12-09T13:16:02.093Z
+Command: npm run test:perf:f11 --workspace=server   (tsx tests/nfr/perf-s3-001-analytics.ts)
+Host: Windows_NT 10.0.26300, 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz x12, 16 GiB RAM, Node v22.20.0
+Database: PostgreSQL 16.15 on x86_64-pc-linux-musl, test database "qms_test_db" on 127.0.0.1:5433
+Method: same as PERF-001. Real Express app on a local ephemeral port, sequential HTTP requests (Node fetch,
+        real cookies), 5 untimed warm-ups then 100 timed requests.
+Dataset: 1000 entries in the OPEN queue over 2026-11-01..2026-12-01 (Asia/Bangkok), mixed statuses;
+         each response checked: joined=1000, daily rows=31, waitTime.count=800, serviceTime.count=600.
+Target: read p95 <= 500 ms.
+
+Operation                                            kind      n   p50 ms   p95 ms   max ms target  result
+GET /api/operator/queues/:id/analytics (31 days)     read    100     18.8     20.4     21.7    500  PASS
+
+Overall: PASSED
+
+Written: <repo>\docs\sprints\sprint-3\evidence\perf-s3-001.txt
+PERF_EXIT[test:perf:f11]=0
+
+===== perf: test:perf:f12 =====
+
+> qms-server@1.0.0 test:perf:f12
+> tsx tests/nfr/perf-s3-002-appointments.ts
+
+PERF-S3-002 / NFR-04 run (F-12): 2026-12-09T13:16:21.991Z
+Command: npm run test:perf:f12 --workspace=server   (tsx tests/nfr/perf-s3-002-appointments.ts)
+Host: Windows_NT 10.0.26300, 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz x12, 16 GiB RAM, Node v22.20.0
+Database: PostgreSQL 16.15 on x86_64-pc-linux-musl, test database "qms_test_db" on 127.0.0.1:5433
+Method: same as PERF-001. Real Express app on a local ephemeral port, sequential HTTP requests (Node fetch,
+        real cookies and CSRF), 5 untimed warm-ups per read, then 100 timed requests per operation.
+Dataset: 1000 appointments in the OPEN queue: 50 slots on 2026-12-10 (Asia/Bangkok) with 800 BOOKED
+         (800 customers) and 100 CANCELLED (customer1); 10 slots starting 5-14 minutes after setup with
+         100 BOOKED (100 customers, one check-in each). Book/cancel: customer2 books one of the 50 slots, then cancels it.
+Every response checked (status; row counts for reads). After the run: BOOKED=800, CANCELLED=200, CHECKED_IN=100; PRIORITY entries created by check-in: 100.
+Targets: read p95 <= 500 ms, mutation p95 <= 1000 ms.
+
+Operation                                            kind        n   p50 ms   p95 ms   max ms target  result
+GET /api/me/appointments (100 rows)                  read      100     11.4     14.4     16.3    500  PASS
+GET /api/queues/:id/slots?date (50 slots)            read      100      8.6     11.8     14.1    500  PASS
+GET /api/operator/queues/:id/appointments?date       read      100     45.1     62.8     74.8    500  PASS
+POST /api/slots/:slotId/appointments (book)          mutation  100     11.5     14.3     22.3   1000  PASS
+POST /api/me/appointments/:id/cancel                 mutation  100      8.9     11.4     18.0   1000  PASS
+POST /api/me/appointments/:id/check-in               mutation  100     13.8     15.6     20.2   1000  PASS
+
+Overall: PASSED
+
+Written: <repo>\docs\sprints\sprint-3\evidence\perf-s3-002.txt
+PERF_EXIT[test:perf:f12]=0
