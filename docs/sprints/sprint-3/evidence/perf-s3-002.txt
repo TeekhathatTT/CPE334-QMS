@@ -1,0 +1,21 @@
+PERF-S3-002 / NFR-04 run (F-12): 2026-12-09T12:56:38.915Z
+Command: npm run test:perf:f12 --workspace=server   (tsx tests/nfr/perf-s3-002-appointments.ts)
+Host: Windows_NT 10.0.26300, 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz x12, 16 GiB RAM, Node v22.20.0
+Database: PostgreSQL 16.15 on x86_64-pc-linux-musl, test database "qms_test_db" on 127.0.0.1:5433
+Method: same as PERF-001. Real Express app on a local ephemeral port, sequential HTTP requests (Node fetch,
+        real cookies and CSRF), 5 untimed warm-ups per read, then 100 timed requests per operation.
+Dataset: 1000 appointments in the OPEN queue: 50 slots on 2026-12-10 (Asia/Bangkok) with 800 BOOKED
+         (800 customers) and 100 CANCELLED (customer1); 10 slots starting 5-14 minutes after setup with
+         100 BOOKED (100 customers, one check-in each). Book/cancel: customer2 books one of the 50 slots, then cancels it.
+Every response checked (status; row counts for reads). After the run: BOOKED=800, CHECKED_IN=100, CANCELLED=200; PRIORITY entries created by check-in: 100.
+Targets: read p95 <= 500 ms, mutation p95 <= 1000 ms.
+
+Operation                                            kind        n   p50 ms   p95 ms   max ms target  result
+GET /api/me/appointments (100 rows)                  read      100     11.6     15.1     20.0    500  PASS
+GET /api/queues/:id/slots?date (50 slots)            read      100      8.9     10.5     12.7    500  PASS
+GET /api/operator/queues/:id/appointments?date       read      100     51.3     69.5     86.3    500  PASS
+POST /api/slots/:slotId/appointments (book)          mutation  100     13.1     17.8     30.5   1000  PASS
+POST /api/me/appointments/:id/cancel                 mutation  100     10.6     15.3     18.9   1000  PASS
+POST /api/me/appointments/:id/check-in               mutation  100     14.7     18.9     27.3   1000  PASS
+
+Overall: PASSED
