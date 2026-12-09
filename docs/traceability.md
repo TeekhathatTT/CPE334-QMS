@@ -303,7 +303,7 @@ Audit verified: **zero duplicate AC rows** across `AC-01`–`AC-82` (including `
 | 2.4 | 2026-12-04 | `@TeekhathatTT` | Master matrix row AC-81: previous cells "`—` *(planned)*" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the GCP rehearsal evidence and its result (issue #80). The combined NFR-13 rows in §1 and §3.3 also cover AC-74 (issue #83) and are left for that issue. |
 | 2.5 | 2026-12-04 | `@Khwanklao` | F-13 rows for AC-73 and AC-75 in §1.3 (`NFR-09`, `NFR-10`), §3.3 (`NFR-09`, `FR-31, NFR-10, BR-33` for `AC-75`) and §4 Master Matrix (`AC-73`, `AC-75`): previous cells "`—` *(planned, not yet created)*" / "`—` *(planned)*", "**Planned (not implemented / not run)** — due 13 Dec" / "**Planned** (contract v1.0 `fba2e2f`; not implemented / not run)" and "No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" now name the F-13 test files and 2026-12-04 branch verification results (issue #82). Combined rows shared with AC-74 (`NFR-13` in §1.3 and `NFR-13, BR-33` in §3.3), AC-74, AC-76–AC-80, AC-82, `v2.1-rc1` totals, and Appendix A remain untouched. |
 | 2.6 | 2026-12-05 | `@Khwanklao` | F-13 rows for AC-74, AC-76 and AC-77 in §1.3 (`NFR-11`, `NFR-12`, `NFR-13`), §3.3 (`NFR-13, BR-33`, `NFR-11`, `NFR-12`) and §4 Master Matrix (`AC-74`, `AC-76`, `AC-77`): updated from planned to `Tested` on branch `feature/final/f13-quality` (issue #83: HARD-003 4/4, HARD-007 9/9 per browser × 360/1280 px, HARD-008 Chromium 38/38, Firefox 38/38, WebKit 38/38 with 0 skips). Combined `NFR-13` rows accurately note AC-74 and AC-81 are tested while AC-80 remains planned for `v3.0`. AC-78–AC-80, AC-82, `v2.1-rc1` totals, and Appendix A remain untouched. |
-| 2.7 | 2026-12-09 | `@TeekhathatTT` | AC-79: master row was "`—` *(planned)* / No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)" and the HARD-010 summary row was "planned"; they now record the FeedbackLoop UAT result (issue #84). Header version was 2.6 (2026-12-05). |
+| 2.7 | 2026-12-09 | `@TeekhathatTT` | AC-79: master row was "`—` *(planned)* / No (contract only) / No / Not run (planned) / Planned — due 13 Dec (`v3.0`)"; it now records the FeedbackLoop UAT result (issue #84). Header version was 2.6 (2026-12-05). Appendix A (v1.1, kept as written) is unchanged. |
 
 ## Appendix A. Previous traceability matrix (v1.1, kept as written)
 
@@ -652,7 +652,7 @@ These rows are from the contracts v1.0 (2026-11-28, issue #44, SRS v6.0, author 
 | AC-76 | HARD-007 | planned |
 | AC-77 | HARD-008 | planned |
 | AC-78 | HARD-009 | planned |
-| AC-79 | HARD-010 | passed (partner UAT, #84) |
+| AC-79 | HARD-010 | planned |
 | AC-80 | HARD-011 | planned |
 | AC-81 | HARD-012 | planned |
 | AC-82 | HARD-012 | planned |
