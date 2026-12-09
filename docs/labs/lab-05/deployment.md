@@ -699,6 +699,7 @@ Check on 2026-11-28 after `v2.1-rc1` was deployed, through the proxy: `prisma mi
 | `v2.0` | `096ab1f` | `qms-00007-vf8` | `46138389664` | 20/20 journeys ([evidence](../../sprints/sprint-2/evidence/release-096ab1f-postdeploy.txt)) |
 | `v2.1-rc1` | `7db98f2` | `qms-00008-zft` | `46156480230` | 24/24 journeys ([evidence](../../sprints/sprint-3/evidence/rc1-postdeploy.txt)) |
 | `v3.0-rc1` | `c726514` | `qms-00009-tn7` | `48253546197` | 24/24 journeys + 14/14 F-12/F-13/persistence checks; migrations applied first per §14.1 ([evidence](../../sprints/sprint-3/evidence/v3.0-rc1-postdeploy.txt)) |
+| `v3.0` | `88f6ff5` | `qms-00011-v88` | `48349443996` | 24/24 journeys + 14/14 F-12/F-13/persistence + 10/10 F-12 book → check in → call; no new migration (8/8 up to date) ([evidence](../../sprints/sprint-3/evidence/v3.0-postdeploy.txt)) |
 
 ### 13.4 Cost control after a release
 

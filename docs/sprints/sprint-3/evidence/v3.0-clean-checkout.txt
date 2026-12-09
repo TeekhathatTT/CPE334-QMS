@@ -1,0 +1,76 @@
+# Clean checkout of the v3.0 release (issue #80, AC-82), 2026-12-09, Windows 11, Node v22.20.0
+# Fresh clone of main at 88f6ff5 (the commit tagged v3.0 right after this run) into an empty folder; README "Clean Checkout & Local Setup Guide" steps 2-6,
+# then the tests, the build and the dev server. Deviation, as in the 2026-12-02 rehearsal: the machine already runs a PostgreSQL container on port 5433,
+# so instead of "docker compose up" the URLs point at two new empty databases qms_cc_db / qms_cc_test_db on it. SESSION_SECRET was generated per README and is not shown.
+# After the run: qms_cc_db has 8 applied migrations, 4 users and 2 service queues (seed run twice, idempotent).
+
++ CC=<tmp>/cc
++ rm -rf <tmp>/cc/repo
++ cd <tmp>/cc
++ date -u +%FT%TZ
+2026-12-09T16:37:42Z
++ git clone -q https://github.com/TeekhathatTT/CPE334-QMS.git repo
++ cd repo
++ git checkout -q 88f6ff51ac9a2ce26249515bec70b88c5231963e
++ git log --oneline -1
+88f6ff5 Merge pull request #103 from TeekhathatTT/sprint3-staging
+NOTICE:  database "qms_cc_db" does not exist, skipping
+NOTICE:  database "qms_cc_test_db" does not exist, skipping
+fresh databases qms_cc_db, qms_cc_test_db created
++ cp .env.example .env
++ cp .env.example server/.env
++ cp .env.example server/.env.test
+++ node -e 'console.log(require('\''crypto'\'').randomBytes(32).toString('\''hex'\''))'
++ SECRET=99d57274316efba5bdb7aa3db040e614d3593021302d61737d981678467bacc7
+SESSION_SECRET generated (not shown); URLs -> 127.0.0.1:5433 qms_cc_db / qms_cc_test_db
++ node -v
+v22.20.0
++ npm -v
+10.9.3
++ npm install --no-audit --no-fund
++ tail -2
+
+added 421 packages in 11s
++ npm run prisma:generate
++ tail -2
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
++ npm run migrate
++ tail -3
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
++ npm run migrate:test
++ tail -2
+      
+All migrations have been successfully applied.
++ npm run seed
++ tail -3
+    serviceQueueId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  }
+}
++ npm run seed
++ tail -1
+}
++ npm run typecheck --workspace=server
++ tail -1
+
++ npm test
++ sed 's/\x1b\[[0-9;]*m//g'
++ grep -E 'Test Files|Tests '
+ Test Files  27 passed (27)
+      Tests  397 passed (397)
++ npm run test:client
++ sed 's/\x1b\[[0-9;]*m//g'
++ grep -E 'Test Files|Tests '
+ Test Files  13 passed (13)
+      Tests  177 passed (177)
++ npm run build
++ sed 's/\x1b\[[0-9;]*m//g'
++ grep -E 'built in|error'
+✓ built in 1.95s
+{"status":"ok","database":"ok","version":"unknown"}
+login customer1 with the documented dev password:
+200
+dev server stopped
+2026-12-09T16:40:38Z

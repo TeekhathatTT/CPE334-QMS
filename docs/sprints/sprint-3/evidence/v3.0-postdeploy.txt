@@ -1,0 +1,90 @@
+# v3.0 final release and post-deploy check (issues #81, #80)
+# Date: 2026-12-09 (UTC). Project cpe334-2026-td-qms, region asia-southeast1. Operator: @TeekhathatTT (with Claude Code).
+# No secret is shown: the database URL and the seed password were read from Secret Manager into variables only.
+
+## 1. Release
+- PR #103 sprint3-staging -> main, approved by @Khwanklao, merged 2026-12-09T16:28:18Z as 88f6ff51ac9a2ce26249515bec70b88c5231963e
+  (tree identical to sprint3-staging b425294; code tree identical to 14a6fac, where HARD-009 ran: tests.md §5.9).
+- deploy.yml run 48349443996: success. Cloud Run service qms: latest ready revision qms-00011-v88 (created 2026-12-09T16:29:24Z), traffic 100%.
+- Image: asia-southeast1-docker.pkg.dev/cpe334-2026-td-qms/qms/cpe334-qms@sha256:b289808a949bac64758f1ed98b54a10b96539befc47085e918cc1a7a6adaad07
+- /api/health: {"status":"ok","database":"ok","version":"88f6ff5"}
+- Tag v3.0 (annotated) -> 88f6ff51ac9a2ce26249515bec70b88c5231963e, pushed after the checks below passed.
+
+## 2. Cloud SQL migrations (deployment.md §14.1)
+No migration was added after v3.0-rc1 (git diff c726514 88f6ff5 -- server/prisma/migrations is empty). Both v3.0-rc1 migrations were applied
+before the rc1 revision served traffic (v3.0-rc1-postdeploy.txt §1). prisma migrate status against qms_db after the v3.0 deploy:
+  8 migrations found in prisma/migrations
+  Database schema is up to date!
+
+## 3. QMS-F01 re-test (footer label)
+The deployed bundle /assets/index-BSJg92ly.js contains "Release v3.0" once and no "Release v1.1".
+
+## 4. Leftover partner UAT data and persistence
+Journey J1.1 first returned 409: customer1 still had UAT-07 entry #30 (created 2026-12-09T09:57Z by FeedbackLoop) in status CALLED,
+so the join rule correctly refused a second active entry in the same queue. The entry was read (it survived qms-00010-s92 -> qms-00011-v88)
+and then finished by operator1, after which the journeys were run again:
+2026-12-09T16:36:40.153Z customer1 reads UAT-07 entry (persisted across qms-00010-s92 -> qms-00011-v88): 200 #30 CALLED prio=NORMAL counter=- noShow=0
+operator1 start: 200 #30 SERVING prio=NORMAL counter=- noShow=0
+operator1 complete: 200 #30 COMPLETED prio=NORMAL counter=- noShow=0
+
+## 5. Post-deploy journeys on production (88f6ff5, qms-00011-v88)
+### 5.1 Sprint 1 continuity, F-07 to F-11 (journeys.mjs, WITH_F11=1)
+PASS J1.1 customer1 joins OPEN queue :: 201 #31 WAITING prio=NORMAL counter=- noShow=0
+PASS J1.2 operator legacy Call Next calls that entry :: 200 #31 CALLED prio=NORMAL counter=- noShow=0
+PASS J1.3 start -> SERVING :: 200 #31 SERVING prio=NORMAL counter=- noShow=0
+PASS J1.4 complete -> COMPLETED :: 200 #31 COMPLETED prio=NORMAL counter=- noShow=0
+PASS J1.5 customer reads COMPLETED with timestamps :: 200 #31 COMPLETED prio=NORMAL counter=- noShow=0
+PASS J2.1 F-07 customer cancels WAITING entry :: 200 #32 CANCELLED prio=NORMAL counter=- noShow=0
+PASS J2.2 cancelled entry is never called (queue empty) :: 204
+PASS J3.1 F-08 mark CALLED as NO_SHOW :: 200 #33 NO_SHOW prio=NORMAL counter=- noShow=1
+PASS J3.2 F-08 recover -> WAITING :: 200 #33 WAITING prio=NORMAL counter=- noShow=1
+PASS J4.1 F-09 Call Next at Counter 1 calls recovered entry :: 200 #33 CALLED prio=NORMAL counter=Counter 1 noShow=1
+PASS J4.2 customer sees counter name :: 200 #33 CALLED prio=NORMAL counter=Counter 1 noShow=1
+PASS J4.3 recovered entry completes :: 200 #33 COMPLETED prio=NORMAL counter=Counter 1 noShow=1
+PASS J5.1 F-10 customer self-elevation rejected 403 :: 403 FORBIDDEN
+PASS J5.2 customer cannot call PATCH priority (403) :: 403
+PASS J5.3 operator sets later entry PRIORITY :: 200 #35 WAITING prio=PRIORITY counter=- noShow=0
+PASS J5.4 NORMAL customer aheadCount = 1 :: aheadCount=1
+PASS J5.5 Call Next serves PRIORITY entry first :: 200 #35 CALLED prio=PRIORITY counter=- noShow=0
+PASS J5.6 priority change on CALLED rejected 409 :: 409 INVALID_STATE_TRANSITION
+PASS J5.7 then the NORMAL entry is called :: 200 #34 CALLED prio=NORMAL counter=- noShow=0
+PASS J6.1 F-11 operator1 report for today :: 200 joined=17 completed=12 cancelled=5 wait.count=12
+PASS J6.2 F-11 customer denied :: 403
+PASS J6.3 F-11 unassigned operator2 denied :: 403
+PASS J6.4 F-11 range over 31 days rejected :: 400 INVALID_ARGUMENT
+PASS END no active entries left; history kept :: operator list total=27 active=0
+
+SUMMARY 24/24 passed
+
+### 5.2 Persistence (pre-deploy marker from v3.0-rc1), F-12 and F-13 (f12f13.mjs)
+PASS J0 pre-deploy marker entry still readable :: 200 #19 CANCELLED
+PASS J7.1 operator1 creates slot :: 201 2026-12-12T03:00:00.000Z
+PASS J7.2 customer sees bookable slot with 2 places :: 200 remaining=2
+PASS J7.3 customer1 books :: 201 BOOKED
+PASS J7.4 second booking in same queue rejected :: 409 DUPLICATE_BOOKING
+PASS J7.5 check-in outside window rejected :: 409 CHECK_IN_WINDOW_CLOSED
+PASS J7.6 other customer cannot cancel (404) :: 404 RESOURCE_NOT_FOUND
+PASS J7.7 customer1 cancels :: 200 CANCELLED
+PASS J7.8 operator closes slot :: 200 CLOSED
+PASS J7.9 booking a closed slot rejected :: 409 SLOT_CLOSED
+PASS J7.10 customer denied operator slots (403) :: 403
+PASS J8 / NFR-09 headers, HSTS, no X-Powered-By :: csp=true hsts=max-age=15552000; includeSubDomains xpb=null
+PASS J8 /api/health NFR-09 headers, HSTS, no X-Powered-By :: csp=true hsts=max-age=15552000; includeSubDomains xpb=null
+PASS J8.throttle 5 x 401 then 429 with Retry-After :: 401,401,401,401,401,429 retry-after=900
+SUMMARY 14/14 passed
+
+### 5.3 F-12 book -> check in -> call (checkin-call.mjs; real time: booking closes 60 min before the start, check-in opens 15 min before)
+2026-12-09T16:37:08.791Z PASS J9.1 operator1 creates a slot ~1 h ahead :: 201 2026-12-09T17:45:00.000Z
+2026-12-09T16:37:08.894Z PASS J9.2 customer2 books it :: 201 BOOKED
+2026-12-09T16:37:08.969Z PASS J9.3 check-in before the window rejected :: 409 CHECK_IN_WINDOW_CLOSED
+2026-12-09T16:37:08.969Z waiting until 2026-12-09T17:31:00.000Z (14 min before start) ...
+2026-12-09T17:31:00.671Z PASS J9.4 customer2 checks in inside the window :: 201 #36 WAITING prio=PRIORITY counter=- noShow=0 appointment=CHECKED_IN
+2026-12-09T17:31:00.756Z PASS J9.5 appointment shows CHECKED_IN, linked to the entry :: 200 CHECKED_IN effective=CHECKED_IN
+2026-12-09T17:31:00.857Z PASS J9.6 operator1 Call Next calls the checked-in entry :: 200 #36 CALLED prio=PRIORITY counter=- noShow=0
+2026-12-09T17:31:00.924Z PASS J9.7 customer2 sees CALLED :: 200 #36 CALLED prio=PRIORITY counter=- noShow=0
+2026-12-09T17:31:01.005Z PASS J9.8 start -> SERVING :: 200 #36 SERVING prio=PRIORITY counter=- noShow=0
+2026-12-09T17:31:01.089Z PASS J9.9 complete -> COMPLETED :: 200 #36 COMPLETED prio=PRIORITY counter=- noShow=0
+2026-12-09T17:31:01.196Z PASS J9.10 operator closes the slot (clean-up) :: 200 CLOSED
+2026-12-09T17:31:01.196Z SUMMARY 10/10 passed
+
+Result: 24/24 + 14/14 + 10/10 checks passed. Test data ends completed (entries), cancelled (appointment) or closed (slots).
