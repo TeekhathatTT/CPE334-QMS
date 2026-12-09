@@ -698,6 +698,7 @@ Check on 2026-11-28 after `v2.1-rc1` was deployed, through the proxy: `prisma mi
 | — (Lab 7 BR-06) | `1f34952` | `qms-00006-6bj` | `45966592373` | Lab 7 Part B checks |
 | `v2.0` | `096ab1f` | `qms-00007-vf8` | `46138389664` | 20/20 journeys ([evidence](../../sprints/sprint-2/evidence/release-096ab1f-postdeploy.txt)) |
 | `v2.1-rc1` | `7db98f2` | `qms-00008-zft` | `46156480230` | 24/24 journeys ([evidence](../../sprints/sprint-3/evidence/rc1-postdeploy.txt)) |
+| `v3.0-rc1` | `c726514` | `qms-00009-tn7` | `48253546197` | 24/24 journeys + 14/14 F-12/F-13/persistence checks; migrations applied first per §14.1 ([evidence](../../sprints/sprint-3/evidence/v3.0-rc1-postdeploy.txt)) |
 
 ### 13.4 Cost control after a release
 
