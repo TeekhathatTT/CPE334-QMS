@@ -9,6 +9,7 @@
 | 1.4 | 2026-12-04 | @TeekhathatTT | HARD-012 AC-81 part executed (issue #80): results in §5.4. |
 | 1.5 | 2026-12-04 | @Khwanklao | HARD-001, HARD-002, HARD-004, HARD-005 and HARD-006 executed (issue #82): results in §5.5. |
 | 1.6 | 2026-12-05 | @Khwanklao | HARD-003, HARD-007 and HARD-008 executed (issue #83): results in §5.6. |
+| 1.7 | 2026-12-09 | @TeekhathatTT | HARD-010 executed by FeedbackLoop (issue #84): results in §5.7. |
 
 ## 1. Conventions
 
@@ -278,6 +279,12 @@ Disclosures:
 - **New test literal fix:** Corrected the expected HTTP status for `POST /api/auth/logout` in the new `server/tests/f13-access-log.test.ts` from `200` to `204` (matching the actual `204 No Content` contract); no assertion was weakened.
 - Earlier-sprint screenshots and `docs/sprints/sprint-1/evidence/e2e-run.txt` rewritten by Playwright were restored via `git checkout`.
 
+### 5.7 Execution results (HARD-010, independent UAT, issue #84)
+
+| ID | Result |
+|---|---|
+| HARD-010 | passed (2026-12-09): FeedbackLoop ran the final UAT pack on `v3.0-rc1` (`c726514`, `qms-00009-tn7`, restarted to `qms-00010-s92` for UAT-07): 16/16 PASS, decision **ACCEPTED**, recorded on #84. #66 was closed on 2026-11-28 after the partner re-test and re-confirmed by UAT-03. Defect register: zero open Major or Critical. Details and coverage notes: [final-uat.md §6, §9](./final-uat.md) |
+
 ## 6. Revision history
 
 | Version | Date | Section | Previous text | Change |
@@ -289,3 +296,4 @@ Disclosures:
 | 1.4 | 2026-12-04 | §5.4, header | — | Adds §5.4 with the issue #80 GCP rehearsal results. |
 | 1.5 | 2026-12-04 | §5.5, header | — | Adds §5.5 with the issue #82 F-13 security headers and login throttling results (HARD-001, HARD-002, HARD-004, HARD-005, HARD-006). |
 | 1.6 | 2026-12-05 | §5.6, header | — | Adds §5.6 with the issue #83 F-13 access log, axe accessibility scan, and three-browser E2E results (HARD-003, HARD-007, HARD-008) and disclosures. |
+| 1.7 | 2026-12-09 | §5.7, header | — | Adds §5.7 with the HARD-010 result (issue #84). |

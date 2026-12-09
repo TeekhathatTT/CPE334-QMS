@@ -358,9 +358,9 @@ Allowed `Triage` values: `accepted defect` | `duplicate` | `not-defect` | `enhan
 | ID | Severity | Triage | Affected behavior | Fix version | Re-test result | Open blockers |
 |---|---|---|---|---|---|---|
 | `UATF-01` | Minor (Ops Incident) | `not-defect` | `GET /api/health` returned `database: unavailable` and login returned `500` during initial Lab 6 test because Cloud SQL `qms-pg` had been stopped to save credit | Ops action 2026-11-25 (`qms-pg` set to `ALWAYS`; documented in [deployment.md](../../labs/lab-05/deployment.md) §9.6, §13.4) | **PASS** (re-tested 2026-11-26 on `e304cd9`) | None |
-| `UATF-02` | Minor | `accepted defect` | Lab 6 `UAT-07` Parts 2–3 assumed local Docker/server restart instead of Cloud Run (`BLOCKED` during Lab 6) | Final UAT Pack (`docs/sprints/sprint-3/final-uat.md`, `v3.0` Cloud Run persistence steps) | *Pending partner re-test (`UAT-07`)* | None (persistence independently verified in C-05 & RC1; awaiting FeedbackLoop sign-off) |
-| `DEF-66` (#66) | Major | `accepted defect` | `CLOSED` queue (`Specialized Consultation`) accepted direct join requests instead of `409 QUEUE_NOT_AVAILABLE` (`BR-08`) on `sprint1-staging` / `qms-bugbash` | `9a717e2` / PR #69 (`1afadd3`) on `sprint1-staging`; the guard is present on `v3.0-rc1` (`c726514`): production returned `409 QUEUE_NOT_AVAILABLE` in the post-deploy check | **PASS**: re-tested by FeedbackLoop on `qms-bugbash` (`85653bf`) and #66 closed by @Worapol360 on 2026-11-28; re-confirmation on `v3.0-rc1` via `UAT-03` pending | None |
-| `<NEW-ID if any>` | `<Critical / Major / Minor>` | `<accepted defect / duplicate / not-defect / enhancement>` | `<Observed behavior & case ID>` | `<Commit SHA / Revision>` | `<PASS / FAIL / Pending>` | `<None / Blocker description>` |
+| `UATF-02` | Minor | `accepted defect` | Lab 6 `UAT-07` Parts 2–3 assumed local Docker/server restart instead of Cloud Run (`BLOCKED` during Lab 6) | Final UAT Pack (`docs/sprints/sprint-3/final-uat.md`, `v3.0` Cloud Run persistence steps) | **PASS**: `UAT-07` Part 1 and Part 2 passed on `v3.0-rc1` (2026-12-09, FeedbackLoop); entry 30 stayed `WAITING` across the Cloud Run restart `qms-00009-tn7` → `qms-00010-s92` | None |
+| `DEF-66` (#66) | Major | `accepted defect` | `CLOSED` queue (`Specialized Consultation`) accepted direct join requests instead of `409 QUEUE_NOT_AVAILABLE` (`BR-08`) on `sprint1-staging` / `qms-bugbash` | `9a717e2` / PR #69 (`1afadd3`) on `sprint1-staging`; the guard is present on `v3.0-rc1` (`c726514`): production returned `409 QUEUE_NOT_AVAILABLE` in the post-deploy check | **PASS**: closed by @Worapol360 on 2026-11-28 after the bug-bash re-test; re-confirmed by FeedbackLoop with `UAT-03` on `v3.0-rc1` (2026-12-09): direct join `409 QUEUE_NOT_AVAILABLE` | None |
+| — | — | — | No new defect was reported in the final UAT (16/16 PASS, decision ACCEPTED) | — | — | None |
 
 ---
 
@@ -370,9 +370,53 @@ Record here if **FeedbackLoop** asks the QMS team to re-test their final release
 
 | Date | Partner Repo / Version | Scope Checked | Findings / Issues Filed | Our Decision |
 |---|---|---|---|---|
-| *TBD* | `<partner-repo / commit SHA / URL>` | `<Lab 6 defect re-tests + final sprint features>` | `<None / issue links>` | `<Pending / ACCEPTED / ACCEPTED WITH MINOR NOTES / REJECTED>` |
+| 2026-12-09 | — | Not requested: FeedbackLoop has not asked the QMS team to re-test their final build as of 2026-12-09 | — | — |
 
 ---
+
+## 9. Execution Results (FeedbackLoop, 2026-12-09)
+
+| Field | Value |
+|---|---|
+| Testers | FeedbackLoop (`@Worapol360`; team members `Worapol360`, `aranedlek`) |
+| Date | 2026-12-09 |
+| Build | `v3.0-rc1`, commit `c726514`, Cloud Run revision `qms-00009-tn7`; restarted to `qms-00010-s92` (same image) for `UAT-07` Part 2 |
+| Recorded on | Issue #84: hand-off, restart notice, results for Part A and `UAT-F11-01`/`02`, then results for the remaining six cases and the decision |
+| Evidence | 53 screenshots sent by FeedbackLoop (42 in the first set, including the `/api/health` check, and 11 in the second), kept by the team for the final PDF (#86); not committed because they are partner files |
+| **Decision** | **ACCEPTED** (recorded by `@Worapol360` on #84) |
+
+| Case | Result | Partner's recorded observation |
+|---|---|---|
+| UAT-01 | PASS | Queue 25: `Waiting` → `Called` → `In service` → `Completed` |
+| UAT-02 | PASS | Duplicate join refused on queue 26; one active ticket; cleaned up |
+| UAT-03 | PASS | Closed queue hidden; direct join `409 QUEUE_NOT_AVAILABLE`; booking page unavailable (`DEF-66`) |
+| UAT-04 | PASS | FIFO for queues 27 and 28; empty-queue Call Next `409` with the no-waiting message |
+| UAT-05 | PASS | Role and ticket ownership guards on customer and operator routes |
+| UAT-06 | PASS | Unassigned `operator2` blocked with the permission message |
+| UAT-07 | PASS | History kept across reload and re-login; entry 30 `Waiting` kept across the Cloud Run restart (`UATF-02`) |
+| UAT-08 | PASS | Validation, login error parity, signed-out redirect, `429` on `throttle-uat@example.invalid`, security headers on `/api/health` |
+| UAT-F11-01 | PASS | 7-day, single-day and empty-range reports; 360 px layout |
+| UAT-F11-02 | PASS | Reversed range, over-31-day range; `403` for the unassigned operator |
+| UAT-F11-03 | PASS | Summary figures match the daily rows (Asia/Bangkok); `—` for days with no activity |
+| UAT-F11-04 | PASS | Report data unchanged after a page reload |
+| UAT-F12-01 | PASS | Operator created a slot for 2026-12-10; customer booked it; remaining capacity updated; booking under My appointments as `Booked` |
+| UAT-F12-02 | PASS | Second booking in the same queue blocked ("You already have an appointment for this queue."); a date without slots shows "No times are available on this date." |
+| UAT-F12-03 | PASS | Customer cancelled; booking under Past and cancelled; operator slot shows `0 of 4 booked` with the cancelled entry |
+| UAT-F12-04 | PASS | `operator2` blocked from the slots page; slot creation enforces ≥ 60 minutes ahead, 15–120 minute duration and 1–20 capacity |
+
+### 9.1 Coverage notes (scope executed vs. the written steps)
+All 16 case IDs were executed and passed, but for six cases the partner's recorded steps differ from the steps written in §3–§4. This is recorded here, not hidden; nothing below was reported as a failure.
+
+| Case | Written steps not shown in the partner's record | Covered elsewhere (team verification, not partner acceptance) |
+|---|---|---|
+| UAT-F11-03 | Customer `403` and signed-out `401` on the analytics API (the partner checked summary vs. daily rows instead; the unassigned-operator `403` is in UAT-F11-02) | ANALYTICS tests in §5.1; post-deploy J6.2 (customer `403`) and J6.3 (`operator2` `403`) |
+| UAT-F11-04 | Logout and sign-in again before re-reading the report | ANALYTICS tests in §5.1 |
+| UAT-F12-02 | Duplicate slot, full slot, closed-slot race, check-in outside the window (slot bounds are in UAT-F12-04) | APPT tests in §5.2; post-deploy J7.5 (`CHECK_IN_WINDOW_CLOSED`) and J7.9 (`SLOT_CLOSED`) |
+| UAT-F12-03 | Customer on operator slots (`403`), operator on customer pages, cross-customer cancel/check-in (`404`) (the partner tested a cancellation instead) | APPT tests in §5.2; post-deploy J7.6 (cross-customer `404`) and J7.10 (customer `403`) |
+| UAT-F12-04 | Slot and booking still shown after reload and logout/login (the partner tested `operator2` and slot validation instead) | APPT tests in §5.2; post-deploy J0 (persistence across the deploy) |
+| UAT-F12-01 | Rebook after cancel, close slot with an existing booking | APPT tests in §5.2; post-deploy J7.7–J7.8 |
+
+Post-deploy checks: [evidence/v3.0-rc1-postdeploy.txt](./evidence/v3.0-rc1-postdeploy.txt).
 
 ## 8. Revision History
 
@@ -380,3 +424,4 @@ Record here if **FeedbackLoop** asks the QMS team to re-test their final release
 |---|---|---|---|---|
 | 1.0 | 2026-12-09 | `@Khwanklao` | `@TeekhathatTT` | Initial Final Independent UAT Re-test Package for `AC-79` (`HARD-010`, Final Handout Part D): updates Lab 6 `UAT-01`–`UAT-08` for Sprint 2/3 & Cloud Run (`UATF-02`), scopes `#66` (`DEF-66`) re-test to the deployed `v3.0` production URL, adds F-11 and F-12 UAT cases across all four dimensions with DevTools `fetch(...)` one-liners, and adds the FeedbackLoop sign-off template, Final Defect Register, and reciprocal re-test table. |
 | 1.1 | 2026-12-09 | `@TeekhathatTT` | `@Khwanklao` | Fills the build after the `v3.0-rc1` deploy (#81): `<BASE_URL>` (18 places), `<COMMIT_SHA>` and `<REVISION_NAME>` now name https://qms-1036193964355.asia-southeast1.run.app, `c726514` and `qms-00009-tn7`. Target Release was: "`v3.0` Cloud Run Production URL (`<BASE_URL>`) — **#66 (`DEF-66`) is re-tested directly on the deployed `v3.0` production URL only (`qms-bugbash` is not reopened).**". Status was: "Ready for partner handoff upon `v3.0` deployment (`AC-79` remains open until FeedbackLoop submits sign-off and `#66` is closed)". `DEF-66` row: #66 was already closed on 2026-11-28 after FeedbackLoop's PASS on `qms-bugbash`, so the row no longer blocks `AC-79`. It was: "| `DEF-66` (#66) | Major | `accepted defect` | `CLOSED` queue (`Specialized Consultation`) accepted direct join requests instead of `409 QUEUE_NOT_AVAILABLE` (`BR-08`) on `sprint1-staging` / `qms-bugbash` (`main` never affected) | `9a717e2` / PR #69 (`1afadd3`) on `sprint1-staging`; verified intact on `v3.0` (`main`) | *Pending partner re-test (`UAT-03` directly on deployed `v3.0` production URL)* | **Blocks `AC-79` (`HARD-010`)** until FeedbackLoop confirms `PASS` on `v3.0` and closes `#66` |" |
+| 1.2 | 2026-12-09 | `@TeekhathatTT` | `@Khwanklao` | Adds §9 with FeedbackLoop's results (16/16 PASS, decision ACCEPTED) and the coverage notes. Fills the register: `UATF-02` and `DEF-66` re-test results were "*Pending partner re-test (`UAT-07`)*" and "*Pending partner re-test (`UAT-03` directly on deployed `v3.0` production URL)*"; the new-defect placeholder row and the Part F "*TBD*" row are replaced. Previous rows: `| `UATF-02` | Minor | `accepted defect` | Lab 6 `UAT-07` Parts 2–3 assumed local Docker/server restart instead of Cloud Run (`BLOCKED` during Lab 6) | Final UAT Pack (`docs/sprints/sprint-3/final-uat.md`, `v3.0` Cloud Run persistence steps) | *Pending partner re-test (`UAT-07`)* | None (persistence independently verified in C-05 & RC1; awaiting FeedbackLoop sign-off) |` / `| `DEF-66` (#66) | Major | `accepted defect` | `CLOSED` queue (`Specialized Consultation`) accepted direct join requests instead of `409 QUEUE_NOT_AVAILABLE` (`BR-08`) on `sprint1-staging` / `qms-bugbash` | `9a717e2` / PR #69 (`1afadd3`) on `sprint1-staging`; the guard is present on `v3.0-rc1` (`c726514`): production returned `409 QUEUE_NOT_AVAILABLE` in the post-deploy check | **PASS**: re-tested by FeedbackLoop on `qms-bugbash` (`85653bf`) and #66 closed by @Worapol360 on 2026-11-28; re-confirmation on `v3.0-rc1` via `UAT-03` pending | None |` / `| `<NEW-ID if any>` | `<Critical / Major / Minor>` | `<accepted defect / duplicate / not-defect / enhancement>` | `<Observed behavior & case ID>` | `<Commit SHA / Revision>` | `<PASS / FAIL / Pending>` | `<None / Blocker description>` |` / `| *TBD* | `<partner-repo / commit SHA / URL>` | `<Lab 6 defect re-tests + final sprint features>` | `<None / issue links>` | `<Pending / ACCEPTED / ACCEPTED WITH MINOR NOTES / REJECTED>` |` |
