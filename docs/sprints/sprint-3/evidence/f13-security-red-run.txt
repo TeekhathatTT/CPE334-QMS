@@ -1,0 +1,358 @@
+# F-13 Security headers and login throttling — TDD Phase 1 RED run (Issue #82; AC-73 & AC-75)
+# Date: 2026-12-04 (Asia/Bangkok)
+# Branch: feature/final/f13-security (base commit c0ac90ef36c655dcc21a0d0e4dcdeecdff230eba from sprint3-staging)
+# Environment: local PostgreSQL 16 (qms_test_db), Node v24.14.0
+# Scope: HARD-001 (server), HARD-002 (E2E Chromium), HARD-004 & HARD-005 (server), HARD-006 (client)
+# No implementation code, Prisma schema/migration, or existing test files modified.
+
+================================================================================
+1. Typechecks (all passed with exit code 0)
+================================================================================
+
+$ npm run typecheck --workspace=server
+
+> qms-server@1.0.0 typecheck
+> tsc --noEmit && tsc --project tsconfig.test.json --noEmit
+
+(exit code 0)
+
+$ npx --workspace=client tsc --noEmit
+(exit code 0)
+
+$ npx tsc --noEmit --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck e2e/tests/f13-csp.spec.ts
+(exit code 0)
+
+================================================================================
+2. Server RED tests: HARD-001, HARD-004, HARD-005 (11/11 failed)
+================================================================================
+
+$ npm run test --workspace=server -- tests/f13-security-headers.test.ts tests/f13-login-throttle.test.ts
+
+> qms-server@1.0.0 test
+> vitest run tests/f13-security-headers.test.ts tests/f13-login-throttle.test.ts
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 <repo>/server
+
+ ❯ tests/f13-login-throttle.test.ts (5 tests | 5 failed) 10510ms
+   × F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > 5 failures -> 6th attempt with correct password returns 429 + Retry-After + no cookie; after window expiry login succeeds and resets counter 1840ms
+     → expected 200 to be 429 // Object.is equality
+   × F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > fewer than 5 failures (3) followed by a valid login succeeds and resets the email counter to 0 1465ms
+     → expected 200 to be 429 // Object.is equality
+   × F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > unknown email follows the exact same 5 x 401 -> 6th 429 RATE_LIMITED sequence with Retry-After 1573ms
+     → expected 401 to be 429 // Object.is equality
+   × F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > IP limit triggers at the 21st failure across distinct emails (4 failures x 5 emails -> all 401, 21st -> 429) 3395ms
+     → expected 200 to be 429 // Object.is equality
+   × F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > throttle state survives an application restart (new Express app instance against the same PostgreSQL DB) 1256ms
+     → expected 200 to be 429 // Object.is equality
+
+stdout | tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > NODE_ENV=development also omits Strict-Transport-Security
+{"timestamp":"2026-12-04T12:09:48.038Z","requestId":"ac5ecf41-24f8-4646-93a0-0549e56af0bd","method":"GET","path":"/api/health","statusCode":200,"durationMs":"7ms"}
+
+stdout | tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Production (NODE_ENV=production): exact NFR-09 headers INCLUDING HSTS > all four routes include Strict-Transport-Security: max-age=15552000; includeSubDomains
+{"timestamp":"2026-12-04T12:09:48.104Z","requestId":"454f98e8-bf07-48fa-aa7f-fbe0f0ba6e3c","method":"GET","path":"/","statusCode":200,"durationMs":"25ms"}
+
+ ❯ tests/f13-security-headers.test.ts (6 tests | 6 failed) 733ms
+   × F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > GET / returns exact NFR-09 headers, no X-Powered-By, and no HSTS 123ms
+     → expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+   × F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > GET /api/health returns 200 with exact NFR-09 headers, no X-Powered-By, and no HSTS 34ms
+     → expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+   × F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > POST /api/auth/login (401) returns exact NFR-09 headers, no X-Powered-By, and no HSTS 255ms
+     → expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+   × F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > GET /api/does-not-exist (404) returns exact NFR-09 headers, no X-Powered-By, and no HSTS 35ms
+     → expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+   × F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > NODE_ENV=development also omits Strict-Transport-Security 46ms
+     → expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+   × F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Production (NODE_ENV=production): exact NFR-09 headers INCLUDING HSTS > all four routes include Strict-Transport-Security: max-age=15552000; includeSubDomains 60ms
+     → expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f13-login-throttle.test.ts > F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > 5 failures -> 6th attempt with correct password returns 429 + Retry-After + no cookie; after window expiry login succeeds and resets counter
+AssertionError: expected 200 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 200
+
+ ❯ expectRateLimited tests/f13-login-throttle.test.ts:45:22
+ ❯ tests/f13-login-throttle.test.ts:106:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  tests/f13-login-throttle.test.ts > F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > fewer than 5 failures (3) followed by a valid login succeeds and resets the email counter to 0
+AssertionError: expected 200 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 200
+
+ ❯ expectRateLimited tests/f13-login-throttle.test.ts:45:22
+ ❯ tests/f13-login-throttle.test.ts:154:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  tests/f13-login-throttle.test.ts > F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > unknown email follows the exact same 5 x 401 -> 6th 429 RATE_LIMITED sequence with Retry-After
+AssertionError: expected 401 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 401
+
+ ❯ expectRateLimited tests/f13-login-throttle.test.ts:45:22
+ ❯ tests/f13-login-throttle.test.ts:172:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  tests/f13-login-throttle.test.ts > F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > IP limit triggers at the 21st failure across distinct emails (4 failures x 5 emails -> all 401, 21st -> 429)
+AssertionError: expected 200 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 200
+
+ ❯ expectRateLimited tests/f13-login-throttle.test.ts:45:22
+ ❯ tests/f13-login-throttle.test.ts:193:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  tests/f13-login-throttle.test.ts > F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > throttle state survives an application restart (new Express app instance against the same PostgreSQL DB)
+AssertionError: expected 200 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 200
+
+ ❯ expectRateLimited tests/f13-login-throttle.test.ts:45:22
+ ❯ tests/f13-login-throttle.test.ts:213:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > GET / returns exact NFR-09 headers, no X-Powered-By, and no HSTS
+AssertionError: expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+
+- Expected: 
+"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+
++ Received: 
+undefined
+
+ ❯ expectBaseSecurityHeaders tests/f13-security-headers.test.ts:33:50
+ ❯ tests/f13-security-headers.test.ts:71:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > GET /api/health returns 200 with exact NFR-09 headers, no X-Powered-By, and no HSTS
+AssertionError: expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+
+- Expected: 
+"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+
++ Received: 
+undefined
+
+ ❯ expectBaseSecurityHeaders tests/f13-security-headers.test.ts:33:50
+ ❯ tests/f13-security-headers.test.ts:82:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > POST /api/auth/login (401) returns exact NFR-09 headers, no X-Powered-By, and no HSTS
+AssertionError: expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+
+- Expected: 
+"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+
++ Received: 
+undefined
+
+ ❯ expectBaseSecurityHeaders tests/f13-security-headers.test.ts:33:50
+ ❯ tests/f13-security-headers.test.ts:95:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > GET /api/does-not-exist (404) returns exact NFR-09 headers, no X-Powered-By, and no HSTS
+AssertionError: expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+
+- Expected: 
+"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+
++ Received: 
+undefined
+
+ ❯ expectBaseSecurityHeaders tests/f13-security-headers.test.ts:33:50
+ ❯ tests/f13-security-headers.test.ts:106:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Non-production (NODE_ENV=test): exact NFR-09 headers and NO HSTS > NODE_ENV=development also omits Strict-Transport-Security
+AssertionError: expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+
+- Expected: 
+"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+
++ Received: 
+undefined
+
+ ❯ expectBaseSecurityHeaders tests/f13-security-headers.test.ts:33:50
+ ❯ tests/f13-security-headers.test.ts:117:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  tests/f13-security-headers.test.ts > F-13 HARD-001: Security response headers on every route (AC-73, NFR-09) > Production (NODE_ENV=production): exact NFR-09 headers INCLUDING HSTS > all four routes include Strict-Transport-Security: max-age=15552000; includeSubDomains
+AssertionError: expected undefined to be 'default-src \'self\'; frame-ancestors…' // Object.is equality
+
+- Expected: 
+"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+
++ Received: 
+undefined
+
+ ❯ expectBaseSecurityHeaders tests/f13-security-headers.test.ts:33:50
+ ❯ tests/f13-security-headers.test.ts:129:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+ Test Files  2 failed (2)
+      Tests  11 failed (11)
+   Start at  19:09:26
+   Duration  21.87s (transform 1.94s, setup 0ms, collect 7.69s, tests 11.24s, environment 1ms, prepare 1.19s)
+(exit code 1)
+
+================================================================================
+3. Client RED tests: HARD-006 (3/3 failed)
+================================================================================
+
+$ npm run test --workspace=client -- src/test/f13-loginThrottle.test.tsx
+
+> qms-client@1.0.0 test
+> vitest run src/test/f13-loginThrottle.test.tsx
+
+ RUN  v2.1.9 <repo>/client
+
+ ❯ src/test/f13-loginThrottle.test.tsx (3 tests | 3 failed) 4202ms
+   × F-13 HARD-006: LoginPage 429 RATE_LIMITED handling (AC-75, ui-spec §4) > Retry-After: 61 (2) shows the rounded-up minutes in role="alert" and keeps submit enabled 1290ms
+     → expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Too many sign-in attempts. Try again in 2 minutes.
+Received:
+  ⚠ Unable to sign in right now. Please try again.
+   × F-13 HARD-006: LoginPage 429 RATE_LIMITED handling (AC-75, ui-spec §4) > Retry-After: 840 (14) shows the rounded-up minutes in role="alert" and keeps submit enabled 808ms
+     → expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Too many sign-in attempts. Try again in 14 minutes.
+Received:
+  ⚠ Unable to sign in right now. Please try again.
+   × F-13 HARD-006: LoginPage 429 RATE_LIMITED handling (AC-75, ui-spec §4) > Retry-After: 900 (15) shows the rounded-up minutes in role="alert" and keeps submit enabled 2098ms
+     → expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Too many sign-in attempts. Try again in 15 minutes.
+Received:
+  ⚠ Unable to sign in right now. Please try again.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/f13-loginThrottle.test.tsx > F-13 HARD-006: LoginPage 429 RATE_LIMITED handling (AC-75, ui-spec §4) > Retry-After: 61 (2) shows the rounded-up minutes in role="alert" and keeps submit enabled
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Too many sign-in attempts. Try again in 2 minutes.
+Received:
+  ⚠ Unable to sign in right now. Please try again.
+ ❯ src/test/f13-loginThrottle.test.tsx:59:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/test/f13-loginThrottle.test.tsx > F-13 HARD-006: LoginPage 429 RATE_LIMITED handling (AC-75, ui-spec §4) > Retry-After: 840 (14) shows the rounded-up minutes in role="alert" and keeps submit enabled
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Too many sign-in attempts. Try again in 14 minutes.
+Received:
+  ⚠ Unable to sign in right now. Please try again.
+ ❯ src/test/f13-loginThrottle.test.tsx:59:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/test/f13-loginThrottle.test.tsx > F-13 HARD-006: LoginPage 429 RATE_LIMITED handling (AC-75, ui-spec §4) > Retry-After: 900 (15) shows the rounded-up minutes in role="alert" and keeps submit enabled
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Too many sign-in attempts. Try again in 15 minutes.
+Received:
+  ⚠ Unable to sign in right now. Please try again.
+ ❯ src/test/f13-loginThrottle.test.tsx:59:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  19:08:21
+   Duration  36.13s (transform 1.80s, setup 4.76s, collect 3.74s, tests 4.20s, environment 7.23s, prepare 8.58s)
+(exit code 1)
+
+================================================================================
+4. E2E RED tests (Chromium): HARD-002 (2/2 failed)
+================================================================================
+
+$ npx playwright test --config e2e/playwright.config.ts --project=chromium e2e/tests/f13-csp.spec.ts
+
+Running 2 tests using 1 worker
+
+  x  1 [chromium] › e2e\tests\f13-csp.spec.ts:78:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › customer journey: GET / carries Content-Security-Policy and logs zero CSP violations (3.5s)
+  x  2 [chromium] › e2e\tests\f13-csp.spec.ts:109:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › operator journey: GET / carries Content-Security-Policy and logs zero CSP violations (2.5s)
+
+
+  1) [chromium] › e2e\tests\f13-csp.spec.ts:78:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › customer journey: GET / carries Content-Security-Policy and logs zero CSP violations 
+
+    Error: GET / must carry the NFR-09 Content-Security-Policy header
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    Received: undefined
+
+      84 |       initialResponse!.headers()['content-security-policy'],
+      85 |       'GET / must carry the NFR-09 Content-Security-Policy header'
+    > 86 |     ).toBe(EXPECTED_CSP);
+         |       ^
+      87 |
+      88 |     // Login -> browse queues -> join queue -> view details -> browse My appointments -> logout
+      89 |     await signInFromLoginPage(page, CUSTOMER1.email);
+        at <repo>\e2e\tests\f13-csp.spec.ts:86:7
+
+  2) [chromium] › e2e\tests\f13-csp.spec.ts:109:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › operator journey: GET / carries Content-Security-Policy and logs zero CSP violations 
+
+    Error: GET / must carry the NFR-09 Content-Security-Policy header
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    Received: undefined
+
+      115 |       initialResponse!.headers()['content-security-policy'],
+      116 |       'GET / must carry the NFR-09 Content-Security-Policy header'
+    > 117 |     ).toBe(EXPECTED_CSP);
+          |       ^
+      118 |
+      119 |     // Login -> open queue workspace -> open Analytics -> open Slots -> logout
+      120 |     await signInFromLoginPage(page, OPERATOR1.email);
+        at <repo>\e2e\tests\f13-csp.spec.ts:117:7
+
+  2 failed
+    [chromium] › e2e\tests\f13-csp.spec.ts:78:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › customer journey: GET / carries Content-Security-Policy and logs zero CSP violations 
+    [chromium] › e2e\tests\f13-csp.spec.ts:109:7 › F-13 HARD-002: Zero CSP violations across customer & operator journeys (AC-73, NFR-09) › operator journey: GET / carries Content-Security-Policy and logs zero CSP violations 
+(exit code 1)

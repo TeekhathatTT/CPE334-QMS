@@ -4,10 +4,13 @@ import { requireAuth, requireRole } from '../middleware/auth';
 import { requireCsrf } from '../middleware/csrf';
 import { validateUuidParam } from '../middleware/validateUuid';
 import { listCustomerEntries, getCustomerEntry, cancelEntry } from '../services/queueService';
+import { listMyAppointments, cancelAppointment, checkInAppointment } from '../services/appointmentService';
+import { requireEmptyBody } from '../middleware/emptyBody';
 
 export const meRouter = express.Router();
 
 meRouter.param('entryId', validateUuidParam('entryId'));
+meRouter.param('appointmentId', validateUuidParam('appointmentId'));
 
 /**
  * GET /api/me/queue-entries
@@ -76,6 +79,58 @@ meRouter.post(
           entry,
         },
       });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------------------------
+// F-12 Advance appointment booking: customer endpoints (Sprint 3 api-spec §3.2.7 to §3.2.9).
+
+/** GET /api/me/appointments: own appointments, newest startsAt first, with effectiveStatus (AC-70). */
+meRouter.get(
+  '/appointments',
+  requireAuth,
+  requireRole(Role.CUSTOMER),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const appointments = await listMyAppointments(req.user!.id);
+      res.status(200).json({ data: { appointments } });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+/** POST /api/me/appointments/:appointmentId/cancel (AC-68). */
+meRouter.post(
+  '/appointments/:appointmentId/cancel',
+  requireAuth,
+  requireRole(Role.CUSTOMER),
+  requireCsrf,
+  requireEmptyBody,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const appointment = await cancelAppointment(req.user!.id, req.params.appointmentId);
+      res.status(200).json({ data: { appointment } });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+/** POST /api/me/appointments/:appointmentId/check-in (AC-69, AC-71). */
+meRouter.post(
+  '/appointments/:appointmentId/check-in',
+  requireAuth,
+  requireRole(Role.CUSTOMER),
+  requireCsrf,
+  requireEmptyBody,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await checkInAppointment(req.user!.id, req.params.appointmentId);
+      res.status(201).json({ data: result });
     } catch (error) {
       next(error);
     }

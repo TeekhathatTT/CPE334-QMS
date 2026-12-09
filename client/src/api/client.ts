@@ -24,14 +24,30 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly serverMessage?: string;
+  readonly retryAfterSeconds?: number;
 
-  constructor(status: number, code: string, message: string, serverMessage?: string) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    serverMessage?: string,
+    retryAfterSeconds?: number
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.serverMessage = serverMessage;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
+}
+
+function parseRetryAfterSeconds(headerValue: string | null): number | undefined {
+  if (!headerValue) return undefined;
+  const trimmed = headerValue.trim();
+  if (!/^\d+$/.test(trimmed)) return undefined;
+  const parsed = Number.parseInt(trimmed, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 let sessionExpiredHandler: (() => void) | null = null;
@@ -98,11 +114,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const code = typeof error?.code === 'string' ? error.code : 'INTERNAL_ERROR';
     const serverMessage = typeof error?.message === 'string' ? error.message : undefined;
     // The server message is deliberately not surfaced; screens map codes to their own safe text.
+    const retryAfterSeconds = parseRetryAfterSeconds(response.headers.get('Retry-After'));
     const apiError = new ApiError(
       response.status,
       code,
       `Request failed with status ${response.status}.`,
-      serverMessage
+      serverMessage,
+      retryAfterSeconds
     );
 
     if (response.status === 401 && code === 'UNAUTHORIZED' && path !== LOGIN_PATH && !options.anonymousProbe) {

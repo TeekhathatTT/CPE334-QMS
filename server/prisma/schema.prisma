@@ -41,6 +41,18 @@ enum QueuePriority {
   PRIORITY
 }
 
+// F-12 (SRS v6.0 BR-27, BR-32)
+enum SlotStatus {
+  OPEN
+  CLOSED
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CANCELLED
+  CHECKED_IN
+}
+
 model User {
   id               String               @id @default(uuid()) @db.Uuid
   email            String               @unique @db.VarChar(254)
@@ -53,19 +65,22 @@ model User {
   assignedCounters Counter[]            @relation("CounterAssignedOperator")
   queueEntries     QueueEntry[]
   sessions         Session[]
+  createdSlots     AppointmentSlot[]
+  appointments     Appointment[]
 }
 
 model ServiceQueue {
-  id              String               @id @default(uuid()) @db.Uuid
-  name            String               @db.VarChar(120)
-  description     String?              @db.VarChar(500)
-  availability    QueueAvailability
-  lastQueueNumber BigInt               @default(0)
-  createdAt       DateTime             @default(now()) @db.Timestamptz
-  updatedAt       DateTime             @updatedAt @db.Timestamptz
-  assignments     OperatorAssignment[]
-  counters        Counter[]
-  queueEntries    QueueEntry[]
+  id               String               @id @default(uuid()) @db.Uuid
+  name             String               @db.VarChar(120)
+  description      String?              @db.VarChar(500)
+  availability     QueueAvailability
+  lastQueueNumber  BigInt               @default(0)
+  createdAt        DateTime             @default(now()) @db.Timestamptz
+  updatedAt        DateTime             @updatedAt @db.Timestamptz
+  assignments      OperatorAssignment[]
+  counters         Counter[]
+  queueEntries     QueueEntry[]
+  appointmentSlots AppointmentSlot[]
 }
 
 model Counter {
@@ -115,6 +130,7 @@ model QueueEntry {
   customer         User          @relation(fields: [customerId], references: [id], onDelete: Restrict)
   serviceQueue     ServiceQueue  @relation(fields: [serviceQueueId], references: [id], onDelete: Restrict)
   counter          Counter?      @relation(fields: [counterId, serviceQueueId], references: [id, serviceQueueId], onDelete: Restrict, onUpdate: Restrict)
+  appointment      Appointment?
 
   @@unique([serviceQueueId, queueNumber], map: "QueueEntry_serviceQueueId_queueNumber_key")
   @@index([serviceQueueId, joinedAt(sort: Asc), id(sort: Asc)], map: "QueueEntry_fifo_idx")
@@ -134,4 +150,49 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+// F-12 Advance appointment booking (feature SDS §4). CHECK constraints and the partial unique
+// index Appointment_active_customer_slot_uidx are created in raw SQL in the migration.
+model AppointmentSlot {
+  id             String        @id @default(uuid()) @db.Uuid
+  serviceQueueId String        @db.Uuid
+  startsAt       DateTime      @db.Timestamptz
+  endsAt         DateTime      @db.Timestamptz
+  capacity       Int
+  status         SlotStatus    @default(OPEN)
+  createdById    String        @db.Uuid
+  createdAt      DateTime      @default(now()) @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @db.Timestamptz
+  serviceQueue   ServiceQueue  @relation(fields: [serviceQueueId], references: [id], onDelete: Restrict)
+  createdBy      User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  appointments   Appointment[]
+
+  @@unique([serviceQueueId, startsAt], map: "AppointmentSlot_serviceQueueId_startsAt_key")
+  @@index([serviceQueueId, startsAt], map: "AppointmentSlot_serviceQueueId_startsAt_idx")
+}
+
+model Appointment {
+  id           String            @id @default(uuid()) @db.Uuid
+  slotId       String            @db.Uuid
+  customerId   String            @db.Uuid
+  status       AppointmentStatus @default(BOOKED)
+  bookedAt     DateTime          @default(now()) @db.Timestamptz
+  cancelledAt  DateTime?         @db.Timestamptz
+  checkedInAt  DateTime?         @db.Timestamptz
+  queueEntryId String?           @unique(map: "Appointment_queueEntryId_key") @db.Uuid
+  slot         AppointmentSlot   @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  customer     User              @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  queueEntry   QueueEntry?       @relation(fields: [queueEntryId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, bookedAt(sort: Desc)], map: "Appointment_customer_bookedAt_idx")
+  @@index([slotId], map: "Appointment_slotId_idx")
+}
+
+// F-13 Product hardening: persistent login throttling counters (SRS v6.0 FR-31, NFR-10; feature SDS §3).
+// CHECK ("failures" >= 0) is enforced in raw SQL in the migration.
+model LoginThrottle {
+  key         String   @id @db.VarChar(320)
+  windowStart DateTime @db.Timestamptz
+  failures    Int
 }

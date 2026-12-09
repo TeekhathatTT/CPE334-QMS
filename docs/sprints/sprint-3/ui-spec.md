@@ -4,6 +4,8 @@
 |---|---|---|---|
 | 1.0 | 2026-11-28 | @TeekhathatTT (review: @Khwanklao, pending) | First Sprint 3 contract (issue #44): F-11 operator analytics page, F-12 booking screens, and F-13 login throttling message. Aligned with SRS v6.0. |
 | 1.1 | 2026-11-28 | @TeekhathatTT | §2.2 item 3: below `sm` the daily breakdown is shown as cards (found by ANALYTICS-012). |
+| 1.2 | 2026-12-04 | @TeekhathatTT (review: @Khwanklao) | §3: F-12 screens implemented (issue #79); adds the customer header links and the operator **Slots** link name. |
+| 1.3 | 2026-12-06 | @Khwanklao (review: @TeekhathatTT) | §4: records the four WCAG 2.1 A SC 2.5.3 (`label-content-name-mismatch`) accessible-name supersessions on `/operator/queues/:id` triggered by `HARD-007` (issue #83, commit `f4b0056`). |
 
 ## 1. Conventions (unchanged)
 
@@ -66,6 +68,8 @@ AC-62. Tests: ANALYTICS-010 and ANALYTICS-011 (client), ANALYTICS-012 (E2E, 360 
 
 Contract only. These screens will be implemented after 29 November.
 
+*Update 2026-12-02 (issue #79):* implemented as specified at `f97520c`. The customer header also has **Queues** and **My appointments** links, and the operator link reads **Slots** (accessible name "Manage appointment slots for <queue>").
+
 | Screen | Route | Content |
 |---|---|---|
 | Book an appointment | `/customer/queues/:id/book` (link **Book a time** on each queue card) | A date picker (today to +14 days) and a list of bookable slots with the local time range and "N places left". A **Book** button per slot, with confirmation text "Book <time> at <queue>?". |
@@ -91,9 +95,20 @@ Acceptance mapping: AC-72.
 - Login page: for `429 RATE_LIMITED`, show "Too many sign-in attempts. Try again in N minutes.", where N = ceil(`Retry-After` / 60). It appears in the existing error alert and is announced with `role="alert"`. The submit button stays enabled.
 - Fixes found by the NFR-11 axe scan are made where the scan flags them. No other planned visual change.
 
+*Rev. 1.3 (2026-12-06, issue #83, commit `f4b0056`):* The `HARD-007` WCAG 2.1 AA axe scan flagged `label-content-name-mismatch` (WCAG 2.1 A SC 2.5.3) on `/operator/queues/:id` because four operator button `aria-label` values omitted the visible button text verbatim. The original Sprint 2 contract text is preserved verbatim in those documents and superseded by the following accessible names (matching existing `"Start Service for queue number N"` and `"Complete Service for queue number N"`):
+
+| Button visible label | Previous `aria-label` (superseded) | New `aria-label` (effective 2026-12-06) | Superseded contract reference |
+|---|---|---|---|
+| `Mark no-show` | `"Mark queue number N as no-show"` | `"Mark no-show for queue number N"` | `docs/sprints/sprint-2/ui-spec.md` §8.2 (line 131) |
+| `Return to queue` | `"Return queue number N to the queue"` | `"Return to queue for queue number N"` | `docs/sprints/sprint-2/ui-spec.md` §8.2 (line 131) |
+| `Set Priority` | `"Set queue number N as priority"` | `"Set Priority for queue number N"` | `docs/sprints/sprint-2/ui-spec.md` §16.1 (lines 308–309); `docs/features/sprint-2-f10-priority-queue-policy.md` §5.3 (line 223) |
+| `Set Normal` | `"Set queue number N to normal priority"` | `"Set Normal for queue number N"` | `docs/sprints/sprint-2/ui-spec.md` §16.1 (lines 308–309); `docs/features/sprint-2-f10-priority-queue-policy.md` §5.3 (line 223) |
+
 ## 5. Revision history
 
 | Version | Date | Section | Previous text | Change |
 |---|---|---|---|---|
 | 1.0 | 2026-11-28 | All | — | First version. |
 | 1.1 | 2026-11-28 | §2.2 | Item 3 described only the table in a horizontally scrollable container (kept). | Adds the cards below `sm`. |
+| 1.2 | 2026-12-04 | §3 | "Contract only. These screens will be implemented after 29 November." (kept) | Adds an update note: implemented at `f97520c`; the customer header has **Queues** and **My appointments** links; the operator link reads **Slots** with the accessible name "Manage appointment slots for <queue>". |
+| 1.3 | 2026-12-06 | §4, header | §4 stated only "Fixes found by the NFR-11 axe scan are made where the scan flags them. No other planned visual change." (kept). | Records the four WCAG 2.1 A SC 2.5.3 (`label-content-name-mismatch`) accessible-name supersessions on `/operator/queues/:id` triggered by `HARD-007` (issue #83, commit `f4b0056`), preserving the previous Sprint 2 strings alongside the new strings. |

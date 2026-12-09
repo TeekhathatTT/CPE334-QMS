@@ -11,6 +11,7 @@
 | 3.2 | 2026-11-27 | F-09 contract v1.3 (implementation PR review fixes): gates the legacy Call Next fallback strictly on `countersStatus === 'loaded' && !countersPollError`, adds loading/initial-error/poll-error Retry states (disabling counter controls on poll failure), adds counter refetch on non-CSRF `403` and `409 NO_WAITING_ENTRIES`, and adds `COUNTER-019` to §13 mapping. |
 | 3.3 | 2026-11-27 | F-08 follows BR-06 (SRS rev. 4.5): §8.3 adds the operator message for `409 MAX_ACTIVE_ENTRIES_REACHED` on Return to queue. (Numbered 3.3 because the F-09 implementation PR uses 3.2.) |
 | 4.0 | 2026-11-28 | F-10 contract v1.1 (issue #43, SRS v5.1): §14–§17 add the operator Priority badge & `WAITING`-only priority toggle (`Set Priority` / `Set Normal`), customer read-only Priority badge, and explicit non-monotonic `aheadCount` UI copy note for `WAITING` customers. §1–§13 unchanged. |
+| 4.1 | 2026-12-06 | F-13 `HARD-007` accessibility supersession note (issue #83, commit `f4b0056`; WCAG 2.1 A SC 2.5.3 `label-content-name-mismatch`): keeps original §8.2 and §16.1 wording verbatim and records the four updated `/operator/queues/:id` button accessible names (`"Mark queue number N as no-show"` → `"Mark no-show for queue number N"`, `"Return queue number N to the queue"` → `"Return to queue for queue number N"`, `"Set queue number N as priority"` → `"Set Priority for queue number N"`, `"Set queue number N to normal priority"` → `"Set Normal for queue number N"`), referencing `docs/sprints/sprint-3/ui-spec.md` §4 (v1.3). |
 
 This document extends the [Sprint 1 UI specification](../sprint-1/ui-spec.md). All Sprint 1 rules (accessibility, responsiveness, error states, session expiry) still apply. Requirements: [SRS](../../srs.md) FR-14, BR-13, BR-14, AC-24. API: [api-spec.md](./api-spec.md) §3.1. Design: [F-07 feature SDS](../../features/sprint-2-f07-customer-cancellation.md).
 
@@ -134,6 +135,8 @@ Hiding a button is not the authorization boundary; the server checks role, assig
 | Error | Alert with the message from §8.3; on `409` and `404` the list is reloaded | same |
 
 An in-flight guard per entry (the existing `entryActionInFlightRef`) means a double click sends one request. There is no confirmation step (feature SDS D-12).
+
+*Rev. 4.1 (2026-12-06, issue #83, commit `f4b0056`):* Original §8.2 wording above is kept verbatim. To resolve WCAG 2.1 A SC 2.5.3 (`label-content-name-mismatch`, flagged by `HARD-007`; see [Sprint 3 UI spec §4](../sprint-3/ui-spec.md#4-f-13-hardening-ui-changes)), the accessible names are superseded as `"Mark queue number N as no-show"` → `"Mark no-show for queue number N"` and `"Return queue number N to the queue"` → `"Return to queue for queue number N"`.
 
 ### 8.3 Error messages
 
@@ -307,6 +310,8 @@ Priority is always communicated with both visible text (`"Priority"`) and an ico
   - Shown **only** on `WAITING` entries; **never** rendered on `CALLED`, `SERVING`, `NO_SHOW`, or `COMPLETED` entries.
   - When `entry.priority === 'NORMAL'`: button label `"Set Priority"` (`aria-label="Set queue number N as priority"`).
   - When `entry.priority === 'PRIORITY'`: button label `"Set Normal"` (`aria-label="Set queue number N to normal priority"`).
+
+*Rev. 4.1 (2026-12-06, issue #83, commit `f4b0056`):* Original §16.1 wording above is kept verbatim. To resolve WCAG 2.1 A SC 2.5.3 (`label-content-name-mismatch`, flagged by `HARD-007`; see [Sprint 3 UI spec §4](../sprint-3/ui-spec.md#4-f-13-hardening-ui-changes)), the accessible names are superseded as `"Set queue number N as priority"` → `"Set Priority for queue number N"` and `"Set queue number N to normal priority"` → `"Set Normal for queue number N"`.
 
 ### 16.2 States
 

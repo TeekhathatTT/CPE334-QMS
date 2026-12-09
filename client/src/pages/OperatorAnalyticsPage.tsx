@@ -118,7 +118,7 @@ export function OperatorAnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to={`/operator/queues/${encodeURIComponent(id)}`} className={linkClass}>
+        <Link tabIndex={0} to={`/operator/queues/${encodeURIComponent(id)}`} className={linkClass}>
           <span aria-hidden="true">←&nbsp;</span>Back to queue
         </Link>
       </div>
@@ -192,7 +192,7 @@ export function OperatorAnalyticsPage() {
             </button>
           )}
           {error.kind === 'notFound' && (
-            <Link to="/operator" className={linkClass}>
+            <Link tabIndex={0} to="/operator" className={linkClass}>
               Back to your queues
             </Link>
           )}

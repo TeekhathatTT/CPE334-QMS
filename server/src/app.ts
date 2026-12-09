@@ -3,6 +3,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { requestIdMiddleware } from './middleware/requestId';
 import { requestLogger } from './middleware/requestLogger';
+import { createSecurityHeadersMiddleware } from './middleware/securityHeaders';
 import { errorHandler } from './middleware/errorHandler';
 import { validateUuidParam } from './middleware/validateUuid';
 import { loadSession } from './middleware/session';
@@ -10,6 +11,7 @@ import { authRouter } from './routes/auth';
 import { queuesRouter } from './routes/queues';
 import { meRouter } from './routes/me';
 import { operatorRouter } from './routes/operator';
+import { slotsRouter } from './routes/slots';
 import { healthRouter } from './routes/health';
 import { AppError } from './errors/AppError';
 import { mountClient } from './staticClient';
@@ -25,6 +27,13 @@ export function createApp(options: AppOptions = {}): Express {
   const nodeEnv = options.nodeEnv ?? process.env.NODE_ENV;
   const app = express();
 
+  // F-13 (NFR-09 / AC-73): never advertise Express and emit defensive security headers before all routes.
+  app.disable('x-powered-by');
+  // Resolve the real client IP behind a single reverse proxy hop (e.g. Cloud Run) while
+  // keeping direct local/Supertest connections unchanged.
+  app.set('trust proxy', 1);
+  app.use(createSecurityHeadersMiddleware(options.nodeEnv));
+
   // CORS is opt-in. The browser client is served same-origin (Vite proxy in development),
   // so no cross-origin access is granted unless CORS_ORIGIN lists explicit origins.
   const corsOrigins = (process.env.CORS_ORIGIN ?? '')
@@ -32,7 +41,7 @@ export function createApp(options: AppOptions = {}): Express {
     .map((origin) => origin.trim())
     .filter(Boolean);
   if (corsOrigins.length > 0) {
-    app.use(cors({ origin: corsOrigins, credentials: true }));
+    app.use(cors({ origin: corsOrigins, credentials: true, exposedHeaders: ['Retry-After'] }));
   }
 
   // Base middleware
@@ -58,6 +67,7 @@ export function createApp(options: AppOptions = {}): Express {
   apiRouter.use('/queues', queuesRouter);
   apiRouter.use('/me', meRouter);
   apiRouter.use('/operator', operatorRouter);
+  apiRouter.use('/slots', slotsRouter);
   app.use('/api', apiRouter);
 
   // Production serves the built client from this same origin (single-origin deployment).

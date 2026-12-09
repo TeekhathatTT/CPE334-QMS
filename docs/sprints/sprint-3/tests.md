@@ -4,6 +4,11 @@
 |---|---|---|---|
 | 1.0 | 2026-11-28 | @TeekhathatTT (review: @Khwanklao, pending) | First Sprint 3 STS (issue #44): F-11 (`ANALYTICS-001`–`ANALYTICS-012`, `PERF-S3-001`, `REG-S3-001`), F-12 (`APPT-001`–`APPT-020`, `PERF-S3-002`) and F-13 (`HARD-001`–`HARD-012`). All tests are `planned`. |
 | 1.1 | 2026-11-28 | @TeekhathatTT | F-11 executed: results in §5.1. ANALYTICS-009 setup note added. ANALYTICS-012 at 360 px checks the daily cards (UI spec v1.1). |
+| 1.2 | 2026-12-02 | @TeekhathatTT | F-12 API executed (issue #78): results in §5.2. |
+| 1.3 | 2026-12-02 | @TeekhathatTT | F-12 UI executed (issue #79): results in §5.3. |
+| 1.4 | 2026-12-04 | @TeekhathatTT | HARD-012 AC-81 part executed (issue #80): results in §5.4. |
+| 1.5 | 2026-12-04 | @Khwanklao | HARD-001, HARD-002, HARD-004, HARD-005 and HARD-006 executed (issue #82): results in §5.5. |
+| 1.6 | 2026-12-05 | @Khwanklao | HARD-003, HARD-007 and HARD-008 executed (issue #83): results in §5.6. |
 
 ## 1. Conventions
 
@@ -169,9 +174,118 @@ Disclosures:
 - `543e36c`: the E2E test now uses an exact label match for From/To (`getByLabel('To')` also matched the summary section).
 - ANALYTICS-012 found a real layout defect at 360 px: the 7-column table crossed the viewport edge. It was fixed in the UI (`94b214b`; UI spec v1.1). The shared overflow helper was not changed.
 
+### 5.2 Execution results (F-12 API, issue #78)
+
+| Run | Commit | Server | Client | Raw output |
+|---|---|---|---|---|
+| RED | `906085f` | F-12: 3/56 API tests passed (APPT-020 twice, because the migration `de412e0` was already applied, and one "no rows written" check that holds while the routes do not exist); 53 failed, mostly with `404`. The unit file failed to load because `appointmentPolicy` did not exist. Existing tests: 298/298. | not affected | [evidence/f12-red-run.txt](./evidence/f12-red-run.txt) |
+| GREEN | `52dcfb0` | 379/379 (24 files; F-12 81/81: 25 unit, 56 API) | 148/148 (10 files) | [evidence/f12-green-run.txt](./evidence/f12-green-run.txt) |
+
+| ID | Result |
+|---|---|
+| APPT-001 | passed (`52dcfb0`), `tests/f12-appointment-rule.test.ts` |
+| APPT-002 – APPT-017 | passed (`52dcfb0`), `tests/f12-appointment-booking.test.ts`; APPT-009, APPT-010 and APPT-017 ran 15 rounds each with zero deadlocks |
+| APPT-020 | passed (`52dcfb0`), `tests/f12-appointment-booking.test.ts` |
+| APPT-018, APPT-019, PERF-S3-002 | planned (issue #79 and before the release) |
+
+Disclosures:
+- The test helpers `resetAndSeed()` (server) and the E2E database reset now also delete `Appointment` and `AppointmentSlot` rows first, because those tables reference `QueueEntry`, `ServiceQueue` and `User` with `RESTRICT` (`de412e0`). No assertion changed.
+- `joinQueue` was refactored so check-in shares its join rules (`createEntryUnderLocks`, feature SDS D-4). The Sprint 1 and Sprint 2 join tests pass unchanged.
+- *Added 2026-12-03 (PR #88 review):* a new APPT-008 case checks that a JSON array body (`[]`) is rejected with `400` on book, cancel and check-in. It failed first (`409`), then passed after `requireEmptyBody` rejected arrays. Server suite after the fix: 380/380. The counts in the table above describe `52dcfb0` and are kept as written.
+
+### 5.3 Execution results (F-12 UI, issue #79)
+
+| Run | Commit | Client | E2E (Chromium) | Raw output |
+|---|---|---|---|---|
+| RED | `4e5f937` | APPT-018: 0/23 (no screens yet). Existing tests: 148/148. | — | [evidence/f12-ui-red-run.txt](./evidence/f12-ui-red-run.txt) |
+| GREEN | `f97520c` | 171/171 (11 files; APPT-018 23/23) | 27/27 (APPT-019 1/1) | [evidence/f12-ui-green-run.txt](./evidence/f12-ui-green-run.txt) |
+
+| ID | Result |
+|---|---|
+| APPT-018 | passed (`f97520c`), `client/src/test/f12-booking.test.tsx` |
+| APPT-019 | passed (`f97520c`), `e2e/tests/f12-booking.spec.ts`, Chromium at 1280 px and 360 px; screenshots `evidence/f12-01` to `f12-04` |
+| PERF-S3-002 | planned (before the release) |
+
+Disclosures:
+- `0326b8a` corrects one expected literal in a new APPT-018 test: the appointment 5 minutes after the fixed clock (10:05) has the check-in window 09:50-10:20, not 10:00-10:30 as written in the RED commit. No other assertion changed, and no existing test was edited.
+- APPT-019 was written after the screens (the client tests were the RED step). It inserts a second appointment directly for the check-in part, because booking closes 60 minutes before a slot and check-in opens only 15 minutes before (feature SDS D-2).
+- The E2E run rewrites the earlier sprints' screenshots; those changes were discarded so the earlier evidence stays as committed.
+- *Added 2026-12-04 (PR #89 review):* APPT-019 now also checks that the operator's Call Next takes the checked-in `PRIORITY` entry before an older `NORMAL` walk-in, and that a slot closed by the operator while the customer is confirming is rejected with "That time is no longer taking bookings." and creates no row (screenshots `f12-05`, `f12-06`). Full Chromium E2E after the change: 27/27; client 171/171. Raw output appended to `evidence/f12-ui-green-run.txt`.
+
+### 5.4 Execution results (F-13 ops, issue #80)
+
+| ID | Result |
+|---|---|
+| HARD-012 (AC-81 part) | passed on 2026-12-04 on production (`7db98f2`, `qms-00008-zft`): backups enabled with 7 retained; rollback to `qms-00007-vf8` 8.7 s (target ≤ 10 min); roll forward 7.3 s; marker entry readable on both versions; restore rehearsal on a temporary instance with matching row counts. Raw output: [evidence/ops-rehearsal-2026-12-04.txt](./evidence/ops-rehearsal-2026-12-04.txt) |
+| HARD-012 (AC-82 part) | rehearsed on 2026-12-02 on `b8c5c5b` ([evidence/clean-checkout-rehearsal.txt](./evidence/clean-checkout-rehearsal.txt)); must be repeated on `v3.0` |
+
+Disclosure: the first rollback attempt was interrupted by the rehearsal script (PowerShell treated gcloud's stderr as an error), so production served `096ab1f` (v2.0) for about one minute before the timed run rolled it forward. No data was lost.
+
+### 5.5 Execution results (F-13 security & login throttling, issue #82)
+
+| Run | Commit / Branch | Server | Client | E2E (Chromium) | Raw output |
+|---|---|---|---|---|---|
+| RED | `d8996aa` (`feature/final/f13-security`) | F-13: 0/11 (HARD-001: 0/6 missing NFR-09 headers; HARD-004 & HARD-005: 0/5 returned `200`/`401` instead of `429`) | F-13: 0/3 (HARD-006 rendered fallback error text instead of rounded-up minutes) | F-13: 0/2 (HARD-002 failed on missing `Content-Security-Policy` header on `GET /`) | [evidence/f13-security-red-run.txt](./evidence/f13-security-red-run.txt) |
+| GREEN | `9a6ebb6` (`feature/final/f13-security`) | **391/391** (26 files; F-13 11/11) | **174/174** (12 files; F-13 3/3) | **29/29** (F-13 2/2) | [evidence/f13-security-green-run.txt](./evidence/f13-security-green-run.txt) |
+| RED (review concurrency) | `0b94192` (`feature/final/f13-security`) | `f13-login-throttle.test.ts`: 5/7 (new concurrent bursts failed: 10× `401`/0× `429` email burst; 25× `401`/0× `429` IP burst) | — | — | [evidence/f13-security-concurrency-red-run.txt](./evidence/f13-security-concurrency-red-run.txt) |
+| GREEN (review concurrency) | `17ecde9` (`feature/final/f13-security`) | **393/393** (26 files; F-13 13/13; 3 consecutive green throttle runs) | **174/174** (12 files; F-13 3/3) | **29/29** (F-13 2/2) | [evidence/f13-security-concurrency-green-run.txt](./evidence/f13-security-concurrency-green-run.txt) |
+
+| ID | Result |
+|---|---|
+| HARD-001 | passed (2026-12-04), `server/tests/f13-security-headers.test.ts` (6/6: `GET /`, `GET /api/health`, `POST /api/auth/login` `401`, `GET /api/does-not-exist` `404` in `test`/`development` without HSTS and in `production` with HSTS; no `X-Powered-By`) |
+| HARD-002 | passed (2026-12-04), `e2e/tests/f13-csp.spec.ts` (2/2 on Chromium: customer and operator journeys carry the exact NFR-09 CSP header on `GET /` and log zero `securitypolicyviolation` events and zero CSP console errors) |
+| HARD-004 | passed (2026-12-05), `server/tests/f13-login-throttle.test.ts` (5 failures → 6th with correct password returns `429 RATE_LIMITED` with `Retry-After` and no `Set-Cookie`; window expiry allows login and clears the `email:` counter; 3 failures + valid login resets counter; 10× `Promise.all` concurrent wrong-password burst per email yields ≤5 `401`s and the rest `429` via atomic `reserveLoginAttempt`) |
+| HARD-005 | passed (2026-12-05), `server/tests/f13-login-throttle.test.ts` (unknown email parity; IP limit triggers on 21st failure across 5 emails; counter state survives fresh `createApp()` restart against PostgreSQL; 25× `Promise.all` concurrent burst across 7 emails from one IP yields ≤20 `401`s and the rest `429` via atomic `reserveLoginAttempt`) |
+| HARD-006 | passed (2026-12-04), `client/src/test/f13-loginThrottle.test.tsx` (3/3: `Retry-After` 61 → 2 min, 840 → 14 min, 900 → 15 min in `role="alert"` with submit button kept enabled) |
+| HARD-003, HARD-007, HARD-008 | planned (issue #83; out of scope for issue #82) |
+
+Disclosures:
+- `e2e/playwright.config.ts` now builds and serves the production client bundle via `vite preview` (with `client/vite.config.ts` `preview.headers` emitting the exact NFR-09 headers) instead of Vite dev server, because Vite dev mode injects an inline React Fast Refresh preamble that violates `default-src 'self'`; serving the built bundle verifies HARD-002 against the real production build without weakening the CSP.
+- Shared test DB reset helpers (`server/tests/helpers/auth.ts` `resetAndSeed()` and `e2e/helpers/db.ts` `resetDatabase()`) now clear `LoginThrottle` alongside `Session` so IP failures do not accumulate across test files.
+- Temporary RED raw-SQL table-existence guards in `server/tests/f13-login-throttle.test.ts` and `server/tests/f13-security-headers.test.ts` were replaced with `prisma.loginThrottle` calls after applying `20261204120000_f13_login_throttle`. No assertion was weakened or removed, and no existing Sprint 1, Sprint 2, or Sprint 3 test file was edited.
+- Earlier-sprint screenshots and `docs/sprints/sprint-1/evidence/e2e-run.txt` rewritten by the full Chromium E2E run were restored via `git checkout`.
+
+### 5.6 Execution results (F-13 access logs, axe accessibility & three-browser E2E, issue #83)
+
+| Run | Commit / Branch | Server | Client | E2E (Chromium / Firefox / WebKit) | Raw output |
+|---|---|---|---|---|---|
+| RED | `99f48ec` (`feature/final/f13-quality`) | F-13 HARD-003: 0/4 (`statusCode` emitted instead of `status`, query string leaked in `path`, `durationMs` formatted as `"16ms"` string) | — | F-13 HARD-007 (Chromium): 1/9 passed (`/login`), 8/9 failed (`footer` `color-contrast` serious on all 8 authenticated screens; `label-content-name-mismatch` serious on `.border-orange-400` and `.border-amber-400` on `/operator/queues/:id`) | [evidence/f13-quality-red-run.txt](./evidence/f13-quality-red-run.txt) |
+| GREEN | `f4b0056` (`feature/final/f13-quality`) | **397/397** (27 files; HARD-003 4/4) | **174/174** (12 files) | **Chromium 38/38 · Firefox 38/38 · WebKit 38/38** (**114/114**, 0 failed, 0 skipped; HARD-007 9/9 per browser) | [evidence/f13-quality-green-run.txt](./evidence/f13-quality-green-run.txt) |
+
+Per-browser E2E counts (`HARD-008`, AC-77, NFR-12):
+
+| Browser | Passed | Failed | Skipped | HARD-007 (axe, 9 screens × 360/1280 px) | HARD-002 (CSP) |
+|---|---|---|---|---|---|
+| Chromium | 38 | 0 | 0 | 9/9 (0 serious, 0 critical) | 2/2 |
+| Firefox | 38 | 0 | 0 | 9/9 (0 serious, 0 critical) | 2/2 |
+| WebKit | 38 | 0 | 0 | 9/9 (0 serious, 0 critical) | 2/2 |
+| **Total** | **114** | **0** | **0** | **27/27** | **6/6** |
+
+| ID | Result |
+|---|---|
+| HARD-003 | passed (2026-12-05), `server/tests/f13-access-log.test.ts` (4/4: one JSON line per request with allow-listed fields `timestamp`, `requestId`, `method`, `path`, `status`, numeric `durationMs`; query strings stripped from `path`; `requestId` matches `X-Request-Id` and `error.requestId`; zero passwords, bcrypt hashes, session cookies, CSRF tokens, or `Authorization` values logged across `200`/`201`/`204`/`401`/`404`) |
+| HARD-007 | passed (2026-12-05), `e2e/tests/f13-a11y.spec.ts` (9/9 screens × `360x800` and `1280x800` = 18 viewport scans per browser across Chromium, Firefox, WebKit; WCAG 2.1 AA tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`; zero `serious` or `critical` violations) |
+| HARD-008 | passed (2026-12-05), Chromium 38/38, Firefox 38/38, WebKit 38/38 (114/114 passed, 0 failed, 0 skipped; `workers: 1`, `fullyParallel: false`, `retries: 0`) |
+
+Disclosures:
+- **WCAG 2.1 A SC 2.5.3 (`label-content-name-mismatch`) fix & Sprint 2 selector sync:** Fixing the serious axe violation on `/operator/queues/:id` required updating 4 button `aria-label` strings in `client/src/pages/OperatorQueueDetailPage.tsx` so each visible label appears verbatim in its accessible name (`"Mark no-show for queue number N"`, `"Set Priority for queue number N"`, `"Set Normal for queue number N"`, `"Return to queue for queue number N"`, matching existing `"Start Service for queue number N"` and `"Complete Service for queue number N"`). These four accessible-name supersessions are formally recorded in the `2026-12-06` contract revisions ([Sprint 3 UI spec §4](./ui-spec.md#4-f-13-hardening-ui-changes) v1.3, [Sprint 2 UI spec](../sprint-2/ui-spec.md) v4.1, and [F-10 Feature SDS](../../features/sprint-2-f10-priority-queue-policy.md) v1.3), so the selector updates trace directly to the revised contract. Because 5 Sprint 2 test files hardcoded the previous accessible-name strings (`client/src/test/f08-noShow.test.tsx`, `client/src/test/f10-priorityQueue.test.tsx`, `e2e/tests/f08-no-show.spec.ts`, `e2e/tests/f09-multi-counter.spec.ts`, `e2e/tests/f10-priority-queue.spec.ts`), **only** those exact button `name` query strings were updated; zero assertions or coverage were weakened.
+- **Footer color contrast fix:** Darkened the authenticated layout `<footer>` text in `client/src/components/customer/CustomerLayout.tsx` and `client/src/components/operator/OperatorLayout.tsx` from `text-slate-500` to `text-slate-600` (contrast ratio 6.78:1 on `bg-slate-100`, exceeding WCAG 2.1 AA 4.5:1).
+- **CSP preserved during axe scans:** `bypassCSP: true` is scoped strictly to `e2e/tests/f13-a11y.spec.ts` (`test.use({ bypassCSP: true })`); the app's NFR-09 CSP headers were never weakened and `e2e/tests/f13-csp.spec.ts` (`HARD-002`) passed 2/2 on all three browsers.
+- **Cross-browser fixes for `HARD-008` (zero skips):**
+  - Added explicit `tabIndex={0}` on client `<Link>` elements so WebKit includes links in the keyboard Tab order even when Safari's default "Press Tab to highlight each item" setting is off, and removed the two `test.skip(browserName === 'webkit', ...)` calls from `e2e/tests/keyboard.spec.ts` so both keyboard walkthroughs execute and pass on WebKit.
+  - Updated `tabTo()` in `e2e/tests/f09-multi-counter.spec.ts` (`COUNTER-018`) to use `Tab`/`Shift+Tab` document-order traversal (matching `e2e/tests/keyboard.spec.ts`), because `body.focus()` is a no-op in Firefox when `Close Counter 2` updates in-place to `Open Counter 2` while retaining focus.
+  - Bumped per-test `timeout` in `e2e/playwright.config.ts` from `60_000` to `90_000` (keeping `retries: 0`, `workers: 1`) after WebKit `APPT-019` (`f12-booking.spec.ts`) completed all assertions and timed out at 60.0s during `finally` context teardown; WebKit then passed 38/38 cleanly.
+- **New test literal fix:** Corrected the expected HTTP status for `POST /api/auth/logout` in the new `server/tests/f13-access-log.test.ts` from `200` to `204` (matching the actual `204 No Content` contract); no assertion was weakened.
+- Earlier-sprint screenshots and `docs/sprints/sprint-1/evidence/e2e-run.txt` rewritten by Playwright were restored via `git checkout`.
+
 ## 6. Revision history
 
 | Version | Date | Section | Previous text | Change |
 |---|---|---|---|---|
 | 1.0 | 2026-11-28 | All | — | First version. |
 | 1.1 | 2026-11-28 | §5, header | §5 said "No Sprint 3 test has been executed yet …" (kept). | Adds §5.1 with the F-11 results and disclosures. |
+| 1.2 | 2026-12-02 | §5.2, header | — | Adds §5.2 with the F-12 API results (issue #78). |
+| 1.3 | 2026-12-02 | §5.3, header | — | Adds §5.3 with the F-12 UI results (issue #79). |
+| 1.4 | 2026-12-04 | §5.4, header | — | Adds §5.4 with the issue #80 GCP rehearsal results. |
+| 1.5 | 2026-12-04 | §5.5, header | — | Adds §5.5 with the issue #82 F-13 security headers and login throttling results (HARD-001, HARD-002, HARD-004, HARD-005, HARD-006). |
+| 1.6 | 2026-12-05 | §5.6, header | — | Adds §5.6 with the issue #83 F-13 access log, axe accessibility scan, and three-browser E2E results (HARD-003, HARD-007, HARD-008) and disclosures. |

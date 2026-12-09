@@ -146,12 +146,12 @@ test.describe('F-09 multi-counter support', () => {
       await page.getByRole('button', { name: 'Call next customer to Counter 1' }).click();
       await expect(page.getByTestId(`active-entry-${a.queueNumber}`).getByText('Counter 1')).toBeVisible();
 
-      await page.getByTestId(`active-entry-${a.queueNumber}`).getByRole('button', { name: `Mark queue number ${a.queueNumber} as no-show` }).click();
+      await page.getByTestId(`active-entry-${a.queueNumber}`).getByRole('button', { name: `Mark no-show for queue number ${a.queueNumber}` }).click();
       const missedA = page.getByTestId(`no-show-entry-${a.queueNumber}`);
       await expect(missedA).toBeVisible();
       await expect(missedA.getByText('Counter 1')).toHaveCount(0);
 
-      await missedA.getByRole('button', { name: `Return queue number ${a.queueNumber} to the queue` }).click();
+      await missedA.getByRole('button', { name: `Return to queue for queue number ${a.queueNumber}` }).click();
       await expect(page.getByTestId(`waiting-entry-${a.queueNumber}`)).toBeVisible();
       expect(await entryDbRow(a.id)).toEqual({ status: 'WAITING', counterId: null });
 
@@ -201,11 +201,21 @@ test.describe('F-09 multi-counter support', () => {
       async function tabTo(name: string): Promise<void> {
         const target = page.getByRole('button', { name });
         await expect(target).toBeEnabled();
-        await page.locator('body').focus();
-        let reached = false;
-        for (let i = 0; i < 60 && !reached; i++) {
-          await page.keyboard.press('Tab');
-          reached = await target.evaluate((el) => el === document.activeElement);
+        let reached = await target.evaluate((el) => el === document.activeElement);
+        if (!reached) {
+          const before = await target.evaluate((el) => {
+            const active = document.activeElement;
+            if (!active || active === document.body) return false;
+            return Boolean(active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+          });
+          const passes = before ? ['Shift+Tab', 'Tab'] : ['Tab', 'Shift+Tab'];
+          for (const key of passes) {
+            for (let i = 0; i < 60 && !reached; i++) {
+              await page.keyboard.press(key);
+              reached = await target.evaluate((el) => el === document.activeElement);
+            }
+            if (reached) break;
+          }
         }
         expect(reached, `${name} is reachable with Tab`).toBe(true);
       }

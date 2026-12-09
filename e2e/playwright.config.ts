@@ -22,7 +22,7 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   forbidOnly: !!process.env.CI,
-  timeout: 60_000,
+  timeout: 90_000,
   expect: { timeout: 10_000 },
   reporter: [
     ['list'],
@@ -65,7 +65,7 @@ export default defineConfig({
     },
     {
       name: 'client',
-      command: 'npm run dev --workspace=client -- --port 5173 --strictPort',
+      command: 'npm run build --workspace=client && npm run preview --workspace=client -- --port 5173 --strictPort',
       cwd: ROOT_DIR,
       url: 'http://localhost:5173',
       reuseExistingServer: false,

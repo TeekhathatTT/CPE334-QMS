@@ -1,0 +1,66 @@
+# F-13 Login throttling concurrency — PR review TDD Phase 1 RED run (Issue #82; AC-75, SDS D-2, NFR-10)
+# Date: 2026-12-05 (Asia/Bangkok)
+# Branch: feature/final/f13-security
+# HEAD SHA: 4a16a462c4fc62539fd542e34f21330965ae24a2
+# Environment: local PostgreSQL 16 (qms_test_db), Node v24.14.0
+# Scope: New concurrent per-email (10 parallel) and per-IP (25 parallel across 7 emails) burst tests in server/tests/f13-login-throttle.test.ts
+# No production code modified.
+
+================================================================================
+1. Server Typecheck (passed with exit code 0)
+================================================================================
+
+$ npm run typecheck --workspace=server
+
+> qms-server@1.0.0 typecheck
+> tsc --noEmit && tsc --project tsconfig.test.json --noEmit
+
+(exit code 0)
+
+================================================================================
+2. Server RED Run: tests/f13-login-throttle.test.ts (5 passed, 2 failed)
+================================================================================
+
+$ npm run test --workspace=server -- tests/f13-login-throttle.test.ts
+
+> qms-server@1.0.0 test
+> vitest run tests/f13-login-throttle.test.ts
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 <repo>/server
+
+ ❯ tests/f13-login-throttle.test.ts (7 tests | 2 failed) 4381ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > 5 failures -> 6th attempt with correct password returns 429 + Retry-After + no cookie; after window expiry login succeeds and resets counter 596ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004: Per-email throttling, window expiry, and reset on success > fewer than 5 failures (3) followed by a valid login succeeds and resets the email counter to 0 640ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > unknown email follows the exact same 5 x 401 -> 6th 429 RATE_LIMITED sequence with Retry-After 387ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > IP limit triggers at the 21st failure across distinct emails (4 failures x 5 emails -> all 401, 21st -> 429) 1361ms
+   ✓ F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-005: Unknown email parity, IP limit across emails, and persistence across restart > throttle state survives an application restart (new Express app instance against the same PostgreSQL DB) 366ms
+   × F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004 & HARD-005 concurrency: parallel failed login bursts cannot bypass limits > HARD-004: 10 concurrent wrong-password logins for the same email yield at most 5 x 401 and the rest 429 RATE_LIMITED (zero 500s) 268ms
+     → Expected 1..5 x 401 in 10-request email burst (got 10 x 401, 0 x 429): expected 10 to be less than or equal to 5
+   × F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004 & HARD-005 concurrency: parallel failed login bursts cannot bypass limits > HARD-005: 25 concurrent wrong-password logins from one IP across 7 distinct emails (<=4 each) yield at most 20 x 401 and the rest 429 RATE_LIMITED (zero 500s) 405ms
+     → Expected 1..20 x 401 in 25-request IP burst (got 25 x 401, 0 x 429): expected 25 to be less than or equal to 20
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f13-login-throttle.test.ts > F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004 & HARD-005 concurrency: parallel failed login bursts cannot bypass limits > HARD-004: 10 concurrent wrong-password logins for the same email yield at most 5 x 401 and the rest 429 RATE_LIMITED (zero 500s)
+AssertionError: Expected 1..5 x 401 in 10-request email burst (got 10 x 401, 0 x 429): expected 10 to be less than or equal to 5
+ ❯ tests/f13-login-throttle.test.ts:254:13
+ ❯ withListeningServer tests/f13-login-throttle.test.ts:63:12
+ ❯ tests/f13-login-throttle.test.ts:230:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/f13-login-throttle.test.ts > F-13 HARD-004 & HARD-005: Login throttling (real PostgreSQL, AC-75, FR-31, NFR-10) > HARD-004 & HARD-005 concurrency: parallel failed login bursts cannot bypass limits > HARD-005: 25 concurrent wrong-password logins from one IP across 7 distinct emails (<=4 each) yield at most 20 x 401 and the rest 429 RATE_LIMITED (zero 500s)
+AssertionError: Expected 1..20 x 401 in 25-request IP burst (got 25 x 401, 0 x 429): expected 25 to be less than or equal to 20
+ ❯ tests/f13-login-throttle.test.ts:295:13
+ ❯ withListeningServer tests/f13-login-throttle.test.ts:63:12
+ ❯ tests/f13-login-throttle.test.ts:270:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  17:16:25
+   Duration  10.09s (transform 351ms, setup 0ms, collect 4.71s, tests 4.38s, environment 0ms, prepare 749ms)
+(exit code 1)

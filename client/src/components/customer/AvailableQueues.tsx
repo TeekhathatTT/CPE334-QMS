@@ -120,7 +120,7 @@ export function AvailableQueues({ queues, onRetry, onQueuesStale, onJoined, queu
               </dd>
             </div>
           </dl>
-          <Link to={`/customer/entries/${encodeURIComponent(joined.id)}`} className={linkClass}>
+          <Link tabIndex={0} to={`/customer/entries/${encodeURIComponent(joined.id)}`} className={linkClass}>
             View details
           </Link>
         </div>
@@ -177,6 +177,15 @@ export function AvailableQueues({ queues, onRetry, onQueuesStale, onJoined, queu
                     'Join Queue'
                   )}
                 </button>
+                {/* F-12 (Sprint 3 ui-spec §3): book a time instead of joining now. */}
+                <Link
+                  tabIndex={0}
+                  to={`/customer/queues/${encodeURIComponent(queue.id)}/book`}
+                  aria-label={`Book a time: ${queue.name}`}
+                  className={`${linkClass} self-start`}
+                >
+                  Book a time
+                </Link>
               </li>
             );
           })}
