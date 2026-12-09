@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { LogoutButton } from '../LogoutButton';
+import { RELEASE_LABEL } from '../../release';
 
 /** Header and page frame shared by every `/operator` screen. Single column on mobile (ui-spec §8.2). */
 export function OperatorLayout() {
@@ -31,7 +32,7 @@ export function OperatorLayout() {
         <Outlet />
       </main>
       <footer className="mx-auto w-full max-w-5xl px-4 pb-6 text-center text-xs text-slate-600">
-        QMS · Release v1.1
+        {RELEASE_LABEL}
       </footer>
     </div>
   );
