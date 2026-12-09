@@ -12,6 +12,7 @@
 | 1.7 | 2026-12-09 | @TeekhathatTT | HARD-010 executed by FeedbackLoop (issue #84): results in §5.7. |
 | 1.8 | 2026-12-09 | @TeekhathatTT | PERF-S3-002 executed: results in §5.8. |
 | 1.9 | 2026-12-09 | @TeekhathatTT | HARD-009 run on the final release-candidate commit (issue #81): results in §5.9. |
+| 1.10 | 2026-12-10 | @TeekhathatTT | HARD-011 and HARD-012 (AC-82 part) executed on `v3.0` (issues #81, #80): results in §5.10. |
 
 ## 1. Conventions
 
@@ -335,6 +336,17 @@ Disclosures:
 - The run rewrites the older evidence files (E2E screenshots, `perf-*.txt` in earlier sprints); those were restored, and only the combined log is added here.
 - Local machine paths in the log are replaced with `<repo>`.
 
+### 5.10 Execution results (HARD-011 and HARD-012 AC-82 part, `v3.0`, issues #81 and #80)
+
+| ID | Result |
+|---|---|
+| HARD-011 | passed on 2026-12-09 on `v3.0` (`88f6ff5`, PR #103, deploy run `48349443996`, revision `qms-00011-v88`, digest `sha256:b289808a…`, `/api/health` version `88f6ff5`, tag `v3.0`). Migrations: 8/8 up to date; no migration was added after `v3.0-rc1`, whose two migrations were applied before that deploy. Post-deploy: Sprint 1 and F-07–F-11 journeys 24/24, F-12 / F-13 / persistence 14/14, F-12 book → check in → call 10/10 (real-time check-in window). Raw output: [evidence/v3.0-postdeploy.txt](./evidence/v3.0-postdeploy.txt). |
+| HARD-012 (AC-82 part) | passed on 2026-12-09: fresh clone of `88f6ff5` (the `v3.0` commit), README steps 2–6, then tests and build: migrate 8/8, seed twice, server 397/397, client 177/177, build, dev server `/api/health` ok, seeded login `200`. Raw output: [evidence/v3.0-clean-checkout.txt](./evidence/v3.0-clean-checkout.txt). The "must be repeated on `v3.0`" row in §5.4 is kept as written; this row supersedes it. |
+
+Disclosures:
+- The first journey run failed at J1.1 with `409`: customer1 still had UAT-07 entry #30 (partner data) in `CALLED`, and the join rule refused a second active entry, as designed. The entry was read (persistence across the deploy), finished by operator1, and the journeys were run again (evidence §4).
+- The clean checkout used new empty databases on the existing local PostgreSQL container (port 5433) instead of `docker compose up`, the same deviation as the 2026-12-02 rehearsal. The tag `v3.0` was pushed after the checks, on the same commit.
+
 ## 6. Revision history
 
 | Version | Date | Section | Previous text | Change |
@@ -349,3 +361,4 @@ Disclosures:
 | 1.7 | 2026-12-09 | §5.7, header | — | Adds §5.7 with the HARD-010 result (issue #84). |
 | 1.8 | 2026-12-09 | §5.8, header | — | Adds §5.8 with the PERF-S3-002 result. The "planned" PERF-S3-002 rows in §5.2 and §5.3 are kept. |
 | 1.9 | 2026-12-09 | §5.9, header | — | Adds §5.9 with the HARD-009 final release-candidate run on `14a6fac`. |
+| 1.10 | 2026-12-10 | §5.10, header | — | Adds §5.10 with the HARD-011 and HARD-012 (AC-82 part) results on `v3.0`. |
