@@ -1,0 +1,11 @@
+# RED: footer release label (issue #81, finding from the #84 UAT screenshots). Commit: test only, before the fix. 2026-12-09T11:09:36Z
+$ npx vitest run src/test/final-release-label.test.tsx  (client)
+   × Release label in the footer > login page shows the v3.0 release label 1040ms
+     → Unable to find an element with the text: QMS · Release v3.0. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+   × Release label in the footer > customer layout shows the v3.0 release label 1008ms
+     → Unable to find an element with the text: QMS · Release v3.0. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+   × Release label in the footer > operator layout shows the v3.0 release label 1011ms
+     → Unable to find an element with the text: QMS · Release v3.0. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
